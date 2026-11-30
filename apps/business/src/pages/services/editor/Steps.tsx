@@ -2,7 +2,7 @@ import { Button, Checkbox, Field, FileDropzone, IconButton, Input, Select, Texta
 import type { TourBase, TourEditor, UploadedFile } from '@aztrip/api';
 import { errorMessage } from '@aztrip/api';
 import { ArrowLeft, ArrowRight, BedDouble, Plus, Trash2 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { api, B } from '../../../lib/api';
 import { mealPlans } from '../../../lib/labels';
 import { fileUrl, useCategories, useCities, useCountries, useCurrencies } from '../../../lib/reference';
@@ -22,13 +22,8 @@ export interface StepProps {
 }
 
 /** Heading of a step: one short line saying what to do here. */
-function Lead({ title, hint }: { title: string; hint: string }) {
-  return (
-    <div className="mb-5">
-      <h2 className="type-p-section text-fg">{title}</h2>
-      <p className="type-p-body text-fg-2">{hint}</p>
-    </div>
-  );
+function Lead({ hint }: { title?: string; hint: string }) {
+  return <p className="type-p-body mb-5 text-fg-2">{hint}</p>;
 }
 
 // 1 ------------------------------------------------------------------
@@ -206,32 +201,14 @@ export function StepPhotos({ tour, onTour, locked }: { tour: TourEditor; onTour:
 }
 
 // 7 ------------------------------------------------------------------
-export function StepFinish({ base, setBase, errors, checks, go, children }: StepProps & { checks: { label: string; ok: boolean; step: number }[]; go: (step: number) => void; children?: ReactNode }) {
+export function StepTerms({ base, setBase, errors }: StepProps) {
   const set = <K extends keyof TourBase>(k: K, v: TourBase[K]) => setBase({ ...base, [k]: v });
-  const left = checks.filter((c) => !c.ok).length;
   return (
     <>
-      <Lead title="Şərtlər və yoxlama" hint="Şərtləri yazın, sonra hazırlıq siyahısına baxıb moderasiyaya göndərin." />
-      <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="grid content-start gap-4">
-          <Field label="Ödəniş şərtləri" error={errors.paymentTerms} helper="Ödəniş birbaşa şirkətə edilir"><Textarea rows={4} value={base.paymentTerms ?? ''} onChange={(e) => set('paymentTerms', txt(e.target.value))} /></Field>
-          <Field label="Ləğv şərtləri" error={errors.cancellationTerms}><Textarea rows={4} value={base.cancellationTerms ?? ''} onChange={(e) => set('cancellationTerms', txt(e.target.value))} /></Field>
-        </div>
-        <div className="self-start rounded-card border border-line bg-page-alt/60 p-4">
-          <h3 className="type-p-card text-fg">Hazırlıq</h3>
-          <p className="type-caption mb-3 text-muted">{left === 0 ? 'Hər şey hazırdır' : `${left} bənd çatışmır`}</p>
-          <ul className="flex flex-col gap-2">
-            {checks.map((c, i) => (
-              <li key={i}>
-                <button type="button" onClick={() => go(c.step)} className="flex w-full items-start gap-2 text-left text-sm">
-                  <span className={`mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${c.ok ? 'bg-success text-white' : 'border border-line-input bg-white'}`} aria-label={c.ok ? 'Tamamdır' : 'Çatışmır'}>{c.ok ? '✓' : ''}</span>
-                  <span className={c.ok ? 'text-fg-2' : 'font-medium text-fg underline-offset-2 hover:underline'}>{c.label}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-          {children}
-        </div>
+      <Lead hint="Müştəri rezervasiyadan əvvəl bu şərtlərlə tanış olur." />
+      <div className="grid gap-4">
+        <Field label="Ödəniş şərtləri" error={errors.paymentTerms} required helper="Ödəniş birbaşa şirkətə edilir"><Textarea rows={5} value={base.paymentTerms ?? ''} onChange={(e) => set('paymentTerms', txt(e.target.value))} /></Field>
+        <Field label="Ləğv şərtləri" error={errors.cancellationTerms} required><Textarea rows={5} value={base.cancellationTerms ?? ''} onChange={(e) => set('cancellationTerms', txt(e.target.value))} /></Field>
       </div>
     </>
   );
