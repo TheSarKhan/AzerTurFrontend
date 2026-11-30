@@ -1,0 +1,28 @@
+{
+  "name": "@aztrip/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./theme.css": "./src/theme.css"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^5.1.0",
+    "@fontsource/noto-sans": "^5.1.0",
+    "lucide-react": "^0.468.0"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  }
+}

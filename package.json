@@ -1,30 +1,17 @@
 {
-  "name": "azertur-frontend",
-  "version": "0.1.0",
+  "name": "aztrip-frontend",
   "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "leaflet": "^1.9.4",
-    "lucide-react": "^1.31.0",
-    "next": "16.4.3",
-    "react": "19.2.6",
-    "react-dom": "19.2.6"
-  },
-  "devDependencies": {
-    "@tailwindcss/postcss": "^4.2.1",
-    "@types/leaflet": "^1.9.21",
-    "@types/node": "^22.19.19",
-    "@types/react": "^19.2.14",
-    "@types/react-dom": "^19.2.3",
-    "tailwindcss": "^4.2.1",
-    "typescript": "^5.9.3"
+    "dev:gallery": "npm -w @aztrip/gallery run dev",
+    "typecheck": "npm -ws --if-present run typecheck",
+    "build": "npm run typecheck && npm -ws --if-present run build"
   },
   "engines": {
-    "node": "^22.13.0 || ^24.3.0 || >=26.0.0"
+    "node": ">=20.19"
   }
 }

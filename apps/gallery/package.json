@@ -1,0 +1,27 @@
+{
+  "name": "@aztrip/gallery",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5170",
+    "build": "vite build",
+    "preview": "vite preview --port 5170",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@aztrip/ui": "*",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "puppeteer-core": "^25.19.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.7.2",
+    "vite": "^7.0.0"
+  }
+}
