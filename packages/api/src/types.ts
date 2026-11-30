@@ -293,3 +293,62 @@ export interface UploadedFile {
   visibility: 'PUBLIC' | 'PRIVATE';
   purpose: string;
 }
+
+// ---- company ----
+export interface CompanyView {
+  id: string;
+  legalName: string;
+  brandName: string;
+  slug: string;
+  voen: string | null;
+  activityType: string;
+  description: string | null;
+  address: string | null;
+  cityId: string | null;
+  email: string | null;
+  phone: string | null;
+  website: string | null;
+  instagram: string | null;
+  facebook: string | null;
+  whatsapp: string | null;
+  representativeName: string | null;
+  representativePhone: string | null;
+  representativePosition: string | null;
+  logoFileId: string | null;
+  coverFileId: string | null;
+  status: CompanyStatus;
+  statusReason: string | null;
+  submittedAt: string | null;
+  approvedAt: string | null;
+  holdHours: number;
+  categoryIds: string[];
+  emailVerified: boolean;
+}
+export type CompanyForm = Omit<CompanyView, 'id' | 'slug' | 'status' | 'statusReason' | 'submittedAt' | 'approvedAt' | 'holdHours' | 'categoryIds' | 'emailVerified'>;
+
+export interface CompanyDocument {
+  id: string;
+  kind: string;
+  fileId: string;
+  fileName: string;
+  status: 'PENDING' | 'ACCEPTED' | 'REJECTED';
+  reviewNote: string | null;
+  createdAt: string;
+}
+export interface BankAccount {
+  id: string;
+  bankName: string;
+  accountHolder: string;
+  iban: string;
+  swift: string | null;
+  currency: string;
+  primary: boolean;
+}
+export interface CompanyHistoryItem {
+  fromStatus: string | null;
+  toStatus: string;
+  reason: string | null;
+  actorUserId: string | null;
+  actorName: string | null;
+  createdAt: string;
+}

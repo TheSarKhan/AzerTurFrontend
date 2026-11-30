@@ -18,6 +18,7 @@ interface NavDef {
 const NAV: NavDef[] = [
   { to: '/', label: 'İdarə paneli', icon: <LayoutDashboard />, permission: 'dashboard.view', end: true },
   { to: '/services', label: 'Xidmətlər', icon: <MapPinned />, permission: 'services.view' },
+  { to: '/company', label: 'Şirkət', icon: <Building2 />, permission: 'settings.view' },
 ];
 
 function Notifications() {

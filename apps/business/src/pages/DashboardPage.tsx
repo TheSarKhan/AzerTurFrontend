@@ -4,6 +4,7 @@ import type { Dashboard, Money, Pipeline, ReportRow } from '@aztrip/api';
 import { errorMessage } from '@aztrip/api';
 import { AlertCircle, CalendarCheck, CalendarClock, CircleDollarSign, Inbox, ListChecks, RefreshCcw, Receipt, Route, UserPlus, Wallet } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
+import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { api, B } from '../lib/api';
 import { bookingStatusLabels, companyStatusLabels, sourceLabels } from '../lib/labels';
@@ -131,7 +132,7 @@ export function DashboardPage() {
           </Alert>
         )}
         {company && company.status !== 'APPROVED' && (
-          <Alert tone={company.status === 'REJECTED' || company.status === 'SUSPENDED' ? 'danger' : 'info'} title={`Şirkət statusu: ${companyStatusLabels[company.status] ?? company.status}`} action={<Button size="sm" variant="tertiary" onClick={() => void reload()}>Statusu yenilə</Button>}>
+          <Alert tone={company.status === 'REJECTED' || company.status === 'SUSPENDED' ? 'danger' : 'info'} title={`Şirkət statusu: ${companyStatusLabels[company.status] ?? company.status}`} action={<div className="flex gap-2">{can('settings.view') && <Link to="/company" className="inline-flex h-9 items-center rounded-control border border-line-input bg-white px-3 text-sm font-semibold text-fg hover:bg-page-alt">Şirkət səhifəsinə keç</Link>}<Button size="sm" variant="tertiary" onClick={() => void reload()}>Statusu yenilə</Button></div>}>
             {statusExplain[company.status]}
           </Alert>
         )}
