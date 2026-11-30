@@ -4,6 +4,8 @@ npm workspaces; React 19, Vite, Tailwind CSS v4, TypeScript. Üç tətbiq (marke
 
 ```
 packages/ui        @aztrip/ui   dizayn tokenləri (theme.css) və ortaq komponentlər
+packages/api       @aztrip/api  tipli API klienti (token yenilənməsi, xəta modeli)
+apps/business      Business paneli (şirkət tərəfi)
 apps/gallery       komponent kitabxanası (hər komponentin canlı nümunəsi)
 scripts/           illüstrasiya optimallaşdırması, layout yoxlaması
 ```
@@ -11,6 +13,7 @@ scripts/           illüstrasiya optimallaşdırması, layout yoxlaması
 ```sh
 npm install
 npm run dev:gallery        # http://localhost:5170
+npm -w @aztrip/business run dev   # http://localhost:5174, /api sorğuları localhost:8080 backend-ə yönlənir (VITE_API_PROXY ilə dəyişir)
 npm run typecheck
 npm run build
 node scripts/check-layout.mjs http://localhost:5170/   # 390 / 768 / 1440 piksel, üfüqi overflow yoxlaması

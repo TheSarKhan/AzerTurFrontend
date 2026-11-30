@@ -4,7 +4,7 @@ import { cn } from '../lib/cn';
 import { Skeleton } from './feedback';
 
 export function Card({ children, className, padded = true, as: Tag = 'section' }: { children: ReactNode; className?: string; padded?: boolean; as?: 'section' | 'div' | 'article' }) {
-  return <Tag className={cn('rounded-card border border-line bg-white', padded && 'p-6', className)}>{children}</Tag>;
+  return <Tag className={cn('min-w-0 rounded-card border border-line bg-white', padded && 'p-6', className)}>{children}</Tag>;
 }
 
 export function CardHeader({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {

@@ -16,3 +16,4 @@ export * from './components/brand';
 export * from './components/layout';
 export * from './components/tour-card';
 export * from './components/upload';
+export * from './components/chart';
