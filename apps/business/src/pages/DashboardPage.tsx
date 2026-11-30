@@ -158,7 +158,7 @@ export function DashboardPage() {
             <StatCard className="animate-slide-up [animation-delay:60ms]" loading={!d} tone="teal" icon={<CircleDollarSign />} label="Daxil olan ödənişlər" value={d ? revenueNow : null} format={money} delta={p ? pct(revenueNow, sumIn(p.revenue, mainCurrency)) : null} caption={collected !== null ? `satışın ${collected}%-i ödənilib` : 'əvvəlki dövrə nisbətən'}
               extra={collected !== null ? <div className="mt-2 h-1.5 rounded-full bg-page-alt" role="presentation"><div className="h-1.5 rounded-full transition-[width] duration-700" style={{ width: `${collected}%`, background: categorical[2] }} /></div> : undefined} />
             <StatCard className="animate-slide-up [animation-delay:120ms]" loading={!d} tone="blue" icon={<CalendarCheck />} label="Rezervasiyalar" value={d ? d.bookings : null} format={formatNumber} delta={p ? pct(d?.bookings ?? 0, p.bookings) : null} caption={d ? `${d.newBookings} yeni, ${d.confirmedBookings} təsdiqlənib` : undefined} spark={bookingSpark} />
-            <StatCard className="animate-slide-up [animation-delay:180ms]" loading={!d} tone="pink" icon={<AlertCircle />} label="Qalıq borc" value={d ? sumIn(d.receivables, mainCurrency) : null} format={money} caption="bütün dövrlər üzrə ödənilməmiş məbləğ" deltaGoodWhen="down" /></div> : undefined} />
+            <StatCard className="animate-slide-up [animation-delay:180ms]" loading={!d} tone="pink" icon={<AlertCircle />} label="Qalıq borc" value={d ? sumIn(d.receivables, mainCurrency) : null} format={money} caption="bütün dövrlər üzrə ödənilməmiş məbləğ" deltaGoodWhen="down" />
           </div>
 
           {/* trend and sources */}
