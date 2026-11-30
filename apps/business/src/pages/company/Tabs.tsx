@@ -171,35 +171,42 @@ function BankDialog({ account, onClose, onDone }: { account: BankAccount | null;
 }
 
 // ---------------- services and settings ----------------
-export function ServicesTab({ company, canEdit, onSaved }: { company: CompanyView; canEdit: boolean; onSaved: () => void }) {
+function useSettingsSave(onSaved: () => void) {
   const toast = useToast();
-  const cats = useCategories();
-  const [ids, setIds] = useState(company.categoryIds);
-  const [hours, setHours] = useState(String(company.holdHours));
-  const hoursOk = /^\d+$/.test(hours) && Number(hours) >= 1 && Number(hours) <= 720;
-  const dirty = JSON.stringify([...ids].sort()) !== JSON.stringify([...company.categoryIds].sort()) || Number(hours) !== company.holdHours;
-  const save = useMutation({
-    mutationFn: () => api.put(`${B}/company/settings`, { holdHours: Number(hours), categoryIds: ids }),
-    onSuccess: () => { toast.show({ tone: 'success', title: 'Tənzimləmələr saxlanıldı' }); onSaved(); },
+  return useMutation({
+    mutationFn: (body: { holdHours: number; categoryIds: string[] }) => api.put(`${B}/company/settings`, body),
+    onSuccess: () => { toast.show({ tone: 'success', title: 'Dəyişikliklər saxlanıldı' }); onSaved(); },
     onError: (e) => toast.show({ tone: 'danger', title: errorMessage(e) }),
   });
+}
+
+export function CategoriesPanel({ company, canEdit, onSaved }: { company: CompanyView; canEdit: boolean; onSaved: () => void }) {
+  const cats = useCategories();
+  const [ids, setIds] = useState(company.categoryIds);
+  const dirty = JSON.stringify([...ids].sort()) !== JSON.stringify([...company.categoryIds].sort());
+  const save = useSettingsSave(onSaved);
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <div>
-        <h3 className="type-p-card mb-1 text-fg">Təklif etdiyiniz xidmətlər</h3>
-        <p className="type-p-body mb-4 text-fg-2">Səyahət sorğuları yalnız seçdiyiniz kateqoriyalar üzrə sizə göndərilir.</p>
-        {cats.isLoading ? <Skeleton className="h-40 w-full" /> : (
-          <div className="grid gap-3 sm:grid-cols-2">
-            {cats.data?.map((c) => <Checkbox key={c.id} label={c.nameAz} disabled={!canEdit} checked={ids.includes(c.id)} onChange={(e) => setIds((l) => (e.target.checked ? [...l, c.id] : l.filter((x) => x !== c.id)))} />)}
-          </div>
-        )}
-      </div>
-      <div className="lg:border-l lg:border-line lg:pl-8">
-        <h3 className="type-p-card mb-1 text-fg">Rezervasiya sorğusunun saxlanma müddəti</h3>
-        <p className="type-p-body mb-4 text-fg-2">Müddət bitəndə təsdiqlənməmiş sorğu avtomatik bağlanır və yerlər azad olunur.</p>
-        <Field label="Saat" error={hoursOk ? undefined : '1 ilə 720 arasında tam ədəd'} helper="Standart: 24 saat"><Input type="number" min={1} max={720} value={hours} disabled={!canEdit} onChange={(e) => setHours(e.target.value)} suffix="saat" /></Field>
-        {canEdit && <Button className="mt-6" onClick={() => save.mutate()} loading={save.isPending} disabled={!dirty || !hoursOk}>Saxla</Button>}
-      </div>
+    <div>
+      <p className="type-p-body mb-4 text-fg-2">Səyahət sorğuları yalnız seçdiyiniz kateqoriyalar üzrə sizə göndərilir.</p>
+      {cats.isLoading ? <Skeleton className="h-40 w-full" /> : (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {cats.data?.map((c) => <Checkbox key={c.id} label={c.nameAz} disabled={!canEdit} checked={ids.includes(c.id)} onChange={(e) => setIds((l) => (e.target.checked ? [...l, c.id] : l.filter((x) => x !== c.id)))} />)}
+        </div>
+      )}
+      {canEdit && <Button className="mt-6" onClick={() => save.mutate({ holdHours: company.holdHours, categoryIds: ids })} loading={save.isPending} disabled={!dirty}>Saxla</Button>}
+    </div>
+  );
+}
+
+export function HoldPanel({ company, canEdit, onSaved }: { company: CompanyView; canEdit: boolean; onSaved: () => void }) {
+  const [hours, setHours] = useState(String(company.holdHours));
+  const ok = /^\d+$/.test(hours) && Number(hours) >= 1 && Number(hours) <= 720;
+  const save = useSettingsSave(onSaved);
+  return (
+    <div>
+      <p className="type-p-body mb-4 text-fg-2">Müddət bitəndə təsdiqlənməmiş sorğu avtomatik bağlanır və yerlər azad olunur.</p>
+      <Field label="Saxlanma müddəti" error={ok ? undefined : '1 ilə 720 arasında tam ədəd'} helper="Standart: 24 saat"><Input type="number" min={1} max={720} value={hours} disabled={!canEdit} onChange={(e) => setHours(e.target.value)} suffix="saat" /></Field>
+      {canEdit && <Button className="mt-6" onClick={() => save.mutate({ holdHours: Number(hours), categoryIds: company.categoryIds })} loading={save.isPending} disabled={!ok || Number(hours) === company.holdHours}>Saxla</Button>}
     </div>
   );
 }
