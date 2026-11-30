@@ -22,3 +22,4 @@ export * from './charts/trend';
 export * from './charts/part-to-whole';
 export * from './charts/hooks';
 export * from './components/stat-card';
+export * from './components/stepper';

@@ -6,3 +6,4 @@ dist/
 .env.*
 !.env.example
 .DS_Store
+scripts/_*.mjs

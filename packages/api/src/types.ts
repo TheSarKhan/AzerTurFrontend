@@ -154,3 +154,142 @@ export interface PipelineColumn {
 export interface Pipeline {
   columns: PipelineColumn[];
 }
+
+// ---- catalog ----
+export type TourStatus = 'DRAFT' | 'PENDING_REVIEW' | 'REVISION_REQUIRED' | 'PUBLISHED' | 'REJECTED' | 'PAUSED' | 'SOLD_OUT' | 'EXPIRED' | 'ARCHIVED';
+
+export interface TourRow {
+  id: string;
+  title: string;
+  slug: string;
+  status: TourStatus;
+  category: string;
+  destination: string | null;
+  minPrice: number | null;
+  currency: string;
+  seatsAvailable: number;
+  nextDeparture: string | null;
+  coverFileId: string | null;
+  updatedAt: string;
+  bookings: number;
+}
+
+export interface TourStats {
+  byStatus: Partial<Record<TourStatus, number>>;
+  total: number;
+  openSeats: number;
+  bookings: number;
+}
+
+export interface TourBase {
+  title: string;
+  categoryId: string;
+  summary: string | null;
+  description: string | null;
+  countryId: string | null;
+  cityId: string | null;
+  originCityId: string | null;
+  departurePoint: string | null;
+  durationDays: number | null;
+  durationNights: number | null;
+  currency: string;
+  priceMode: 'PER_PERSON' | 'PER_PACKAGE' | null;
+  discountPercent: number | null;
+  hotelName: string | null;
+  hotelStars: number | null;
+  mealPlan: string | null;
+  flightInfo: string | null;
+  baggageInfo: string | null;
+  transferIncluded: boolean;
+  transferInfo: string | null;
+  paymentTerms: string | null;
+  cancellationTerms: string | null;
+}
+
+export interface PriceRow {
+  roomOptionId: string | null;
+  passengerType: 'ADULT' | 'CHILD' | 'INFANT' | 'PACKAGE';
+  amount: number;
+}
+export interface DepartureView {
+  id: string;
+  departureDate: string;
+  returnDate: string | null;
+  capacity: number;
+  held: number;
+  confirmed: number;
+  available: number;
+  status: 'OPEN' | 'CLOSED';
+  note: string | null;
+  prices: PriceRow[];
+}
+export interface DepartureInput {
+  departureDate: string;
+  returnDate: string | null;
+  capacity: number;
+  status: 'OPEN' | 'CLOSED';
+  note: string | null;
+  prices: PriceRow[];
+}
+export interface RoomView {
+  id: string;
+  name: string;
+  capacity: number;
+  description: string | null;
+}
+export interface ItineraryView {
+  dayNumber: number;
+  title: string;
+  description: string | null;
+  meals: string | null;
+}
+export interface MediaView {
+  id: string;
+  fileId: string;
+  alt: string | null;
+  position: number;
+}
+export interface TourEditor {
+  id: string;
+  status: TourStatus;
+  statusReason: string | null;
+  slug: string;
+  base: TourBase;
+  coverFileId: string | null;
+  rooms: RoomView[];
+  itinerary: ItineraryView[];
+  included: string[];
+  excluded: string[];
+  media: MediaView[];
+  departures: DepartureView[];
+  minPrice: number | null;
+  seatsAvailable: number;
+  updatedAt: string;
+  publishedAt: string | null;
+}
+
+export interface Country {
+  id: string;
+  code: string;
+  slug: string;
+  nameAz: string;
+}
+export interface City {
+  id: string;
+  countryId: string;
+  slug: string;
+  nameAz: string;
+}
+export interface Currency {
+  code: string;
+  name: string;
+  symbol: string;
+}
+export interface UploadedFile {
+  id: string;
+  name: string;
+  contentType: string;
+  size: number;
+  visibility: 'PUBLIC' | 'PRIVATE';
+  purpose: string;
+}
