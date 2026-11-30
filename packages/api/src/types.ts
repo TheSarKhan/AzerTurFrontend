@@ -136,3 +136,21 @@ export interface Notification {
   read: boolean;
   createdAt: string;
 }
+
+export interface ReportRow {
+  key: string;
+  label: string;
+  count: number;
+  currency: string;
+  amount: number;
+}
+
+export interface PipelineColumn {
+  status: string;
+  count: number;
+  totals: Money[];
+  hasMore: boolean;
+}
+export interface Pipeline {
+  columns: PipelineColumn[];
+}

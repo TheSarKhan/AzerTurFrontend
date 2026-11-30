@@ -17,3 +17,8 @@ export * from './components/layout';
 export * from './components/tour-card';
 export * from './components/upload';
 export * from './components/chart';
+export * from './charts/palette';
+export * from './charts/trend';
+export * from './charts/part-to-whole';
+export * from './charts/hooks';
+export * from './components/stat-card';
