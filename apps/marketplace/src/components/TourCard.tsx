@@ -55,9 +55,10 @@ export function TourCard({ tour }: { tour: TourCardData }) {
   );
 }
 
-export function TourGrid({ items, list }: { items: TourCardData[]; list?: boolean }) {
+/** `oneRow`: the home page passes extra cards and the stylesheet shows exactly as many as fit the screen in one row. */
+export function TourGrid({ items, list, oneRow }: { items: TourCardData[]; list?: boolean; oneRow?: boolean }) {
   return (
-    <div className={'listings ' + (list ? 'list-view' : '')}>
+    <div className={'listings ' + (list ? 'list-view ' : '') + (oneRow ? 'one-row' : '')}>
       {items.map((t) => (
         <TourCard key={t.id} tour={t} />
       ))}

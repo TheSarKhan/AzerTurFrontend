@@ -144,7 +144,7 @@ export function HomePage() {
                   Bütün turlara bax <ArrowRight size={16} />
                 </Link>
               </div>
-              {d ? <TourGrid items={d.featured.slice(0, 4)} /> : <TourGridSkeleton />}
+              {d ? <TourGrid items={d.featured.slice(0, 7)} oneRow /> : <TourGridSkeleton />}
             </section>
 
             {d && d.destinations.length > 0 && (
@@ -159,7 +159,7 @@ export function HomePage() {
                   </Link>
                 </div>
                 <div className="destination-grid">
-                  {d.destinations.slice(0, 3).map((x) => (
+                  {d.destinations.slice(0, 4).map((x) => (
                     <Link to={`/destinations/${x.slug}`} className="destination" key={x.id}>
                       <Photo fileId={covers?.[x.name]} category={x.country === 'Azərbaycan' ? 'Daxili turlar' : 'Xarici turlar'} />
                       <div>
@@ -196,7 +196,7 @@ export function HomePage() {
                     Daxili turlara bax <ArrowRight size={16} />
                   </Link>
                 </div>
-                <TourGrid items={d.domestic.slice(0, 4)} />
+                <TourGrid items={d.domestic.slice(0, 7)} oneRow />
               </section>
             )}
 
@@ -211,7 +211,7 @@ export function HomePage() {
                     Xarici turlara bax <ArrowRight size={16} />
                   </Link>
                 </div>
-                <TourGrid items={d.international.slice(0, 4)} />
+                <TourGrid items={d.international.slice(0, 7)} oneRow />
               </section>
             )}
           </>
