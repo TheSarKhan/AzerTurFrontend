@@ -1,5 +1,5 @@
-import { Menu as MenuIcon, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { ChevronDown, Menu as MenuIcon, PanelLeftClose, PanelLeftOpen } from 'lucide-react';
+import { useEffect, useState, type MouseEvent, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 import { useMediaQuery } from '../lib/hooks';
 import { IconButton } from './button';
@@ -46,6 +46,8 @@ export interface NavItem {
   count?: number;
   /** Match only the exact path, not nested ones. */
   end?: boolean;
+  /** Sub-pages shown underneath when the item is opened. The item itself stays a link to `to`. */
+  children?: NavItem[];
 }
 export interface NavGroup {
   title?: string;
@@ -56,38 +58,96 @@ function isActive(item: NavItem, path: string) {
   return item.end ? path === item.to : path === item.to || path.startsWith(`${item.to}/`);
 }
 
-function NavList({ groups, activePath, collapsed, onNavigate }: { groups: NavGroup[]; activePath: string; collapsed: boolean; onNavigate?: () => void }) {
+const itemClass = (active: boolean, collapsed: boolean, sub = false) =>
+  cn('flex items-center gap-3 rounded-item text-sm font-semibold transition-colors', sub ? 'h-9 px-3' : 'h-10 px-3', collapsed && 'justify-center px-0', active ? 'bg-selected text-primary' : 'text-fg-2 hover:bg-page-alt hover:text-fg');
+
+function NavEntry({ item, activePath, collapsed, onNavigate }: { item: NavItem; activePath: string; collapsed: boolean; onNavigate?: () => void }) {
   const Link = useLink();
+  const kids = item.children;
+  const active = isActive(item, activePath);
+  const [open, setOpen] = useState(active);
+  // landing inside the group by any route (a bookmark, a notification) opens it; leaving it folds it again
+  useEffect(() => {
+    setOpen(active);
+  }, [active]);
+
+  const icon = (
+    <span className="flex size-5 shrink-0 items-center justify-center [&>svg]:size-5" aria-hidden="true">
+      {item.icon}
+    </span>
+  );
+
+  if (!kids?.length || collapsed) {
+    const link = (
+      <Link to={item.to} aria-current={active && !kids ? 'page' : undefined} onClick={onNavigate} aria-label={collapsed ? item.label : undefined} className={itemClass(active, collapsed)}>
+        {icon}
+        {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
+        {!collapsed && item.count ? <span className="num text-xs font-semibold text-primary">{item.count > 99 ? '99+' : item.count}</span> : null}
+      </Link>
+    );
+    return collapsed ? (
+      <Tooltip label={item.label} side="right">
+        {link}
+      </Tooltip>
+    ) : (
+      <div>{link}</div>
+    );
+  }
+
+  const panelId = `nav-${item.to.replace(/\W+/g, '-')}`;
+  const expanded = open;
+  return (
+    <div>
+      <Link
+        to={item.to}
+        aria-expanded={expanded}
+        aria-controls={panelId}
+        onClick={(e: MouseEvent) => {
+          // inside the group the row only folds it; from outside it opens the group and goes to its first page
+          if (active) {
+            e.preventDefault();
+            setOpen((o) => !o);
+          } else {
+            setOpen(true);
+            onNavigate?.();
+          }
+        }}
+        className={itemClass(active, false)}
+      >
+        {icon}
+        <span className="flex-1 truncate">{item.label}</span>
+        <ChevronDown size={16} aria-hidden="true" className={cn('shrink-0 transition-transform', expanded ? 'rotate-180' : '')} />
+      </Link>
+      {expanded && (
+        <ul id={panelId} className="ml-[22px] mt-0.5 flex flex-col gap-0.5 border-l border-line pl-2">
+          {kids.map((k) => {
+            const ka = isActive(k, activePath);
+            return (
+              <li key={k.to}>
+                <Link to={k.to} aria-current={ka ? 'page' : undefined} onClick={onNavigate} className={itemClass(ka, false, true)}>
+                  <span className="flex size-4 shrink-0 items-center justify-center [&>svg]:size-4" aria-hidden="true">
+                    {k.icon}
+                  </span>
+                  <span className="flex-1 truncate">{k.label}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function NavList({ groups, activePath, collapsed, onNavigate }: { groups: NavGroup[]; activePath: string; collapsed: boolean; onNavigate?: () => void }) {
   return (
     <nav aria-label="Əsas naviqasiya" className="flex flex-col gap-4 px-3 py-4">
       {groups.map((g, gi) => (
         <div key={gi} className="flex flex-col gap-0.5">
           {g.title && !collapsed && <p className="px-3 pb-1 text-xs font-semibold text-muted">{g.title}</p>}
-          {g.items.map((item) => {
-            const active = isActive(item, activePath);
-            const link = (
-              <Link
-                to={item.to}
-                aria-current={active ? 'page' : undefined}
-                onClick={onNavigate}
-                aria-label={collapsed ? item.label : undefined}
-                className={cn('flex h-10 items-center gap-3 rounded-item px-3 text-sm font-semibold transition-colors', collapsed && 'justify-center px-0', active ? 'bg-selected text-primary' : 'text-fg-2 hover:bg-page-alt hover:text-fg')}
-              >
-                <span className="flex size-5 shrink-0 items-center justify-center [&>svg]:size-5" aria-hidden="true">
-                  {item.icon}
-                </span>
-                {!collapsed && <span className="flex-1 truncate">{item.label}</span>}
-                {!collapsed && item.count ? <span className="num text-xs font-semibold text-primary">{item.count > 99 ? '99+' : item.count}</span> : null}
-              </Link>
-            );
-            return collapsed ? (
-              <Tooltip key={item.to} label={item.label} side="right">
-                {link}
-              </Tooltip>
-            ) : (
-              <div key={item.to}>{link}</div>
-            );
-          })}
+          {g.items.map((item) => (
+            <NavEntry key={item.to} item={item} activePath={activePath} collapsed={collapsed} onNavigate={onNavigate} />
+          ))}
         </div>
       ))}
     </nav>

@@ -1,6 +1,6 @@
 import { Card, DateRangePicker, PageHeader, toIsoDate, type DateRange } from '@aztrip/ui';
-import { useEffect, useState, type ReactNode } from 'react';
-import { useLocation } from 'react-router';
+import { Outlet, useOutletContext } from 'react-router';
+import { useState, type ReactNode } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
 import { CommissionTab, ExpensesTab, OverviewTab, PaymentsTab } from './FinanceTabs';
 
@@ -10,43 +10,46 @@ function last30Days(): DateRange {
   return { from: toIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29)), to: toIsoDate(now) };
 }
 
-function Block({ id, title, description, children }: { id: string; title: string; description: string; children: ReactNode }) {
-  return (
-    <div id={id} className="scroll-mt-6">
-      <Card>
-        <div className="mb-4"><h2 className="type-p-section text-fg">{title}</h2><p className="type-p-body text-fg-2">{description}</p></div>
-        {children}
-      </Card>
-    </div>
-  );
+interface PeriodCtx { period: DateRange; setPeriod: (r: DateRange) => void }
+
+/** Finance pages share one period, so moving between them in the sidebar keeps the chosen dates. */
+export function FinanceLayout() {
+  const [period, setPeriod] = useState<DateRange>(last30Days);
+  return <Outlet context={{ period, setPeriod } satisfies PeriodCtx} />;
 }
 
-export function FinancePage() {
-  const { can } = useAuth();
-  const { hash } = useLocation();
-  const [period, setPeriod] = useState<DateRange>(last30Days);
-
-  // deep links such as /finance#expenses scroll to their section once it has rendered
-  useEffect(() => {
-    if (!hash) return;
-    const t = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400);
-    return () => clearTimeout(t);
-  }, [hash]);
-
+function Page({ title, description, withPeriod, actions, children }: { title: string; description: string; withPeriod?: boolean; actions?: ReactNode; children: ReactNode }) {
+  const { period, setPeriod } = useOutletContext<PeriodCtx>();
   return (
     <>
       <PageHeader
-        title="Maliyyə"
-        description="Gəlir, xərclər və AzTrip ilə hesablaşmalar."
-        breadcrumbs={[{ label: 'İdarə paneli', to: '/' }, { label: 'Maliyyə' }]}
-        actions={<DateRangePicker value={period} onChange={(r) => r.from && r.to && setPeriod(r)} label="Dövr" placeholder="Dövr seçin" />}
+        title={title}
+        description={description}
+        breadcrumbs={[{ label: 'İdarə paneli', to: '/' }, { label: 'Maliyyə', to: '/finance' }, ...(title === 'Maliyyə icmalı' ? [] : [{ label: title }])]}
+        actions={<>{actions}{withPeriod && <DateRangePicker value={period} onChange={(r) => r.from && r.to && setPeriod(r)} label="Dövr" placeholder="Dövr seçin" />}</>}
       />
-      <div className="flex flex-col gap-6">
-        <OverviewTab period={period} />
-        <Block id="payments" title="Ödənişlər" description="Seçilən dövrdə qəbul edilən ödənişlər."><PaymentsTab period={period} /></Block>
-        <Block id="expenses" title="Xərclər" description="Seçilən dövrdəki xərclər."><ExpensesTab period={period} canManage={can('finance.manage')} canExport={can('finance.export')} /></Block>
-        <Block id="commission" title="Komissiya və hesablaşma" description="AzTrip komissiyası və dövr üzrə hesablar."><CommissionTab canManage={can('finance.manage')} /></Block>
-      </div>
+      {children}
     </>
   );
+}
+
+export function FinanceOverviewPage() {
+  const { period } = useOutletContext<PeriodCtx>();
+  return <Page title="Maliyyə icmalı" description="Gəlir, xərclər və AzTrip ilə hesablaşmalar." withPeriod><OverviewTab period={period} /></Page>;
+}
+
+export function FinancePaymentsPage() {
+  const { period } = useOutletContext<PeriodCtx>();
+  return <Page title="Ödənişlər" description="Seçilən dövrdə qəbul edilən ödənişlər." withPeriod><Card><PaymentsTab period={period} /></Card></Page>;
+}
+
+export function FinanceExpensesPage() {
+  const { can } = useAuth();
+  const { period } = useOutletContext<PeriodCtx>();
+  return <Page title="Xərclər" description="Seçilən dövrdəki xərclər." withPeriod><Card><ExpensesTab period={period} canManage={can('finance.manage')} canExport={can('finance.export')} /></Card></Page>;
+}
+
+export function FinanceCommissionPage() {
+  const { can } = useAuth();
+  return <Page title="Komissiya və hesablaşma" description="AzTrip komissiyası və dövr üzrə hesablar."><Card><CommissionTab canManage={can('finance.manage')} /></Card></Page>;
 }

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppShell, Button, EmptyState, IconButton, Logo, Menu, Popover, Spinner, formatDateTime } from '@aztrip/ui';
 import type { Notification, Page } from '@aztrip/api';
-import { BarChart3, Bell, Building2, CalendarCheck, ChevronDown, LayoutDashboard, LogOut, MapPinned, UserRound, UsersRound, Users, Wallet } from 'lucide-react';
+import { Banknote, BarChart3, Bell, Building2, CalendarCheck, ChevronDown, HandCoins, LayoutDashboard, LogOut, MapPinned, PieChart, ReceiptText, UserRound, UsersRound, Users, Wallet } from 'lucide-react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { api, B } from '../lib/api';
@@ -13,6 +13,7 @@ interface NavDef {
   icon: React.ReactNode;
   permission: string;
   end?: boolean;
+  children?: Omit<NavDef, 'permission' | 'children'>[];
 }
 
 /** Modules appear here as they are built; each is shown only to users who may open it. */
@@ -20,7 +21,15 @@ const NAV: NavDef[] = [
   { to: '/', label: 'İdarə paneli', icon: <LayoutDashboard />, permission: 'dashboard.view', end: true },
   { to: '/bookings', label: 'Rezervasiyalar', icon: <CalendarCheck />, permission: 'bookings.view' },
   { to: '/customers', label: 'Müştərilər', icon: <Users />, permission: 'customers.view' },
-  { to: '/finance', label: 'Maliyyə', icon: <Wallet />, permission: 'finance.view' },
+  {
+    to: '/finance', label: 'Maliyyə', icon: <Wallet />, permission: 'finance.view',
+    children: [
+      { to: '/finance', label: 'İcmal', icon: <PieChart />, end: true },
+      { to: '/finance/payments', label: 'Ödənişlər', icon: <Banknote /> },
+      { to: '/finance/expenses', label: 'Xərclər', icon: <ReceiptText /> },
+      { to: '/finance/commission', label: 'Komissiya', icon: <HandCoins /> },
+    ],
+  },
   { to: '/reports', label: 'Hesabatlar', icon: <BarChart3 />, permission: 'reports.view' },
   { to: '/services', label: 'Xidmətlər', icon: <MapPinned />, permission: 'services.view' },
   { to: '/team', label: 'Komanda', icon: <UsersRound />, permission: 'employees.view' },
@@ -120,6 +129,7 @@ export function BusinessShell() {
       activePath={pathname}
       topbar={
         <>
+          {import.meta.env.VITE_APP_ENV === 'test' && <span className="type-caption mr-2 rounded-full bg-[#FEF3C7] px-2.5 py-1 font-semibold text-[#92400E]">Test mühiti</span>}
           {me?.company && <span className="type-p-body mr-2 hidden truncate font-semibold text-fg md:block">{me.company.name}</span>}
           <Notifications />
           <AccountMenu />

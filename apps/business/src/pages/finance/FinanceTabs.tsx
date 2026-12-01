@@ -58,7 +58,7 @@ export function OverviewTab({ period }: { period: DateRange }) {
             <div className="rounded-control bg-page-alt/70 px-4 py-3"><p className="type-caption text-muted">Gözləyən komissiya</p><p className="num text-lg font-bold text-fg">{m(s.commissionPending)}</p></div>
             <div className="rounded-control bg-page-alt/70 px-4 py-3"><p className="type-caption text-muted">Qaytarmalar</p><p className="num text-lg font-bold text-fg">{m(s.refunds)}</p></div>
           </div>
-          <a href="#commission" className="type-p-body mt-4 inline-block font-semibold text-primary hover:underline">Komissiya və hesablaşma siyahısına bax</a>
+          <Link to="/finance/commission" className="type-p-body mt-4 inline-block font-semibold text-primary hover:underline">Komissiya və hesablaşma siyahısına bax</Link>
         </Card>
         <Card>
           <h2 className="type-p-section mb-1 text-fg">Xərclər kateqoriya üzrə</h2>
@@ -95,7 +95,7 @@ export function PaymentsTab({ period }: { period: DateRange }) {
   return (
     <>
       <Toolbar>
-        <SearchInput className="w-full sm:w-72" value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Rezervasiya kodu və ya müştəri" label="Ödəniş axtarışı" />
+        <SearchInput className="w-full sm:w-80" value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Rezervasiya kodu və ya müştəri" label="Ödəniş axtarışı" />
         <Select className="w-44" aria-label="Ödəniş üsulu" value={method} onChange={(e) => { setMethod(e.target.value); setPage(1); }}><option value="">Bütün üsullar</option>{paymentMethods.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select>
         <Checkbox label="Ləğv edilənləri göstər" checked={voided} onChange={(e) => { setVoided(e.target.checked); setPage(1); }} />
       </Toolbar>
