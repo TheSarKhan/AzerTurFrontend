@@ -28,7 +28,21 @@ export const router = createBrowserRouter([
               { element: <RequirePermission permission="dashboard.view" />, children: [{ index: true, lazy: () => import('./pages/DashboardPage').then((m) => ({ Component: m.DashboardPage })) }] },
               { element: <RequirePermission permission="bookings.view" />, children: [{ path: 'bookings', lazy: () => import('./pages/bookings/BookingsPage').then((m) => ({ Component: m.BookingsPage })) }, { path: 'bookings/:id', lazy: () => import('./pages/bookings/BookingDetail').then((m) => ({ Component: m.BookingDetailPage })) }] },
               { element: <RequirePermission permission="customers.view" />, children: [{ path: 'customers', lazy: () => import('./pages/customers/CustomersPage').then((m) => ({ Component: m.CustomersPage })) }, { path: 'customers/:id', lazy: () => import('./pages/customers/CustomerDetail').then((m) => ({ Component: m.CustomerDetailPage })) }] },
-              { element: <RequirePermission permission="finance.view" />, children: [{ path: 'finance', lazy: () => import('./pages/finance/FinancePage').then((m) => ({ Component: m.FinancePage })) }] },
+              {
+                element: <RequirePermission permission="finance.view" />,
+                children: [
+                  {
+                    path: 'finance',
+                    lazy: () => import('./pages/finance/FinancePage').then((m) => ({ Component: m.FinanceLayout })),
+                    children: [
+                      { index: true, lazy: () => import('./pages/finance/FinancePage').then((m) => ({ Component: m.FinanceOverviewPage })) },
+                      { path: 'payments', lazy: () => import('./pages/finance/FinancePage').then((m) => ({ Component: m.FinancePaymentsPage })) },
+                      { path: 'expenses', lazy: () => import('./pages/finance/FinancePage').then((m) => ({ Component: m.FinanceExpensesPage })) },
+                      { path: 'commission', lazy: () => import('./pages/finance/FinancePage').then((m) => ({ Component: m.FinanceCommissionPage })) },
+                    ],
+                  },
+                ],
+              },
               { element: <RequirePermission permission="employees.view" />, children: [{ path: 'team', lazy: () => import('./pages/team/TeamPage').then((m) => ({ Component: m.TeamPage })) }] },
               { element: <RequirePermission permission="reports.view" />, children: [{ path: 'reports', lazy: () => import('./pages/reports/ReportsPage').then((m) => ({ Component: m.ReportsPage })) }] },
               { element: <RequirePermission permission="services.view" />, children: [{ path: 'services', lazy: () => import('./pages/services/ServicesPage').then((m) => ({ Component: m.ServicesPage })) }, { path: 'services/:id', lazy: () => import('./pages/services/ServiceEditor').then((m) => ({ Component: m.ServiceEditorPage })) }] },
