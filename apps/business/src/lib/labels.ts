@@ -41,6 +41,38 @@ export const bookingStatusLabels: Record<string, string> = {
   EXPIRED: 'Müddəti bitib',
 };
 
+export const bookingStatusTone: Record<string, Tone> = {
+  NEW: 'info', PENDING_CONFIRMATION: 'warning', CONFIRMED: 'success', IN_PROGRESS: 'info', COMPLETED: 'success', CANCELLED: 'neutral', REJECTED: 'danger', EXPIRED: 'neutral',
+};
+
+export const paymentStatusLabels: Record<string, { label: string; tone: Tone }> = {
+  UNPAID: { label: 'Ödənilməyib', tone: 'warning' },
+  PARTIALLY_PAID: { label: 'Qismən ödənilib', tone: 'info' },
+  PAID: { label: 'Ödənilib', tone: 'success' },
+  REFUND_PENDING: { label: 'Qaytarma gözləyir', tone: 'warning' },
+  PARTIALLY_REFUNDED: { label: 'Qismən qaytarılıb', tone: 'neutral' },
+  REFUNDED: { label: 'Qaytarılıb', tone: 'neutral' },
+};
+
+export const bookingSources: [string, string][] = [
+  ['MARKETPLACE', 'Marketplace'], ['PHONE', 'Telefon'], ['INSTAGRAM', 'Instagram'], ['WHATSAPP', 'WhatsApp'], ['OFFICE', 'Ofis'], ['TRAVEL_REQUEST', 'Müraciət'], ['QUOTATION', 'Təklif'], ['OTHER', 'Digər'],
+];
+export const sourceLabel = (v: string) => bookingSources.find(([k]) => k === v)?.[1] ?? v;
+
+export const paymentMethods: [string, string][] = [['CASH', 'Nağd'], ['BANK_TRANSFER', 'Bank köçürməsi'], ['CARD_POS', 'Kart (POS)'], ['OTHER', 'Digər']];
+export const methodLabel = (v: string | null) => paymentMethods.find(([k]) => k === v)?.[1] ?? v ?? '';
+
+export const bookingActionLabels: Record<string, { label: string; confirmTitle: string; needsReason: boolean; destructive?: boolean }> = {
+  ACKNOWLEDGE: { label: 'Baxışa götür', confirmTitle: 'Rezervasiya baxışa götürülsün?', needsReason: false },
+  CONFIRM: { label: 'Təsdiq et', confirmTitle: 'Rezervasiya təsdiqlənsin?', needsReason: false },
+  REJECT: { label: 'Rədd et', confirmTitle: 'Rezervasiya rədd edilsin?', needsReason: true, destructive: true },
+  CANCEL: { label: 'Ləğv et', confirmTitle: 'Rezervasiya ləğv edilsin?', needsReason: true, destructive: true },
+  START: { label: 'Səyahət başladı', confirmTitle: 'Səyahət başladı kimi qeyd edilsin?', needsReason: false },
+  COMPLETE: { label: 'Tamamla', confirmTitle: 'Rezervasiya tamamlansın?', needsReason: false },
+};
+
+export const bookingDocKinds: [string, string][] = [['CONTRACT', 'Müqavilə'], ['TICKET', 'Bilet'], ['VOUCHER', 'Voucher'], ['VISA', 'Viza'], ['INSURANCE', 'Sığorta'], ['INVOICE', 'Hesab-faktura'], ['OTHER', 'Digər']];
+
 export const tourStatus: Record<string, { label: string; tone: Tone }> = {
   DRAFT: { label: 'Qaralama', tone: 'neutral' },
   PENDING_REVIEW: { label: 'Yoxlamada', tone: 'warning' },

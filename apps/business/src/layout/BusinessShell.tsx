@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppShell, Button, EmptyState, IconButton, Logo, Menu, Popover, Spinner, formatDateTime } from '@aztrip/ui';
 import type { Notification, Page } from '@aztrip/api';
-import { Bell, Building2, ChevronDown, LayoutDashboard, LogOut, MapPinned } from 'lucide-react';
+import { Bell, Building2, CalendarCheck, ChevronDown, LayoutDashboard, LogOut, MapPinned } from 'lucide-react';
 import { Outlet, useLocation } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { api, B } from '../lib/api';
@@ -17,6 +17,7 @@ interface NavDef {
 /** Modules appear here as they are built; each is shown only to users who may open it. */
 const NAV: NavDef[] = [
   { to: '/', label: 'İdarə paneli', icon: <LayoutDashboard />, permission: 'dashboard.view', end: true },
+  { to: '/bookings', label: 'Rezervasiyalar', icon: <CalendarCheck />, permission: 'bookings.view' },
   { to: '/services', label: 'Xidmətlər', icon: <MapPinned />, permission: 'services.view' },
   { to: '/company', label: 'Şirkət', icon: <Building2 />, permission: 'settings.view' },
 ];

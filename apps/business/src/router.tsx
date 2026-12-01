@@ -4,6 +4,8 @@ import { BusinessShell } from './layout/BusinessShell';
 import { AcceptInvitePage, ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage, VerifyEmailPage } from './pages/AuthPages';
 import { DashboardPage } from './pages/DashboardPage';
 import { NotFoundPage } from './pages/NotFound';
+import { BookingDetailPage } from './pages/bookings/BookingDetail';
+import { BookingsPage } from './pages/bookings/BookingsPage';
 import { CompanyPage } from './pages/company/CompanyPage';
 import { ServicesPage } from './pages/services/ServicesPage';
 import { ServiceEditorPage } from './pages/services/ServiceEditor';
@@ -31,6 +33,7 @@ export const router = createBrowserRouter([
             element: <BusinessShell />,
             children: [
               { element: <RequirePermission permission="dashboard.view" />, children: [{ index: true, element: <DashboardPage /> }] },
+              { element: <RequirePermission permission="bookings.view" />, children: [{ path: 'bookings', element: <BookingsPage /> }, { path: 'bookings/:id', element: <BookingDetailPage /> }] },
               { element: <RequirePermission permission="services.view" />, children: [{ path: 'services', element: <ServicesPage /> }, { path: 'services/:id', element: <ServiceEditorPage /> }] },
               { element: <RequirePermission permission="settings.view" />, children: [{ path: 'company', element: <CompanyPage /> }] },
               { path: '*', element: <NotFoundPage /> },

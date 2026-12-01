@@ -352,3 +352,153 @@ export interface CompanyHistoryItem {
   actorName: string | null;
   createdAt: string;
 }
+
+// ---- bookings ----
+export type BookingStatus = 'NEW' | 'PENDING_CONFIRMATION' | 'CONFIRMED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED' | 'REJECTED' | 'EXPIRED';
+export type PaymentStatus = 'UNPAID' | 'PARTIALLY_PAID' | 'PAID' | 'REFUND_PENDING' | 'PARTIALLY_REFUNDED' | 'REFUNDED';
+
+export interface BookingRow {
+  id: string;
+  code: string;
+  serviceTitle: string;
+  customerId: string | null;
+  customerName: string;
+  customerPhone: string | null;
+  status: BookingStatus;
+  paymentStatus: PaymentStatus;
+  source: string;
+  currency: string;
+  total: number;
+  paid: number;
+  serviceDate: string | null;
+  createdAt: string;
+  assignedName: string | null;
+  holdExpiresAt: string | null;
+}
+
+export interface BookingItem {
+  kind: string;
+  description: string;
+  quantity: number;
+  unitPrice: number;
+  total: number;
+}
+export interface BookingTraveler {
+  id: string;
+  fullName: string;
+  passengerType: string | null;
+  birthDate: string | null;
+  gender: string | null;
+  citizenship: string | null;
+  passportMasked: string | null;
+  passportExpiry: string | null;
+  lead: boolean;
+}
+export interface BookingEvent {
+  id: string;
+  kind: string;
+  fromStatus: string | null;
+  toStatus: string | null;
+  body: string | null;
+  actorLabel: string | null;
+  createdAt: string;
+}
+export interface BookingPayment {
+  id: string;
+  amount: number;
+  currency: string;
+  method: string;
+  paidAt: string;
+  reference: string | null;
+  note: string | null;
+  recordedBy: string | null;
+  voided: boolean;
+  voidReason: string | null;
+}
+export interface BookingRefund {
+  id: string;
+  amount: number;
+  currency: string;
+  status: 'PENDING' | 'COMPLETED' | 'CANCELLED';
+  method: string | null;
+  reason: string;
+  refundedAt: string | null;
+  createdAt: string;
+}
+export interface BookingDocument {
+  id: string;
+  fileId: string;
+  fileName: string;
+  kind: string;
+  note: string | null;
+  createdAt: string;
+}
+export interface BookingDetail {
+  id: string;
+  code: string;
+  source: string;
+  status: BookingStatus;
+  paymentStatus: PaymentStatus;
+  customerId: string | null;
+  customerName: string;
+  contactName: string;
+  contactPhone: string | null;
+  contactEmail: string | null;
+  tourId: string | null;
+  departureId: string | null;
+  roomOptionId: string | null;
+  serviceTitle: string;
+  serviceDate: string | null;
+  serviceEndDate: string | null;
+  currency: string;
+  adults: number;
+  children: number;
+  infants: number;
+  seats: number;
+  subtotal: number;
+  discount: number;
+  total: number;
+  paid: number;
+  refunded: number;
+  outstanding: number;
+  customerNote: string | null;
+  internalNote: string | null;
+  holdExpiresAt: string | null;
+  assignedMemberId: string | null;
+  assignedName: string | null;
+  cancelReason: string | null;
+  leadId: string | null;
+  quotationId: string | null;
+  travelRequestId: string | null;
+  confirmedAt: string | null;
+  completedAt: string | null;
+  cancelledAt: string | null;
+  createdAt: string;
+  version: number;
+  items: BookingItem[];
+  travelers: BookingTraveler[];
+  events: BookingEvent[];
+  payments: BookingPayment[];
+  refunds: BookingRefund[];
+  documents: BookingDocument[];
+  commission: { percent: number; amount: number; status: string } | null;
+  actions: string[];
+}
+
+export interface QuoteLine {
+  kind: string;
+  description: string;
+  quantity: number;
+  unitPrice: number;
+  total: number;
+}
+export interface Quote {
+  currency: string;
+  lines: QuoteLine[];
+  subtotal: number;
+  discountPercent: number;
+  discount: number;
+  total: number;
+  seats: number;
+  available: number;
+}
