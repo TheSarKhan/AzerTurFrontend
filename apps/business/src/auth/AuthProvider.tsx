@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { AuthResponse, LoginRequest, Me, PartnerRegistration } from '@aztrip/api';
+import { isApiError } from '@aztrip/api';
 import { api, B, P, setSessionExpiredHandler, tokenStore } from '../lib/api';
 
 type Status = 'loading' | 'anonymous' | 'authenticated';
@@ -46,12 +47,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     (async () => {
       if (!tokenStore.get()) return setStatus('anonymous');
-      try {
-        if (!(await api.refresh())) throw new Error('expired');
-        const m = await api.get<Me>(`${B}/auth/me`);
-        if (!cancelled) (setMe(m), setStatus('authenticated'));
-      } catch {
-        if (!cancelled) clear();
+      // A busy or unreachable server must not look like an expired session: retry a few times, and if it is still
+      // down show the login page but keep the stored tokens, so the next load can pick the session back up.
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          if (!(await api.refresh())) return cancelled ? undefined : clear();
+          const m = await api.get<Me>(`${B}/auth/me`);
+          if (!cancelled) (setMe(m), setStatus('authenticated'));
+          return;
+        } catch (e) {
+          if (cancelled) return;
+          const transient = !isApiError(e) || e.status === 429 || e.status >= 500;
+          if (!transient) return clear();
+          if (attempt === 2) return setStatus('anonymous');
+          await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
+        }
       }
     })();
     return () => {

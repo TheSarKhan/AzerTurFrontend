@@ -95,7 +95,11 @@ export class ApiClient {
     return (text ? JSON.parse(text) : undefined) as T;
   }
 
-  /** One refresh at a time; concurrent 401s wait for the same attempt. */
+  /**
+   * One refresh at a time; concurrent 401s wait for the same attempt.
+   * Resolves false only when the server says the refresh token is no longer valid. A busy or unreachable server
+   * (429, 5xx, network) throws instead, so a temporary hiccup never signs the user out.
+   */
   refresh(): Promise<boolean> {
     if (this.refreshing) return this.refreshing;
     const current = this.opts.tokens.get();
@@ -107,6 +111,7 @@ export class ApiClient {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ refreshToken: current.refreshToken }),
         });
+        if (res.status === 429 || res.status >= 500) throw await this.toError(res);
         if (!res.ok) {
           this.opts.tokens.set(null);
           return false;
@@ -114,8 +119,6 @@ export class ApiClient {
         const data = (await res.json()) as Tokens;
         this.opts.tokens.set({ accessToken: data.accessToken, refreshToken: data.refreshToken });
         return true;
-      } catch {
-        return false;
       } finally {
         this.refreshing = null;
       }

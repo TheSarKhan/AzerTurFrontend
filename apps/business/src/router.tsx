@@ -2,20 +2,6 @@ import { createBrowserRouter } from 'react-router';
 import { RedirectIfAuthed, RequireAuth, RequirePermission } from './auth/guards';
 import { BusinessShell } from './layout/BusinessShell';
 import { AcceptInvitePage, ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage, VerifyEmailPage } from './pages/AuthPages';
-import { DashboardPage } from './pages/DashboardPage';
-import { NotFoundPage } from './pages/NotFound';
-import { BookingDetailPage } from './pages/bookings/BookingDetail';
-import { BookingsPage } from './pages/bookings/BookingsPage';
-import { CompanyPage } from './pages/company/CompanyPage';
-import { NotificationsPage } from './pages/notifications/NotificationsPage';
-import { ProfilePage } from './pages/profile/ProfilePage';
-import { ReportsPage } from './pages/reports/ReportsPage';
-import { TeamPage } from './pages/team/TeamPage';
-import { FinancePage } from './pages/finance/FinancePage';
-import { CustomerDetailPage } from './pages/customers/CustomerDetail';
-import { CustomersPage } from './pages/customers/CustomersPage';
-import { ServicesPage } from './pages/services/ServicesPage';
-import { ServiceEditorPage } from './pages/services/ServiceEditor';
 import { Root } from './Root';
 
 export const router = createBrowserRouter([
@@ -39,17 +25,17 @@ export const router = createBrowserRouter([
           {
             element: <BusinessShell />,
             children: [
-              { element: <RequirePermission permission="dashboard.view" />, children: [{ index: true, element: <DashboardPage /> }] },
-              { element: <RequirePermission permission="bookings.view" />, children: [{ path: 'bookings', element: <BookingsPage /> }, { path: 'bookings/:id', element: <BookingDetailPage /> }] },
-              { element: <RequirePermission permission="customers.view" />, children: [{ path: 'customers', element: <CustomersPage /> }, { path: 'customers/:id', element: <CustomerDetailPage /> }] },
-              { element: <RequirePermission permission="finance.view" />, children: [{ path: 'finance', element: <FinancePage /> }] },
-              { element: <RequirePermission permission="employees.view" />, children: [{ path: 'team', element: <TeamPage /> }] },
-              { element: <RequirePermission permission="reports.view" />, children: [{ path: 'reports', element: <ReportsPage /> }] },
-              { element: <RequirePermission permission="services.view" />, children: [{ path: 'services', element: <ServicesPage /> }, { path: 'services/:id', element: <ServiceEditorPage /> }] },
-              { element: <RequirePermission permission="settings.view" />, children: [{ path: 'company', element: <CompanyPage /> }] },
-              { path: 'notifications', element: <NotificationsPage /> },
-              { path: 'profile', element: <ProfilePage /> },
-              { path: '*', element: <NotFoundPage /> },
+              { element: <RequirePermission permission="dashboard.view" />, children: [{ index: true, lazy: () => import('./pages/DashboardPage').then((m) => ({ Component: m.DashboardPage })) }] },
+              { element: <RequirePermission permission="bookings.view" />, children: [{ path: 'bookings', lazy: () => import('./pages/bookings/BookingsPage').then((m) => ({ Component: m.BookingsPage })) }, { path: 'bookings/:id', lazy: () => import('./pages/bookings/BookingDetail').then((m) => ({ Component: m.BookingDetailPage })) }] },
+              { element: <RequirePermission permission="customers.view" />, children: [{ path: 'customers', lazy: () => import('./pages/customers/CustomersPage').then((m) => ({ Component: m.CustomersPage })) }, { path: 'customers/:id', lazy: () => import('./pages/customers/CustomerDetail').then((m) => ({ Component: m.CustomerDetailPage })) }] },
+              { element: <RequirePermission permission="finance.view" />, children: [{ path: 'finance', lazy: () => import('./pages/finance/FinancePage').then((m) => ({ Component: m.FinancePage })) }] },
+              { element: <RequirePermission permission="employees.view" />, children: [{ path: 'team', lazy: () => import('./pages/team/TeamPage').then((m) => ({ Component: m.TeamPage })) }] },
+              { element: <RequirePermission permission="reports.view" />, children: [{ path: 'reports', lazy: () => import('./pages/reports/ReportsPage').then((m) => ({ Component: m.ReportsPage })) }] },
+              { element: <RequirePermission permission="services.view" />, children: [{ path: 'services', lazy: () => import('./pages/services/ServicesPage').then((m) => ({ Component: m.ServicesPage })) }, { path: 'services/:id', lazy: () => import('./pages/services/ServiceEditor').then((m) => ({ Component: m.ServiceEditorPage })) }] },
+              { element: <RequirePermission permission="settings.view" />, children: [{ path: 'company', lazy: () => import('./pages/company/CompanyPage').then((m) => ({ Component: m.CompanyPage })) }] },
+              { path: 'notifications', lazy: () => import('./pages/notifications/NotificationsPage').then((m) => ({ Component: m.NotificationsPage })) },
+              { path: 'profile', lazy: () => import('./pages/profile/ProfilePage').then((m) => ({ Component: m.ProfilePage })) },
+              { path: '*', lazy: () => import('./pages/NotFound').then((m) => ({ Component: m.NotFoundPage })) },
             ],
           },
         ],
