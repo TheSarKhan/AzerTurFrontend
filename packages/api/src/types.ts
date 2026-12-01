@@ -672,3 +672,16 @@ export interface PermissionView {
   module: string;
   description: string;
 }
+
+export interface BulkDepartureInput {
+  dates: string[];
+  returnAfterDays: number | null;
+  capacity: number;
+  note: string | null;
+  prices: PriceRow[];
+}
+export interface BulkDepartureResult {
+  created: number;
+  skipped: string[];
+  tour: TourEditor;
+}

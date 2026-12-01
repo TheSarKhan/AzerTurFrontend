@@ -8,6 +8,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import { api, B, P } from '../../lib/api';
 import { fieldErrors } from '../../lib/form';
 import { bookingSources } from '../../lib/labels';
+import { phoneIssue } from '../../lib/phone';
 import { useCurrencies } from '../../lib/reference';
 
 interface CustomerPick { id: string; fullName: string; phone: string | null }
@@ -85,8 +86,8 @@ function Form({ open, onClose, onCreated, customerId: presetId }: { open: boolea
       void qc.invalidateQueries({ queryKey: ['bookings'] });
       void qc.invalidateQueries({ queryKey: ['dashboard'] });
       toast.show({ tone: 'success', title: `Rezervasiya ${b.code} yaradıldı` });
-      onCreated(b.id);
       onClose();
+      onCreated(b.id);
     },
     onError: (e) => { setErrors(fieldErrors(e)); setError(errorMessage(e)); },
   });
@@ -95,7 +96,7 @@ function Form({ open, onClose, onCreated, customerId: presetId }: { open: boolea
     e.preventDefault();
     const local: Record<string, string> = {};
     if (custMode === 'existing' && !customerId) local.customerId = 'Müştəri seçin';
-    if (custMode === 'new') { if (!contact.name.trim()) local.name = 'Ad tələb olunur'; if (!contact.phone.trim()) local.phone = 'Telefon tələb olunur'; }
+    if (custMode === 'new') { if (!contact.name.trim()) local.name = 'Ad tələb olunur'; if (!contact.phone.trim()) local.phone = 'Telefon tələb olunur'; else if (phoneIssue(contact.phone)) local.phone = phoneIssue(contact.phone)!; }
     if (mode === 'catalog') { if (!tourId) local.tourId = 'Xidmət seçin'; else if (!departureId) local.departureId = 'Tarix seçin'; }
     else {
       if (!custom.title.trim()) local.title = 'Xidmətin adı tələb olunur';
