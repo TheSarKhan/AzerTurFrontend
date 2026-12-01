@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, Button, Card, ConfirmDialog, EmptyState, IconButton, Menu, Skeleton, formatDate, formatMoney, useToast, type MenuItem } from '@aztrip/ui';
-import type { CustomerBooking, CustomerLead, CustomerOverview } from '@aztrip/api';
+import type { CustomerBooking, CustomerOverview } from '@aztrip/api';
 import { errorMessage, isApiError } from '@aztrip/api';
 import { ArrowLeft, Banknote, CalendarCheck, Cake, Mail, MoreHorizontal, Pencil, Phone, Plus, StickyNote, Trash2, UserRound, Wallet } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
@@ -9,7 +9,7 @@ import { StatusPill } from '../../components/StatusPill';
 import { useAuth } from '../../auth/AuthProvider';
 import { api, B } from '../../lib/api';
 import { moneyList } from '../../lib/download';
-import { bookingStatusLabels, bookingStatusTone, customerSources, leadStatus, paymentStatusLabels } from '../../lib/labels';
+import { bookingStatusLabels, bookingStatusTone, customerSources, paymentStatusLabels } from '../../lib/labels';
 import { CustomerDialog } from './CustomerDialog';
 import { Avatar } from './CustomersPage';
 
@@ -34,7 +34,6 @@ function Detail({ c }: { c: CustomerOverview }) {
   const money = (n: number, cur: string) => formatMoney(n, cur);
 
   const bookings = useQuery({ queryKey: ['customers', c.id, 'bookings'], queryFn: () => api.get<CustomerBooking[]>(`${B}/customers/${c.id}/bookings`), enabled: can('bookings.view') });
-  const leads = useQuery({ queryKey: ['customers', c.id, 'leads'], queryFn: () => api.get<CustomerLead[]>(`${B}/customers/${c.id}/leads`), enabled: can('leads.view') });
   const remove = useMutation({
     mutationFn: () => api.delete(`${B}/customers/${c.id}`),
     onSuccess: () => { qc.removeQueries({ queryKey: ['customers', c.id] }); void qc.invalidateQueries({ queryKey: ['customers', 'list'] }); toast.show({ tone: 'success', title: 'Müştəri silindi' }); nav('/customers'); },
@@ -96,22 +95,6 @@ function Detail({ c }: { c: CustomerOverview }) {
             </Card>
           )}
 
-          {can('leads.view') && (
-            <Card padded={false}>
-              <div className="px-5 pb-3 pt-5"><h2 className="type-p-section text-fg">Müraciətlər</h2><p className="type-p-body text-fg-2">Satış prosesindəki sorğular.</p></div>
-              {leads.isLoading ? <div className="px-5 pb-5"><Skeleton className="h-16 w-full" /></div> : !leads.data?.length ? <p className="type-p-body px-5 pb-5 text-fg-2">Müraciət yoxdur.</p> : (
-                <ul className="divide-y divide-line border-t border-line">
-                  {leads.data.map((l) => (
-                    <li key={l.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 py-3">
-                      <div className="min-w-0 flex-1 basis-48"><p className="truncate font-medium text-fg">{l.title}</p><p className="type-caption text-muted">{formatDate(l.createdAt)}</p></div>
-                      {l.amount !== null && l.currency && <span className="num text-sm font-semibold text-fg">{formatMoney(l.amount, l.currency)}</span>}
-                      <StatusPill size="sm" tone={leadStatus[l.status]?.tone}>{leadStatus[l.status]?.label ?? l.status}</StatusPill>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </Card>
-          )}
         </div>
 
         <aside className="flex min-w-0 flex-col gap-6">
@@ -124,7 +107,6 @@ function Detail({ c }: { c: CustomerOverview }) {
             </ul>
             <dl className="mt-4 grid gap-2 border-t border-line pt-4 text-sm">
               <div className="flex justify-between gap-4"><dt className="text-fg-2">Məsul əməkdaş</dt><dd className="text-right font-medium text-fg">{c.assignedName ?? 'Təyin edilməyib'}</dd></div>
-              <div className="flex justify-between gap-4"><dt className="text-fg-2">Müraciət sayı</dt><dd className="num font-medium text-fg">{c.leadCount}</dd></div>
             </dl>
           </Card>
           <Card>

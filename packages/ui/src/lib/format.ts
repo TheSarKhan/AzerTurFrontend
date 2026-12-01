@@ -4,14 +4,14 @@ export const MONTHS = ['Yanvar', 'Fevral', 'Mart', 'Aprel', 'May', 'İyun', 'İy
 export const MONTHS_GENITIVE = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avqust', 'sentyabr', 'oktyabr', 'noyabr', 'dekabr'] as const;
 export const WEEKDAYS_SHORT = ['B.e.', 'Ç.a.', 'Çər.', 'C.a.', 'Cümə', 'Şən.', 'Baz.'] as const;
 
-/** Groups digits with a narrow no-break space and uses a decimal comma, independent of the browser locale. */
+/** Groups digits with a no-break space (U+00A0, visible in every font) and uses a decimal comma, independent of the browser locale. */
 function groupNumber(n: number, digits: number): string {
   const [int = '0', frac] = Math.abs(n).toFixed(digits).split('.');
-  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
+  const grouped = int.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
   return `${n < 0 ? '−' : ''}${grouped}${frac ? `,${frac}` : ''}`;
 }
 
-/** 1 234,50 ₼ — grouping with a narrow space, decimal comma, symbol after the amount. */
+/** 1 234,50 ₼ — grouping with a space, decimal comma, symbol after the amount. */
 export function formatMoney(amount: number | string | null | undefined, currency = 'AZN', opts: { fraction?: 'auto' | 0 | 2 } = {}): string {
   if (amount === null || amount === undefined || amount === '') return '—';
   const n = typeof amount === 'string' ? Number(amount) : amount;

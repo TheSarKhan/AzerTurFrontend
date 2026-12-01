@@ -566,3 +566,79 @@ export interface CustomerForm {
   assignedMemberId: string | null;
   notes: string | null;
 }
+
+// ---- finance ----
+export interface CurrencySummary {
+  currency: string;
+  revenue: number;
+  refunds: number;
+  expenses: number;
+  profit: number;
+  receivables: number;
+  commissionDue: number;
+  commissionPending: number;
+}
+export interface FinanceSummary {
+  from: string;
+  to: string;
+  byCurrency: CurrencySummary[];
+}
+export interface ExpenseView {
+  id: string;
+  category: string;
+  amount: number;
+  currency: string;
+  incurredOn: string;
+  vendor: string | null;
+  description: string | null;
+  bookingId: string | null;
+  bookingCode: string | null;
+  createdAt: string;
+}
+export interface ExpenseForm {
+  category: string;
+  amount: number;
+  currency: string;
+  incurredOn: string;
+  vendor: string | null;
+  description: string | null;
+}
+export interface PaymentRow {
+  id: string;
+  bookingId: string;
+  bookingCode: string;
+  customerName: string;
+  amount: number;
+  currency: string;
+  method: string;
+  paidAt: string;
+  reference: string | null;
+  voided: boolean;
+}
+export interface CommissionRow {
+  id: string;
+  bookingId: string;
+  bookingCode: string;
+  serviceTitle: string;
+  currency: string;
+  baseAmount: number;
+  percent: number;
+  amount: number;
+  paidAmount: number;
+  status: string;
+  accruedAt: string | null;
+  settlementId: string | null;
+  disputeNote: string | null;
+}
+export interface SettlementRow {
+  id: string;
+  code: string;
+  currency: string;
+  periodStart: string;
+  periodEnd: string;
+  total: number;
+  paid: number;
+  status: string;
+  dueDate: string | null;
+  issuedAt: string | null;
+}
