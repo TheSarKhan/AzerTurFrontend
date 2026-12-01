@@ -1,3 +1,4 @@
+import { Logo } from '@aztrip/brand';
 import { ChevronDown, Heart, Menu, User, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, Outlet, useLocation } from 'react-router';
@@ -15,9 +16,8 @@ function Header() {
   return (
     <header className="site-header">
       <div className="shell header-inner">
-        <Link className="wordmark" to="/" aria-label="AzTrip ana səhifə">
-          <span className="wordmark-symbol">A</span>
-          <span>AzTrip</span>
+        <Link className="brand-link" to="/" aria-label="AzTrip ana səhifə">
+          <Logo height={38} />
         </Link>
         <nav className="main-nav">
           <Link to="/tours">Turlar</Link>
@@ -67,9 +67,8 @@ function Footer() {
     <footer className="footer">
       <div className="shell footer-grid">
         <div>
-          <Link className="wordmark" to="/">
-            <span className="wordmark-symbol">A</span>
-            <span>AzTrip</span>
+          <Link className="brand-link" to="/" aria-label="AzTrip ana səhifə">
+            <Logo height={38} />
           </Link>
           <p>Yeni yerlər, yeni hekayələr. Səyahətini özünə uyğun planlaşdır.</p>
         </div>
