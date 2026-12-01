@@ -154,3 +154,16 @@ export const settlementStatus: Record<string, { label: string; tone: Tone }> = {
   DISPUTED: { label: 'Mübahisəlidir', tone: 'warning' },
   CANCELLED: { label: 'Ləğv edilib', tone: 'neutral' },
 };
+
+export const memberStatus: Record<string, { label: string; tone: Tone }> = {
+  ACTIVE: { label: 'Aktiv', tone: 'success' },
+  INVITED: { label: 'Dəvət edilib', tone: 'warning' },
+  DISABLED: { label: 'Deaktiv', tone: 'neutral' },
+};
+
+/** Permission modules in the order a manager thinks about them. */
+export const permissionModules: [string, string][] = [
+  ['dashboard', 'İdarə paneli'], ['services', 'Xidmətlər'], ['bookings', 'Rezervasiyalar və ödənişlər'], ['customers', 'Müştərilər'], ['leads', 'Müraciətlər və tapşırıqlar'],
+  ['quotations', 'Təkliflər'], ['requests', 'Sorğular'], ['finance', 'Maliyyə'], ['reports', 'Hesabatlar'], ['employees', 'Əməkdaşlar'], ['roles', 'Rollar'], ['settings', 'Şirkət ayarları'], ['notifications', 'Bildirişlər'],
+];
+export const moduleLabel = (m: string) => permissionModules.find(([k]) => k === m)?.[1] ?? m;

@@ -642,3 +642,33 @@ export interface SettlementRow {
   dueDate: string | null;
   issuedAt: string | null;
 }
+
+// ---- team ----
+export interface Member {
+  id: string;
+  userId: string;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  jobTitle: string | null;
+  roleId: string;
+  roleName: string;
+  roleCode: string;
+  status: 'ACTIVE' | 'INVITED' | 'DISABLED';
+  joinedAt: string | null;
+  lastLoginAt: string | null;
+}
+export interface RoleView {
+  id: string;
+  code: string;
+  name: string;
+  description: string | null;
+  system: boolean;
+  members: number;
+  permissions: string[];
+}
+export interface PermissionView {
+  code: string;
+  module: string;
+  description: string;
+}

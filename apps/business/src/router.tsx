@@ -7,6 +7,7 @@ import { NotFoundPage } from './pages/NotFound';
 import { BookingDetailPage } from './pages/bookings/BookingDetail';
 import { BookingsPage } from './pages/bookings/BookingsPage';
 import { CompanyPage } from './pages/company/CompanyPage';
+import { TeamPage } from './pages/team/TeamPage';
 import { FinancePage } from './pages/finance/FinancePage';
 import { CustomerDetailPage } from './pages/customers/CustomerDetail';
 import { CustomersPage } from './pages/customers/CustomersPage';
@@ -39,6 +40,7 @@ export const router = createBrowserRouter([
               { element: <RequirePermission permission="bookings.view" />, children: [{ path: 'bookings', element: <BookingsPage /> }, { path: 'bookings/:id', element: <BookingDetailPage /> }] },
               { element: <RequirePermission permission="customers.view" />, children: [{ path: 'customers', element: <CustomersPage /> }, { path: 'customers/:id', element: <CustomerDetailPage /> }] },
               { element: <RequirePermission permission="finance.view" />, children: [{ path: 'finance', element: <FinancePage /> }] },
+              { element: <RequirePermission permission="employees.view" />, children: [{ path: 'team', element: <TeamPage /> }] },
               { element: <RequirePermission permission="services.view" />, children: [{ path: 'services', element: <ServicesPage /> }, { path: 'services/:id', element: <ServiceEditorPage /> }] },
               { element: <RequirePermission permission="settings.view" />, children: [{ path: 'company', element: <CompanyPage /> }] },
               { path: '*', element: <NotFoundPage /> },
