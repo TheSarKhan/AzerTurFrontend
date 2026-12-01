@@ -140,7 +140,7 @@ export function BookingsPage() {
         </div>
       </Card>
 
-      <ManualBookingDrawer open={creating} onClose={() => setParams({}, { replace: true })} onCreated={(id) => nav(`/bookings/${id}`)} />
+      <ManualBookingDrawer open={creating} customerId={params.get('customer')} onClose={() => setParams({}, { replace: true })} onCreated={(id) => nav(`/bookings/${id}`)} />
     </>
   );
 }

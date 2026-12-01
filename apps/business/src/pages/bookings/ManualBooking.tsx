@@ -17,7 +17,7 @@ const MANUAL = bookingSources.filter(([v]) => ['PHONE', 'INSTAGRAM', 'WHATSAPP',
 const int = (v: string, min = 0) => Math.max(min, Math.floor(Number(v) || 0));
 const num = (v: string): number | null => (v.trim() === '' || Number.isNaN(Number(v)) ? null : Number(v));
 
-function Form({ open, onClose, onCreated }: { open: boolean; onClose: () => void; onCreated: (id: string) => void }) {
+function Form({ open, onClose, onCreated, customerId: presetId }: { open: boolean; onClose: () => void; onCreated: (id: string) => void; customerId?: string | null }) {
   const { can } = useAuth();
   const qc = useQueryClient();
   const toast = useToast();
@@ -25,8 +25,9 @@ function Form({ open, onClose, onCreated }: { open: boolean; onClose: () => void
   const canPickCustomer = can('customers.view');
   const [source, setSource] = useState('PHONE');
   const [custMode, setCustMode] = useState<'existing' | 'new'>(canPickCustomer ? 'existing' : 'new');
+  const preset = useQuery({ queryKey: ['customers', presetId], queryFn: () => api.get<CustomerPick>(`${B}/customers/${presetId}`), enabled: Boolean(presetId) && canPickCustomer });
   const [custQuery, setCustQuery] = useState('');
-  const [customerId, setCustomerId] = useState<string | null>(null);
+  const [customerId, setCustomerId] = useState<string | null>(canPickCustomer ? presetId ?? null : null);
   const [contact, setContact] = useState({ name: '', phone: '', email: '' });
   const [mode, setMode] = useState<'catalog' | 'custom'>('catalog');
   const [tourId, setTourId] = useState('');
@@ -139,7 +140,7 @@ function Form({ open, onClose, onCreated }: { open: boolean; onClose: () => void
             {custMode === 'existing' ? (
               <Field label="Müştəri" error={errors.customerId ?? errors.contact} required>
                 <Combobox value={customerId} onChange={setCustomerId} onSearch={setCustQuery} loading={customers.isFetching} searchPlaceholder="Ad və ya telefon" emptyText="Müştəri tapılmadı" placeholder="Müştəri seçin"
-                  options={(customers.data?.items ?? []).map((c) => ({ value: c.id, label: c.fullName, description: c.phone ?? undefined }))} />
+                  options={[...(preset.data && !(customers.data?.items ?? []).some((c) => c.id === preset.data.id) ? [{ id: preset.data.id, fullName: preset.data.fullName, phone: preset.data.phone }] : []), ...(customers.data?.items ?? [])].map((c) => ({ value: c.id, label: c.fullName, description: c.phone ?? undefined }))} />
               </Field>
             ) : (
               <div className="grid gap-4 sm:grid-cols-3">
@@ -243,6 +244,6 @@ function Form({ open, onClose, onCreated }: { open: boolean; onClose: () => void
 }
 
 /** Mounted fresh every time it opens, so each booking starts from an empty form. */
-export function ManualBookingDrawer(props: { open: boolean; onClose: () => void; onCreated: (id: string) => void }) {
+export function ManualBookingDrawer(props: { open: boolean; onClose: () => void; onCreated: (id: string) => void; customerId?: string | null }) {
   return props.open ? <Form {...props} /> : null;
 }

@@ -502,3 +502,67 @@ export interface Quote {
   seats: number;
   available: number;
 }
+
+// ---- customers ----
+export interface CustomerRow {
+  id: string;
+  fullName: string;
+  phone: string | null;
+  email: string | null;
+  source: string;
+  assignedMemberId: string | null;
+  assignedName: string | null;
+  bookings: number;
+  createdAt: string;
+}
+export interface Money {
+  currency: string;
+  amount: number;
+}
+export interface CustomerOverview {
+  id: string;
+  fullName: string;
+  phone: string | null;
+  email: string | null;
+  birthDate: string | null;
+  source: string;
+  assignedMemberId: string | null;
+  assignedName: string | null;
+  notes: string | null;
+  hasAccount: boolean;
+  createdAt: string;
+  billed: Money[];
+  paid: Money[];
+  outstanding: Money[];
+  bookingCount: number;
+  leadCount: number;
+}
+export interface CustomerBooking {
+  id: string;
+  code: string;
+  serviceTitle: string;
+  status: string;
+  paymentStatus: string;
+  currency: string;
+  total: number;
+  paid: number;
+  serviceDate: string | null;
+  createdAt: string;
+}
+export interface CustomerLead {
+  id: string;
+  title: string;
+  status: string;
+  amount: number | null;
+  currency: string | null;
+  createdAt: string;
+}
+export interface CustomerForm {
+  fullName: string;
+  phone: string | null;
+  email: string | null;
+  birthDate: string | null;
+  source: string;
+  assignedMemberId: string | null;
+  notes: string | null;
+}

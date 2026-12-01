@@ -200,7 +200,7 @@ function Detail({ b }: { b: BookingDetail }) {
 
         <aside className="flex min-w-0 flex-col gap-6">
           <Section icon={<Users />} title="Müştəri" action={canUpdate && <IconButton label="Əlaqə məlumatlarını və qeydləri redaktə et" variant="bordered" onClick={() => setDlg({ t: 'edit' })}><Pencil size={18} /></IconButton>}>
-            <p className="type-p-card text-fg">{b.contactName}</p>
+            {b.customerId && can('customers.view') ? <Link to={`/customers/${b.customerId}`} className="type-p-card text-fg hover:text-primary hover:underline">{b.contactName}</Link> : <p className="type-p-card text-fg">{b.contactName}</p>}
             <ul className="mt-2 flex flex-col gap-2 text-sm">
               {b.contactPhone ? <li><a href={`tel:${b.contactPhone}`} className="num inline-flex items-center gap-2 text-fg hover:text-primary"><Phone size={15} className="text-muted" aria-hidden="true" />{b.contactPhone}</a></li> : <li className="text-fg-2">Telefon göstərilməyib</li>}
               {b.contactEmail ? <li><a href={`mailto:${b.contactEmail}`} className="inline-flex items-center gap-2 break-all text-fg hover:text-primary"><Mail size={15} className="shrink-0 text-muted" aria-hidden="true" />{b.contactEmail}</a></li> : <li className="text-fg-2">E-poçt göstərilməyib</li>}

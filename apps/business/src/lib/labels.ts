@@ -115,3 +115,17 @@ export const documentStatus: Record<string, { label: string; tone: Tone }> = {
 };
 
 export const activityTypes: [string, string][] = [['TRAVEL_AGENCY', 'Turizm agentliyi'], ['TOUR_OPERATOR', 'Tur operator'], ['HOTEL', 'Otel'], ['TRANSPORT', 'Nəqliyyat'], ['GUIDE', 'Bələdçi'], ['OTHER', 'Digər']];
+
+export const customerSources: [string, string][] = [
+  ['MARKETPLACE', 'Marketplace'], ['PHONE', 'Telefon'], ['INSTAGRAM', 'Instagram'], ['WHATSAPP', 'WhatsApp'], ['OFFICE', 'Ofis'], ['TRAVEL_REQUEST', 'Müraciət'], ['QUOTATION', 'Təklif'], ['OTHER', 'Digər'],
+];
+
+export const leadStatus: Record<string, { label: string; tone: Tone }> = {
+  NEW: { label: 'Yeni', tone: 'info' },
+  CONTACTED: { label: 'Əlaqə saxlanılıb', tone: 'info' },
+  REQUIREMENTS_DEFINED: { label: 'Tələblər dəqiqləşib', tone: 'info' },
+  OFFER_SENT: { label: 'Təklif göndərilib', tone: 'warning' },
+  NEGOTIATION: { label: 'Danışıqlar', tone: 'warning' },
+  WON: { label: 'Qazanılıb', tone: 'success' },
+  LOST: { label: 'İtirilib', tone: 'neutral' },
+};
