@@ -32,6 +32,7 @@ export const router = createBrowserRouter([
       { path: 'contact', ...page(() => import('./pages/Info'), 'ContactPage') },
       { path: 'faq', ...page(() => import('./pages/Info'), 'FaqPage') },
       { path: 'legal/:kind', ...page(() => import('./pages/Info'), 'LegalPage') },
+      { path: 'photo-credits', ...page(() => import('./pages/Info'), 'PhotoCreditsPage') },
       { path: '*', ...page(() => import('./pages/Info'), 'NotFoundPage') },
     ],
   },

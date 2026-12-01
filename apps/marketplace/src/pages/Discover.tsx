@@ -8,12 +8,13 @@ import { Crumb, Empty, ErrorBox, Photo, Skeleton, useTitle } from '../components
 import { api, fileUrl, P } from '../lib/api';
 import { MAX_COMPARE, useCompare } from '../lib/compare';
 import { dateLong, duration, mealLabel, money, placeLabel } from '../lib/format';
-import { SERVICES } from '../lib/queries';
+import { SERVICES, useCityCovers } from '../lib/queries';
 import type { CompanyCard, CompanyProfile, Destination, Page, TourCardData, TourDetailData } from '../lib/types';
 
 export function DestinationsPage() {
   useTitle('İstiqamətlər');
   const list = useQuery({ queryKey: ['destinations'], queryFn: () => api.get<Page<Destination>>(`${P}/destinations`, { size: 50 }) });
+  const covers = useCityCovers().data;
   return (
     <main className="shell page-content">
       <Crumb items={[['İstiqamətlər']]} />
@@ -22,7 +23,7 @@ export function DestinationsPage() {
         <div className="extra-grid destinations-cards">
           {list.data?.items.map((d) => (
             <Link to={`/destinations/${d.slug}`} className="extra-card destination-card" key={d.id}>
-              <div className="destination-placeholder"><Photo category={d.country === 'Azərbaycan' ? 'Daxili turlar' : 'Xarici turlar'} /></div>
+              <div className="destination-placeholder"><Photo fileId={covers?.[d.name]} category={d.country === 'Azərbaycan' ? 'Daxili turlar' : 'Xarici turlar'} /></div>
               <div>
                 <span className="extra-note">{d.country}</span>
                 <h2>{d.name}</h2>

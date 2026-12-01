@@ -55,3 +55,5 @@
 .request-summary{display:grid;gap:6px;margin:10px 0 18px}
 .auth-switch{margin-top:14px;font-size:13px}.auth-switch a,.auth-switch button{color:#c2410c;font-weight:700;background:none;border:0;padding:0}
 .help-line{font-size:12px;color:#6b7280}
+.legal-text h2{font-size:20px;margin:26px 0 8px}.legal-text p{margin:0 0 12px;line-height:1.7}.legal-text ul{margin:0 0 12px;padding-left:22px;display:grid;gap:6px;color:#4b5563;line-height:1.6}
+.credit-list{list-style:none;padding:0;margin:0;display:grid;gap:6px;font-size:13px;color:#4b5563}.credit-list a{color:#c2410c;text-decoration:underline}

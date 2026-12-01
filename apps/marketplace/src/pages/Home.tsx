@@ -6,7 +6,7 @@ import { Photo } from '../components/ui';
 import { TourGrid, TourGridSkeleton } from '../components/TourCard';
 import { ErrorBox, useTitle } from '../components/ui';
 import { api, P } from '../lib/api';
-import { HOME_CATEGORIES } from '../lib/queries';
+import { HOME_CATEGORIES, useCityCovers } from '../lib/queries';
 import type { HomeData } from '../lib/types';
 
 const TABS = [
@@ -31,6 +31,9 @@ export function HomePage() {
   const [date, setDate] = useState('');
   const [travelers, setTravelers] = useState('2');
   const home = useQuery({ queryKey: ['home'], queryFn: () => api.get<HomeData>(`${P}/home`) });
+  const covers = useCityCovers().data;
+  const faqRemote = useQuery({ queryKey: ['faq'], queryFn: () => api.get<{ question: string; answer: string }[]>(`${P}/content/faq`, { audience: 'CUSTOMER' }) });
+  const faq: string[][] = faqRemote.data && faqRemote.data.length > 0 ? faqRemote.data.slice(0, 3).map((x) => [x.question, x.answer]) : FAQ;
 
   function search(e: FormEvent) {
     e.preventDefault();
@@ -158,7 +161,7 @@ export function HomePage() {
                 <div className="destination-grid">
                   {d.destinations.slice(0, 3).map((x) => (
                     <Link to={`/destinations/${x.slug}`} className="destination" key={x.id}>
-                      <Photo category={x.country === 'Azərbaycan' ? 'Daxili turlar' : 'Xarici turlar'} />
+                      <Photo fileId={covers?.[x.name]} category={x.country === 'Azərbaycan' ? 'Daxili turlar' : 'Xarici turlar'} />
                       <div>
                         <span>İstiqaməti kəşf et</span>
                         <strong>{x.name}</strong>
@@ -220,7 +223,7 @@ export function HomePage() {
             <p>Səyahətini planlaşdırmağa kömək edək.</p>
           </div>
           <div>
-            {FAQ.map(([q, a]) => (
+            {faq.map(([q, a]) => (
               <details key={q}>
                 <summary>
                   {q}

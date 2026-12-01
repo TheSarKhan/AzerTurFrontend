@@ -102,6 +102,7 @@ function Footer() {
       </div>
       <div className="shell footer-bottom">
         <span>© {new Date().getFullYear()} AzTrip</span>
+        <Link to="/photo-credits">Foto mənbələri</Link>
       </div>
     </footer>
   );

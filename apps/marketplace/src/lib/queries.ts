@@ -30,3 +30,17 @@ export const HOME_CATEGORIES: { name: string; image: string; to: string }[] = [
   { name: 'Ekskursiyalar', image: 'excursion', to: '/tours?category=EXCURSION' },
   { name: 'Fərdi turlar', image: 'custom-tour', to: '/services/custom-tour' },
 ];
+
+/** A photo for every destination: the cover of the first tour that goes there (tours carry the photos, destinations do not). */
+export function useCityCovers() {
+  return useQuery({
+    queryKey: ['city-covers'],
+    staleTime: 10 * 60_000,
+    queryFn: async () => {
+      const page = await api.get<{ items: { city: string | null; country: string; coverFileId: string | null }[] }>(`${P}/tours`, { size: 50 });
+      const byPlace: Record<string, string> = {};
+      for (const t of page.items) if (t.coverFileId) for (const k of [t.city, t.country]) if (k && !byPlace[k]) byPlace[k] = t.coverFileId;
+      return byPlace;
+    },
+  });
+}

@@ -103,6 +103,22 @@ export function ContactPage() {
 
 const LEGAL: Record<string, string> = { privacy: 'Məxfilik siyasəti', terms: 'İstifadə şərtləri', cancellation: 'Ləğv və geri qaytarma' };
 
+/** The legal texts are written as light markdown: `## heading`, `- list item`, plain paragraphs and **bold** runs. */
+function Rich({ text }: { text: string }) {
+  const bold = (t: string) => t.split(/(\*\*[^*]+\*\*)/g).map((part, i) => (part.startsWith('**') ? <strong key={i}>{part.slice(2, -2)}</strong> : part));
+  const blocks = text.split(/\n{2,}/);
+  return (
+    <div className="legal-text">
+      {blocks.map((b, i) => {
+        const lines = b.split('\n');
+        if (lines[0]!.startsWith('## ')) return <div key={i}><h2>{lines[0]!.slice(3)}</h2>{lines.length > 1 && <Rich text={lines.slice(1).join('\n')} />}</div>;
+        if (lines.every((l) => l.startsWith('- '))) return <ul key={i}>{lines.map((l, j) => <li key={j}>{bold(l.slice(2))}</li>)}</ul>;
+        return <p key={i}>{bold(b)}</p>;
+      })}
+    </div>
+  );
+}
+
 export function LegalPage() {
   const { kind = '' } = useParams();
   const title = LEGAL[kind] ?? 'Hüquqi məlumat';
@@ -112,7 +128,34 @@ export function LegalPage() {
     <main className="shell page-content narrow-page">
       <Crumb items={[[title]]} />
       <div className="extra-heading"><h1>{page.data?.title ?? title}</h1></div>
-      {page.data ? <div style={{ whiteSpace: 'pre-wrap' }}>{page.data.body}</div> : <div className="inline-message">Bu sənəd tezliklə əlavə olunacaq. Suallarınız üçün <Link to="/contact" style={{ textDecoration: 'underline' }}>bizimlə əlaqə saxlayın</Link>.</div>}
+      {page.data ? <Rich text={page.data.body} /> : page.isLoading ? null : <div className="inline-message">Bu sənəd tezliklə əlavə olunacaq. Suallarınız üçün <Link to="/contact" style={{ textDecoration: 'underline' }}>bizimlə əlaqə saxlayın</Link>.</div>}
+    </main>
+  );
+}
+
+const PLACES: Record<string, string> = { qebele: 'Qəbələ', quba: 'Quba və Şahdağ', xinaliq: 'Xınalıq', seki: 'Şəki', lenkeran: 'Lənkəran və Hirkan', naxcivan: 'Naxçıvan', istanbul: 'İstanbul', antalya: 'Antalya', dubay: 'Dubay', tbilisi: 'Tbilisi və Batumi', sharm: 'Şarm əl-Şeyx' };
+
+/** Photos from Wikimedia Commons require the author and the licence to be named; this page does that for every photo on the site. */
+export function PhotoCreditsPage() {
+  useTitle('Foto mənbələri');
+  const credits = useQuery({ queryKey: ['photo-credits'], queryFn: async () => (await fetch('/photo-credits.json')).json() as Promise<Record<string, { file: string; title: string; author: string; license: string; source: string }[]>> });
+  return (
+    <main className="shell page-content narrow-page">
+      <Crumb items={[['Foto mənbələri']]} />
+      <div className="extra-heading"><h1>Foto mənbələri</h1><p>Saytdakı turizm fotoları Wikimedia Commons-dan açıq lisenziyalarla götürülüb. Müəlliflərə təşəkkür edirik.</p></div>
+      {credits.data && Object.entries(credits.data).map(([key, items]) => (
+        <section className="account-section" key={key}>
+          <h2>{PLACES[key] ?? key}</h2>
+          <ul className="credit-list">
+            {items.map((c) => (
+              <li key={c.file}>
+                <a href={c.source} target="_blank" rel="noopener noreferrer">{c.title.replace(/\.[a-z]+$/i, '')}</a>
+                <span> / {c.author} / {c.license}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </main>
   );
 }
