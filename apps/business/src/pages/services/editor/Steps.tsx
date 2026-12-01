@@ -52,16 +52,26 @@ export function StepBasic({ base, setBase, errors }: StepProps) {
 }
 
 // 2 ------------------------------------------------------------------
-export function StepDescription({ base, setBase, errors, incl, setIncl }: StepProps & { incl: { included: string; excluded: string }; setIncl: (v: { included: string; excluded: string }) => void }) {
+export function StepDescription({ base, setBase, errors }: StepProps) {
   const len = (base.description ?? '').length;
   return (
     <>
-      <Lead title="Təsvir" hint="Müştəri elan səhifəsində bunu oxuyacaq." />
-      <div className="grid gap-x-5 gap-y-4 md:grid-cols-2">
-        <Field className="md:col-span-2" label="Qısa təsvir" helper={`${(base.summary ?? '').length} / 500`}><Input value={base.summary ?? ''} maxLength={500} onChange={(e) => setBase({ ...base, summary: txt(e.target.value) })} placeholder="Kartda görünən bir cümlə" /></Field>
-        <Field className="md:col-span-2" label="Ətraflı təsvir" error={errors.description} helper={`${len} simvol${len < 50 ? ', ən azı 50 lazımdır' : ''}`}><Textarea rows={5} value={base.description ?? ''} onChange={(e) => setBase({ ...base, description: txt(e.target.value) })} /></Field>
-        <Field label="Qiymətə daxildir" helper="Hər sətir ayrı bənddir"><Textarea rows={4} value={incl.included} onChange={(e) => setIncl({ ...incl, included: e.target.value })} placeholder={'Otel yerləşməsi\nSəhər yeməyi\nTransfer'} /></Field>
-        <Field label="Qiymətə daxil deyil"><Textarea rows={4} value={incl.excluded} onChange={(e) => setIncl({ ...incl, excluded: e.target.value })} placeholder={'Şəxsi xərclər\nSığorta'} /></Field>
+      <Lead hint="Müştəri elan səhifəsində bunu oxuyacaq." />
+      <div className="grid gap-4">
+        <Field label="Qısa təsvir" helper={`${(base.summary ?? '').length} / 500`}><Input value={base.summary ?? ''} maxLength={500} onChange={(e) => setBase({ ...base, summary: txt(e.target.value) })} placeholder="Kartda görünən bir cümlə" /></Field>
+        <Field label="Ətraflı təsvir" error={errors.description} helper={`${len} simvol${len < 50 ? ', ən azı 50 lazımdır' : ''}`}><Textarea rows={8} value={base.description ?? ''} onChange={(e) => setBase({ ...base, description: txt(e.target.value) })} /></Field>
+      </div>
+    </>
+  );
+}
+
+export function StepInclusions({ incl, setIncl }: { incl: { included: string; excluded: string }; setIncl: (v: { included: string; excluded: string }) => void }) {
+  return (
+    <>
+      <Lead hint="Müştəri qiymətə nələrin daxil olub-olmadığını görür. Hər sətir ayrı bənddir." />
+      <div className="grid gap-4">
+        <Field label="Qiymətə daxildir"><Textarea rows={7} value={incl.included} onChange={(e) => setIncl({ ...incl, included: e.target.value })} placeholder={'Otel yerləşməsi\nSəhər yeməyi\nTransfer'} /></Field>
+        <Field label="Qiymətə daxil deyil"><Textarea rows={6} value={incl.excluded} onChange={(e) => setIncl({ ...incl, excluded: e.target.value })} placeholder={'Şəxsi xərclər\nSığorta'} /></Field>
       </div>
     </>
   );
