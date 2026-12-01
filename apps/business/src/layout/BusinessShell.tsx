@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppShell, Button, EmptyState, IconButton, Logo, Menu, Popover, Spinner, formatDateTime } from '@aztrip/ui';
 import type { Notification, Page } from '@aztrip/api';
-import { BarChart3, Bell, Building2, CalendarCheck, ChevronDown, LayoutDashboard, LogOut, MapPinned, UsersRound, Users, Wallet } from 'lucide-react';
-import { Outlet, useLocation } from 'react-router';
+import { BarChart3, Bell, Building2, CalendarCheck, ChevronDown, LayoutDashboard, LogOut, MapPinned, UserRound, UsersRound, Users, Wallet } from 'lucide-react';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { api, B } from '../lib/api';
+import { useOpenNotification } from '../pages/notifications/NotificationsPage';
 
 interface NavDef {
   to: string;
@@ -28,6 +29,7 @@ const NAV: NavDef[] = [
 
 function Notifications() {
   const qc = useQueryClient();
+  const open = useOpenNotification();
   const unread = useQuery({ queryKey: ['notifications', 'unread'], queryFn: () => api.get<{ unread: number }>(`${B}/notifications/unread-count`), refetchInterval: 60_000 });
   const list = useQuery({ queryKey: ['notifications', 'list'], queryFn: () => api.get<Page<Notification>>(`${B}/notifications`, { size: 10 }), enabled: false });
   const readAll = useMutation({
@@ -57,7 +59,7 @@ function Notifications() {
         </IconButton>
       )}
     >
-      {() => (
+      {(close) => (
         <div className="-m-4 max-md:m-0">
           <div className="flex items-center justify-between border-b border-line px-4 py-3 max-md:hidden">
             <p className="type-p-card text-fg">Bildirişlər</p>
@@ -68,14 +70,17 @@ function Notifications() {
             {list.data && list.data.items.length === 0 && <EmptyState compact title="Bildiriş yoxdur" description="Yeni rezervasiya və müraciətlər burada görünəcək." />}
             <ul className="divide-y divide-line">
               {list.data?.items.map((n) => (
-                <li key={n.id} className="px-4 py-3">
-                  <p className={`type-p-body ${n.read ? 'text-fg-2' : 'font-semibold text-fg'}`}>{n.title}</p>
-                  {n.body && <p className="type-caption mt-0.5 line-clamp-2 text-muted">{n.body}</p>}
-                  <p className="type-caption mt-1 text-muted">{formatDateTime(n.createdAt)}</p>
+                <li key={n.id}>
+                  <button type="button" onClick={() => open(n, close)} className="block w-full px-4 py-3 text-left hover:bg-page-alt/60">
+                    <p className={`type-p-body ${n.read ? 'text-fg-2' : 'font-semibold text-fg'}`}>{n.title}</p>
+                    {n.body && <p className="type-caption mt-0.5 line-clamp-2 text-muted">{n.body}</p>}
+                    <p className="type-caption mt-1 text-muted">{formatDateTime(n.createdAt)}</p>
+                  </button>
                 </li>
               ))}
             </ul>
           </div>
+          <div className="border-t border-line px-4 py-2.5 text-center"><Link to="/notifications" onClick={close} className="type-p-body font-semibold text-primary hover:underline">Bütün bildirişlər</Link></div>
         </div>
       )}
     </Popover>
@@ -84,6 +89,7 @@ function Notifications() {
 
 function AccountMenu() {
   const { me, logout, switchCompany } = useAuth();
+  const nav = useNavigate();
   if (!me) return null;
   const others = me.companies.filter((c) => c.id !== me.company?.id);
   return (
@@ -96,7 +102,8 @@ function AccountMenu() {
       }
       items={[
         ...others.map((c) => ({ label: c.name, icon: <Building2 size={16} />, onSelect: () => void switchCompany(c.id) })),
-        { label: 'Çıxış', icon: <LogOut size={16} />, onSelect: () => void logout(), separatorBefore: others.length > 0 },
+        { label: 'Profil və təhlükəsizlik', icon: <UserRound size={16} />, onSelect: () => nav('/profile'), separatorBefore: others.length > 0 },
+        { label: 'Çıxış', icon: <LogOut size={16} />, onSelect: () => void logout(), separatorBefore: true },
       ]}
     />
   );
