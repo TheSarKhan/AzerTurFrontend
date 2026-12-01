@@ -42,7 +42,7 @@ export function Donut({ slices, centerLabel, centerValue, formatValue = (n) => S
             />
             <Pie data={parts} dataKey="value" nameKey="label" innerRadius="66%" outerRadius="100%" paddingAngle={parts.length > 1 ? 2 : 0} cornerRadius={4} stroke="none" startAngle={90} endAngle={-270} isAnimationActive={!reduce} animationDuration={700} onMouseLeave={() => setHover(null)}>
               {parts.map((p, i) => (
-                <Cell key={p.label} fill={p.color} fillOpacity={hover === null || hover === i ? 1 : 0.35} onMouseEnter={() => setHover(i)} style={{ transition: 'fill-opacity 150ms', outline: 'none' }} />
+                <Cell key={`${i}-${p.label}`} fill={p.color} fillOpacity={hover === null || hover === i ? 1 : 0.35} onMouseEnter={() => setHover(i)} style={{ transition: 'fill-opacity 150ms', outline: 'none' }} />
               ))}
             </Pie>
           </PieChart>
@@ -54,7 +54,7 @@ export function Donut({ slices, centerLabel, centerValue, formatValue = (n) => S
       </div>
       <ul className="w-full min-w-0 flex-1 divide-y divide-line self-stretch">
         {parts.map((p, i) => (
-          <li key={p.label} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} className={cn('flex items-center gap-3 py-2 text-sm transition-opacity', hover !== null && hover !== i && 'opacity-50')}>
+          <li key={`${i}-${p.label}`} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} className={cn('flex items-center gap-3 py-2 text-sm transition-opacity', hover !== null && hover !== i && 'opacity-50')}>
             <span className="size-3 shrink-0 rounded-[3px]" style={{ background: p.color }} aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate text-fg-2">{p.label}</span>
             <span className="num font-semibold text-fg">{formatValue(p.value)}</span>
@@ -73,7 +73,7 @@ export function FunnelBars({ stages, formatValue = (n) => String(n), fill }: {
   return (
     <ol className={cn('flex flex-col gap-3', fill && 'flex-1 justify-between')}>
       {stages.map((s, i) => (
-        <li key={s.label}>
+        <li key={`${i}-${s.label}`}>
           <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
             <span className="text-fg-2">{s.label}</span>
             <span className="num font-semibold text-fg">{formatValue(s.value)}{s.detail && <span className="ml-2 font-normal text-muted">{s.detail}</span>}</span>
