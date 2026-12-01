@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Alert, Button, Card, DataTable, DateRangePicker, EmptyState, FunnelBars, MONTHS, PageHeader, SegmentedControl, Select, Skeleton, Tabs, TrendChart, categorical, formatMoney, formatNumber, toIsoDate, useToast, type Column, type DateRange } from '@aztrip/ui';
+import { Alert, Button, Card, DataTable, DateRangePicker, EmptyState, FunnelBars, MONTHS, PageHeader, SegmentedControl, Select, Skeleton, TrendChart, categorical, formatMoney, formatNumber, toIsoDate, useToast, type Column, type DateRange } from '@aztrip/ui';
 import type { ReportRow } from '@aztrip/api';
 import { errorMessage } from '@aztrip/api';
 import { Download } from 'lucide-react';
@@ -104,10 +104,10 @@ export function ReportsPage() {
         }
       />
       <Card padded={false} className="overflow-hidden">
-        <div className="px-4 pt-2 md:px-6"><Tabs label="Hesabat növü" value={kind} onChange={(v) => { setKind(v as Kind); setCur(null); }} items={KINDS.map(([value, label]) => ({ value, label }))} /></div>
         <div className="p-4 md:p-6">
           <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-3">
             <p className="type-p-body min-w-0 flex-1 basis-64 text-fg-2">{BLURB[kind]}</p>
+            <Select className="w-52" aria-label="Hesabat növü" value={kind} onChange={(e) => { setKind(e.target.value as Kind); setCur(null); }}>{KINDS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select>
             {kind === 'sales' && <Select className="w-48" aria-label="Qruplaşdırma" value={groupBy} onChange={(e) => setGroupBy(e.target.value)}>{GROUPS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select>}
             {currencies.length > 1 && !countOnly && <SegmentedControl label="Valyuta" value={currency} onChange={setCur} options={currencies.map((c) => ({ value: c, label: c }))} />}
           </div>

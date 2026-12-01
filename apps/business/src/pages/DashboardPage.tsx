@@ -117,7 +117,7 @@ export function DashboardPage() {
     can('bookings.create') && { to: '/bookings?new=1', label: 'Yeni rezervasiya', icon: <CalendarCheck size={18} /> },
     can('services.create') && { to: '/services?new=1', label: 'Yeni xidmət', icon: <Route size={18} /> },
     can('customers.create') && { to: '/customers?new=1', label: 'Yeni müştəri', icon: <UserPlus size={18} /> },
-    can('finance.manage') && { to: '/finance?tab=expenses&new=1', label: 'Xərc əlavə et', icon: <Receipt size={18} /> },
+    can('finance.manage') && { to: '/finance?new=1#expenses', label: 'Xərc əlavə et', icon: <Receipt size={18} /> },
   ].filter(Boolean) as { to: string; label: string; icon: ReactNode }[];
 
   const profit = sumIn(d?.revenue, mainCurrency) - sumIn(d?.expenses, mainCurrency);
@@ -177,7 +177,7 @@ export function DashboardPage() {
           {/* headline numbers */}
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <DashLink to={can('reports.view') ? '/reports' : null}><StatCard className="animate-slide-up" loading={!d} tone="orange" icon={<Wallet />} label="Satış" value={d ? salesNow : null} format={money} delta={p ? pct(salesNow, sumIn(p.sales, mainCurrency)) : null} caption="əvvəlki dövrə nisbətən" spark={salesSpark} /></DashLink>
-            <DashLink to={can('finance.view') ? '/finance?tab=payments' : null}><StatCard className="animate-slide-up [animation-delay:60ms]" loading={!d} tone="teal" icon={<CircleDollarSign />} label="Daxil olan ödənişlər" value={d ? revenueNow : null} format={money} delta={p ? pct(revenueNow, sumIn(p.revenue, mainCurrency)) : null} caption={collected !== null ? `satışın ${collected}%-i ödənilib` : 'əvvəlki dövrə nisbətən'}
+            <DashLink to={can('finance.view') ? '/finance#payments' : null}><StatCard className="animate-slide-up [animation-delay:60ms]" loading={!d} tone="teal" icon={<CircleDollarSign />} label="Daxil olan ödənişlər" value={d ? revenueNow : null} format={money} delta={p ? pct(revenueNow, sumIn(p.revenue, mainCurrency)) : null} caption={collected !== null ? `satışın ${collected}%-i ödənilib` : 'əvvəlki dövrə nisbətən'}
               extra={collected !== null ? <div className="mt-2 h-1.5 rounded-full bg-page-alt" role="presentation"><div className="h-1.5 rounded-full transition-[width] duration-700" style={{ width: `${collected}%`, background: categorical[2] }} /></div> : undefined} /></DashLink>
             <DashLink to={can('bookings.view') ? '/bookings' : null}><StatCard className="animate-slide-up [animation-delay:120ms]" loading={!d} tone="blue" icon={<CalendarCheck />} label="Rezervasiyalar" value={d ? d.bookings : null} format={formatNumber} delta={p ? pct(d?.bookings ?? 0, p.bookings) : null} caption={d ? `${d.newBookings} yeni, ${d.confirmedBookings} təsdiqlənib` : undefined} spark={bookingSpark} /></DashLink>
             <DashLink to={can('finance.view') ? '/finance' : null}><StatCard className="animate-slide-up [animation-delay:180ms]" loading={!d} tone="pink" icon={<AlertCircle />} label="Qalıq borc" value={d ? sumIn(d.receivables, mainCurrency) : null} format={money} caption="bütün dövrlər üzrə ödənilməmiş məbləğ" deltaGoodWhen="down" /></DashLink>

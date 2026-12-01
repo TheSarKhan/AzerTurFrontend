@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Button, Card, DataTable, PageHeader, Pagination, SearchInput, Select, Tabs, Toolbar, formatDate, formatMoney, useDebounced, useToast, type Column, type SortState } from '@aztrip/ui';
+import { Button, Card, DataTable, PageHeader, Pagination, SearchInput, Select, Toolbar, formatDate, formatMoney, useDebounced, useToast, type Column, type SortState } from '@aztrip/ui';
 import type { BookingRow, Page } from '@aztrip/api';
 import { errorMessage } from '@aztrip/api';
 import { Download, Plus } from 'lucide-react';
@@ -108,12 +108,13 @@ export function BookingsPage() {
       />
 
       <Card padded={false} className="overflow-hidden">
-        <div className="px-4 pt-2 md:px-6">
-          <Tabs label="Status üzrə" value={tab} onChange={reset(setTab)} items={TABS.map(([value, label]) => ({ value, label }))} />
-        </div>
         <div className="p-4 md:p-6">
           <Toolbar>
             <SearchInput className="w-full sm:w-80" value={q} onChange={reset(setQ)} placeholder="Kod, müştəri və ya xidmət" label="Rezervasiya axtarışı" />
+            <Select className="w-48" aria-label="Rezervasiya statusu" value={tab} onChange={(e) => reset(setTab)(e.target.value)}>
+              <option value="">Bütün statuslar</option>
+              {TABS.filter(([v]) => v).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </Select>
             <Select className="w-48" aria-label="Ödəniş statusu" value={payment} onChange={(e) => reset(setPayment)(e.target.value)}>
               <option value="">Bütün ödənişlər</option>
               {Object.entries(paymentStatusLabels).map(([v, l]) => <option key={v} value={v}>{l.label}</option>)}

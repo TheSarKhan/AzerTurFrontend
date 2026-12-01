@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, Button, Card, ConfirmDialog, DataTable, Dialog, Donut, Field, FormStack, IconButton, Input, Menu, PageHeader, Pagination, SearchInput, Select, StatCard, StatusText, Tabs, Toolbar, categorical, formatDate, formatMoney, formatNumber, statusColors, useDebounced, useToast, type Column, type MenuItem, type SortState } from '@aztrip/ui';
+import { Alert, Button, Card, ConfirmDialog, DataTable, Dialog, Donut, Field, FormStack, IconButton, Input, Menu, PageHeader, Pagination, SearchInput, Select, StatCard, StatusText, Toolbar, categorical, formatDate, formatMoney, formatNumber, statusColors, useDebounced, useToast, type Column, type MenuItem, type SortState } from '@aztrip/ui';
 import type { Page, TourEditor, TourRow, TourStats, TourStatus } from '@aztrip/api';
 import { errorMessage } from '@aztrip/api';
 import { Archive, ArchiveRestore, Copy, Eye, FileClock, ImageIcon, MoreHorizontal, Pause, Pencil, Play, Plus, Armchair, Undo2, Layers } from 'lucide-react';
@@ -175,12 +175,12 @@ export function ServicesPage() {
       </div>
 
       <Card padded={false} className="overflow-hidden">
-        <div className="px-4 pt-2 md:px-6">
-          <Tabs label="Status üzrə" value={tab} onChange={(v) => { setTab(v); setPage(1); }} items={TABS.map((t) => ({ value: t.value, label: t.label, count: countFor(t.statuses) }))} />
-        </div>
         <div className="p-4 md:p-6">
           <Toolbar>
             <SearchInput className="w-full sm:w-80" value={q} onChange={(v) => { setQ(v); setPage(1); }} placeholder="Ad üzrə axtarış" label="Xidmət axtarışı" />
+            <Select className="w-56" aria-label="Status" value={tab} onChange={(e) => { setTab(e.target.value); setPage(1); }}>
+              {TABS.map((t) => <option key={t.value} value={t.value}>{t.value ? t.label : 'Bütün statuslar'}{countFor(t.statuses) !== undefined ? ` (${countFor(t.statuses)})` : ''}</option>)}
+            </Select>
             <Select className="w-52" aria-label="Sıralama" value={sort ?? ''} onChange={(e) => { setSort(e.target.value || null); setPage(1); }}>
               <option value="">Yenilənmə: yeni əvvəl</option>
               <option value="price,asc">Qiymət: ucuzdan bahaya</option>

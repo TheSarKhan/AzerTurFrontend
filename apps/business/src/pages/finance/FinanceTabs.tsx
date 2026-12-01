@@ -58,7 +58,7 @@ export function OverviewTab({ period }: { period: DateRange }) {
             <div className="rounded-control bg-page-alt/70 px-4 py-3"><p className="type-caption text-muted">Gözləyən komissiya</p><p className="num text-lg font-bold text-fg">{m(s.commissionPending)}</p></div>
             <div className="rounded-control bg-page-alt/70 px-4 py-3"><p className="type-caption text-muted">Qaytarmalar</p><p className="num text-lg font-bold text-fg">{m(s.refunds)}</p></div>
           </div>
-          <p className="type-p-body mt-4 text-fg-2">Hesablaşmalar və komissiya siyahısı üçün "Komissiya" bölməsinə baxın.</p>
+          <a href="#commission" className="type-p-body mt-4 inline-block font-semibold text-primary hover:underline">Komissiya və hesablaşma siyahısına bax</a>
         </Card>
         <Card>
           <h2 className="type-p-section mb-1 text-fg">Xərclər kateqoriya üzrə</h2>
@@ -116,7 +116,7 @@ export function ExpensesTab({ period, canManage, canExport }: { period: DateRang
   const [edit, setEditState] = useState<ExpenseView | 'new' | null>(params.get('new') === '1' ? 'new' : null);
   const setEdit = (v: ExpenseView | 'new' | null) => {
     setEditState(v);
-    if (v === null && params.has('new')) setParams({ tab: params.get('tab') ?? 'expenses' }, { replace: true });
+    if (v === null && params.has('new')) setParams({}, { replace: true });
   };
   const [del, setDel] = useState<ExpenseView | null>(null);
   const dq = useDebounced(q, 300);

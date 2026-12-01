@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, EmptyState, PageHeader, Pagination, Skeleton, Tabs, formatDateTime, useToast } from '@aztrip/ui';
+import { Button, Card, Checkbox, EmptyState, PageHeader, Pagination, Skeleton, formatDateTime, useToast } from '@aztrip/ui';
 import type { Notification, Page } from '@aztrip/api';
 import { errorMessage } from '@aztrip/api';
 import { CheckCheck } from 'lucide-react';
@@ -24,11 +24,11 @@ export function NotificationsPage() {
   const qc = useQueryClient();
   const toast = useToast();
   const open = useOpenNotification();
-  const [tab, setTab] = useState('all');
+  const [unreadOnly, setUnreadOnly] = useState(false);
   const [page, setPage] = useState(1);
   const list = useQuery({
-    queryKey: ['notifications', 'page', tab, page],
-    queryFn: () => api.get<Page<Notification>>(`${B}/notifications`, { unread: tab === 'unread' || undefined, page, size: 20 }),
+    queryKey: ['notifications', 'page', unreadOnly, page],
+    queryFn: () => api.get<Page<Notification>>(`${B}/notifications`, { unread: unreadOnly || undefined, page, size: 20 }),
     placeholderData: (p) => p,
   });
   const readAll = useMutation({
@@ -45,14 +45,14 @@ export function NotificationsPage() {
         title="Bildirişlər"
         description="Rezervasiyalar, şirkət statusu və digər hadisələr."
         breadcrumbs={[{ label: 'İdarə paneli', to: '/' }, { label: 'Bildirişlər' }]}
-        actions={<Button variant="secondary" iconStart={<CheckCheck size={18} />} loading={readAll.isPending} disabled={tab === 'all' && unreadOnPage === 0 && !data?.items.some((n) => !n.read)} onClick={() => readAll.mutate()}>Hamısını oxunmuş et</Button>}
+        actions={<Button variant="secondary" iconStart={<CheckCheck size={18} />} loading={readAll.isPending} disabled={unreadOnPage === 0} onClick={() => readAll.mutate()}>Hamısını oxunmuş et</Button>}
       />
       <Card padded={false} className="overflow-hidden">
-        <div className="px-4 pt-2 md:px-6"><Tabs label="Bildiriş filtri" value={tab} onChange={(v) => { setTab(v); setPage(1); }} items={[{ value: 'all', label: 'Hamısı' }, { value: 'unread', label: 'Oxunmamış' }]} /></div>
+        <div className="border-b border-line px-4 py-3 md:px-6"><Checkbox label="Yalnız oxunmamışlar" checked={unreadOnly} onChange={(e) => { setUnreadOnly(e.target.checked); setPage(1); }} /></div>
         {list.isLoading ? <div className="flex flex-col gap-3 p-6"><Skeleton className="h-14" /><Skeleton className="h-14" /><Skeleton className="h-14" /></div> : list.isError && !data ? (
           <EmptyState kind="error" description={errorMessage(list.error)} action={<Button variant="secondary" onClick={() => void list.refetch()}>Yenidən yüklə</Button>} />
         ) : !data || data.items.length === 0 ? (
-          <EmptyState compact title={tab === 'unread' ? 'Oxunmamış bildiriş yoxdur' : 'Bildiriş yoxdur'} description="Yeni rezervasiya və hadisələr burada görünəcək." />
+          <EmptyState compact title={unreadOnly ? 'Oxunmamış bildiriş yoxdur' : 'Bildiriş yoxdur'} description="Yeni rezervasiya və hadisələr burada görünəcək." />
         ) : (
           <ul className="divide-y divide-line border-t border-line">
             {data.items.map((n) => {

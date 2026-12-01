@@ -1,10 +1,8 @@
-import { Card, DateRangePicker, PageHeader, Tabs, toIsoDate, type DateRange } from '@aztrip/ui';
-import { useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { Card, DateRangePicker, PageHeader, toIsoDate, type DateRange } from '@aztrip/ui';
+import { useEffect, useState, type ReactNode } from 'react';
+import { useLocation } from 'react-router';
 import { useAuth } from '../../auth/AuthProvider';
 import { CommissionTab, ExpensesTab, OverviewTab, PaymentsTab } from './FinanceTabs';
-
-const TABS = [['overview', 'İcmal'], ['payments', 'Ödənişlər'], ['expenses', 'Xərclər'], ['commission', 'Komissiya və hesablaşma']] as const;
 
 /** Last 30 days: a month-to-date default would look empty on the 1st of every month. */
 function last30Days(): DateRange {
@@ -12,11 +10,28 @@ function last30Days(): DateRange {
   return { from: toIsoDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 29)), to: toIsoDate(now) };
 }
 
+function Block({ id, title, description, children }: { id: string; title: string; description: string; children: ReactNode }) {
+  return (
+    <div id={id} className="scroll-mt-6">
+      <Card>
+        <div className="mb-4"><h2 className="type-p-section text-fg">{title}</h2><p className="type-p-body text-fg-2">{description}</p></div>
+        {children}
+      </Card>
+    </div>
+  );
+}
+
 export function FinancePage() {
   const { can } = useAuth();
-  const [params, setParams] = useSearchParams();
-  const tab = TABS.some(([v]) => v === params.get('tab')) ? params.get('tab')! : 'overview';
+  const { hash } = useLocation();
   const [period, setPeriod] = useState<DateRange>(last30Days);
+
+  // deep links such as /finance#expenses scroll to their section once it has rendered
+  useEffect(() => {
+    if (!hash) return;
+    const t = setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400);
+    return () => clearTimeout(t);
+  }, [hash]);
 
   return (
     <>
@@ -24,19 +39,14 @@ export function FinancePage() {
         title="Maliyyə"
         description="Gəlir, xərclər və AzTrip ilə hesablaşmalar."
         breadcrumbs={[{ label: 'İdarə paneli', to: '/' }, { label: 'Maliyyə' }]}
-        actions={tab !== 'commission' && <DateRangePicker value={period} onChange={(r) => r.from && r.to && setPeriod(r)} label="Dövr" placeholder="Dövr seçin" />}
+        actions={<DateRangePicker value={period} onChange={(r) => r.from && r.to && setPeriod(r)} label="Dövr" placeholder="Dövr seçin" />}
       />
-      <Card padded={false} className="overflow-hidden">
-        <div className="px-4 pt-2 md:px-6">
-          <Tabs label="Maliyyə bölmələri" value={tab} onChange={(v) => setParams({ tab: v }, { replace: true })} items={TABS.map(([value, label]) => ({ value, label }))} />
-        </div>
-        <div className="p-4 md:p-6">
-          {tab === 'overview' && <OverviewTab period={period} />}
-          {tab === 'payments' && <PaymentsTab period={period} />}
-          {tab === 'expenses' && <ExpensesTab period={period} canManage={can('finance.manage')} canExport={can('finance.export')} />}
-          {tab === 'commission' && <CommissionTab canManage={can('finance.manage')} />}
-        </div>
-      </Card>
+      <div className="flex flex-col gap-6">
+        <OverviewTab period={period} />
+        <Block id="payments" title="Ödənişlər" description="Seçilən dövrdə qəbul edilən ödənişlər."><PaymentsTab period={period} /></Block>
+        <Block id="expenses" title="Xərclər" description="Seçilən dövrdəki xərclər."><ExpensesTab period={period} canManage={can('finance.manage')} canExport={can('finance.export')} /></Block>
+        <Block id="commission" title="Komissiya və hesablaşma" description="AzTrip komissiyası və dövr üzrə hesablar."><CommissionTab canManage={can('finance.manage')} /></Block>
+      </div>
     </>
   );
 }
