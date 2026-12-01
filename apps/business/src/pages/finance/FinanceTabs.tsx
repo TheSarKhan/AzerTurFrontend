@@ -4,7 +4,7 @@ import type { CommissionRow, CurrencySummary, ExpenseView, FinanceSummary, Page,
 import { errorMessage } from '@aztrip/api';
 import { Banknote, Download, HandCoins, Landmark, Pencil, Plus, ReceiptText, Trash2, TrendingUp, Undo2, Wallet } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { StatusPill } from '../../components/StatusPill';
 import { api, B } from '../../lib/api';
 import { saveBlob } from '../../lib/download';
@@ -112,7 +112,12 @@ export function ExpensesTab({ period, canManage, canExport }: { period: DateRang
   const [q, setQ] = useState('');
   const [category, setCategory] = useState('');
   const [page, setPage] = useState(1);
-  const [edit, setEdit] = useState<ExpenseView | 'new' | null>(null);
+  const [params, setParams] = useSearchParams();
+  const [edit, setEditState] = useState<ExpenseView | 'new' | null>(params.get('new') === '1' ? 'new' : null);
+  const setEdit = (v: ExpenseView | 'new' | null) => {
+    setEditState(v);
+    if (v === null && params.has('new')) setParams({ tab: params.get('tab') ?? 'expenses' }, { replace: true });
+  };
   const [del, setDel] = useState<ExpenseView | null>(null);
   const dq = useDebounced(q, 300);
   const list = useQuery({

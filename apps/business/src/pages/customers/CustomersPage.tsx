@@ -4,7 +4,7 @@ import type { CustomerRow, Page } from '@aztrip/api';
 import { errorMessage } from '@aztrip/api';
 import { Download, Plus } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '../../auth/AuthProvider';
 import { api, B } from '../../lib/api';
 import { saveBlob } from '../../lib/download';
@@ -25,7 +25,9 @@ export function CustomersPage() {
   const [source, setSource] = useState('');
   const [sort, setSort] = useState<SortState>(null);
   const [page, setPage] = useState(1);
-  const [creating, setCreating] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const creating = params.get('new') === '1';
+  const setCreating = (v: boolean) => setParams(v ? { new: '1' } : {}, { replace: true });
   const dq = useDebounced(q, 300);
   const size = 10;
 

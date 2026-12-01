@@ -4,7 +4,7 @@ import type { Page, TourEditor, TourRow, TourStats, TourStatus } from '@aztrip/a
 import { errorMessage } from '@aztrip/api';
 import { Archive, ArchiveRestore, Copy, Eye, FileClock, ImageIcon, MoreHorizontal, Pause, Pencil, Play, Plus, Armchair, Undo2, Layers } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '../../auth/AuthProvider';
 import { api, B } from '../../lib/api';
 import { fieldErrors } from '../../lib/form';
@@ -72,7 +72,9 @@ export function ServicesPage() {
   const [q, setQ] = useState('');
   const [sort, setSort] = useState<SortState>(null);
   const [page, setPage] = useState(1);
-  const [creating, setCreating] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const creating = params.get('new') === '1';
+  const setCreating = (v: boolean) => setParams(v ? { new: '1' } : {}, { replace: true });
   const [confirm, setConfirm] = useState<{ row: TourRow; action: 'archive' | 'pause' } | null>(null);
   const dq = useDebounced(q, 300);
   const size = 10;
