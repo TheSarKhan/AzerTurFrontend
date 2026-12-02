@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, BedDouble, CalendarDays, ChevronDown, ChevronRight, Compass, LayoutGrid, MapPin, Plane, Search, Users } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { Photo } from '../components/ui';
+import { Empty, Photo } from '../components/ui';
 import { TourGrid, TourGridSkeleton } from '../components/TourCard';
 import { ErrorBox, useTitle } from '../components/ui';
 import { api, P } from '../lib/api';
@@ -131,6 +131,10 @@ export function HomePage() {
         {home.isError ? (
           <section className="section shell">
             <ErrorBox message="Turlar hazırda yüklənə bilmədi." onRetry={() => void home.refetch()} />
+          </section>
+        ) : d && d.featured.length === 0 ? (
+          <section className="section shell">
+            <Empty image="empty-search" title="Turlar tezliklə burada olacaq" copy="Şirkətlər təkliflərini əlavə etdikcə burada görünəcək. İndidən səyahət sorğusu göndərə bilərsiniz." to="/travel-request" action="Səyahət sorğusu yarat" />
           </section>
         ) : (
           <>
