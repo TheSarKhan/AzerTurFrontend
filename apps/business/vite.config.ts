@@ -20,5 +20,13 @@ export default defineConfig({
       },
     },
   },
-  server: { proxy: { '/api': process.env.VITE_API_PROXY ?? 'http://localhost:8080' } },
+  server: {
+    proxy: {
+      '/api': {
+        target: process.env.VITE_API_PROXY ?? 'http://localhost:8080',
+        // same-origin in the browser, so the API must not apply its cross-origin (CORS) rules to proxied development requests
+        configure: (proxy) => proxy.on('proxyReq', (req) => req.removeHeader('origin')),
+      },
+    },
+  },
 });
