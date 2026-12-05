@@ -30,6 +30,7 @@ function Form({ open, onClose, onCreated, customerId: presetId }: { open: boolea
   const [custQuery, setCustQuery] = useState('');
   const [customerId, setCustomerId] = useState<string | null>(canPickCustomer ? presetId ?? null : null);
   const [contact, setContact] = useState({ name: '', phone: '', email: '' });
+  const [focusNew, setFocusNew] = useState<'name' | 'phone' | null>(null);
   const [mode, setMode] = useState<'catalog' | 'custom'>('catalog');
   const [tourId, setTourId] = useState('');
   const [departureId, setDepartureId] = useState('');
@@ -107,6 +108,16 @@ function Form({ open, onClose, onCreated, customerId: presetId }: { open: boolea
     if (Object.keys(local).length === 0) create.mutate();
   }
 
+  /** "Add new customer" inside the search: switch to the new-customer fields, carrying over what was typed. */
+  function addCustomer(typed: string) {
+    const isPhone = /^[+\d\s()-]+$/.test(typed) && /\d/.test(typed);
+    setContact({ name: isPhone ? '' : typed, phone: isPhone ? typed : '', email: '' });
+    setCustomerId(null);
+    setErrors({});
+    setFocusNew(isPhone || !typed ? 'name' : 'phone');
+    setCustMode('new');
+  }
+
   const setItem = (i: number, p: Partial<Item>) => setItems(items.map((x, j) => (j === i ? { ...x, ...p } : x)));
 
   return (
@@ -141,12 +152,13 @@ function Form({ open, onClose, onCreated, customerId: presetId }: { open: boolea
             {custMode === 'existing' ? (
               <Field label="Müştəri" error={errors.customerId ?? errors.contact} required>
                 <Combobox value={customerId} onChange={setCustomerId} onSearch={setCustQuery} loading={customers.isFetching} searchPlaceholder="Ad və ya telefon" emptyText="Müştəri tapılmadı" placeholder="Müştəri seçin"
+                  onCreate={addCustomer} createLabel={(typed) => (typed ? `“${typed}” ilə yeni müştəri yarat` : 'Yeni müştəri yarat')}
                   options={[...(preset.data && !(customers.data?.items ?? []).some((c) => c.id === preset.data.id) ? [{ id: preset.data.id, fullName: preset.data.fullName, phone: preset.data.phone }] : []), ...(customers.data?.items ?? [])].map((c) => ({ value: c.id, label: c.fullName, description: c.phone ?? undefined }))} />
               </Field>
             ) : (
               <div className="grid gap-4 sm:grid-cols-3">
-                <Field label="Ad və soyad" error={errors.name ?? errors['contact.name']} required><Input value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} /></Field>
-                <Field label="Telefon" error={errors.phone ?? errors['contact.phone']} required><Input type="tel" value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} placeholder="+994 50 123 45 67" /></Field>
+                <Field label="Ad və soyad" error={errors.name ?? errors['contact.name']} required><Input autoFocus={focusNew === 'name'} value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} /></Field>
+                <Field label="Telefon" error={errors.phone ?? errors['contact.phone']} required><Input type="tel" autoFocus={focusNew === 'phone'} value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} placeholder="+994 50 123 45 67" /></Field>
                 <Field label="E-poçt" error={errors['contact.email']}><Input type="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} /></Field>
               </div>
             )}

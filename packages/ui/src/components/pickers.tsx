@@ -276,8 +276,10 @@ export interface ComboOption {
   description?: string;
 }
 
-export function Combobox({ options, value, onChange, placeholder = 'Seçin', searchPlaceholder = 'Axtarın', emptyText = 'Nəticə tapılmadı', loading, onSearch, clearable, disabled, className }: {
+export function Combobox({ options, value, onChange, placeholder = 'Seçin', searchPlaceholder = 'Axtarın', emptyText = 'Nəticə tapılmadı', loading, onSearch, clearable, disabled, className, onCreate, createLabel }: {
   options: ComboOption[]; value: string | null; onChange: (value: string | null) => void; placeholder?: string; searchPlaceholder?: string; emptyText?: string; loading?: boolean; onSearch?: (q: string) => void; clearable?: boolean; disabled?: boolean; className?: string;
+  /** Adds an "add new" row that stays visible under the results; it receives what was typed. */
+  onCreate?: (query: string) => void; createLabel?: (query: string) => string;
 }) {
   const f = useFieldState();
   const listId = useId();
@@ -306,17 +308,29 @@ export function Combobox({ options, value, onChange, placeholder = 'Seçin', sea
     setOpen(false);
     setQuery('');
   };
+  const create = () => {
+    const typed = query.trim();
+    setOpen(false);
+    setQuery('');
+    onSearch?.('');
+    onCreate?.(typed);
+  };
+  // the "add new" row is the last position of keyboard navigation
+  const last = onCreate ? shown.length : shown.length - 1;
   const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setOpen(true);
-      setActive((a) => Math.min(a + 1, shown.length - 1));
+      setActive((a) => Math.min(a + 1, last));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
       setActive((a) => Math.max(a - 1, 0));
     } else if (e.key === 'Enter' && open && shown[active]) {
       e.preventDefault();
       commit(shown[active]);
+    } else if (e.key === 'Enter' && open && onCreate && active === shown.length && !loading) {
+      e.preventDefault();
+      create();
     } else if (e.key === 'Escape') setOpen(false);
   };
 
@@ -328,7 +342,7 @@ export function Combobox({ options, value, onChange, placeholder = 'Seçin', sea
         aria-expanded={open}
         aria-controls={listId}
         aria-autocomplete="list"
-        aria-activedescendant={open && shown[active] ? `${listId}-${active}` : undefined}
+        aria-activedescendant={open && (shown[active] || (onCreate && active === shown.length)) ? `${listId}-${active}` : undefined}
         aria-invalid={f.invalid || undefined}
         aria-describedby={f.describedBy}
         disabled={disabled}
@@ -372,6 +386,19 @@ export function Combobox({ options, value, onChange, placeholder = 'Seçin', sea
               {o.description && <span className="type-caption block text-muted">{o.description}</span>}
             </li>
           ))}
+          {onCreate && (
+            <li
+              id={`${listId}-${shown.length}`}
+              role="option"
+              aria-selected={false}
+              onPointerDown={(e) => e.preventDefault()}
+              onClick={create}
+              onMouseEnter={() => setActive(shown.length)}
+              className={cn('sticky -bottom-1.5 -mx-1.5 -mb-1.5 mt-1 cursor-pointer border-t border-line px-4 py-3 text-sm font-semibold text-primary', active === shown.length ? 'bg-selected' : 'bg-white')}
+            >
+              + {createLabel ? createLabel(query.trim()) : 'Yeni əlavə et'}
+            </li>
+          )}
         </ul>
       )}
     </div>
