@@ -20,12 +20,14 @@ interface CalendarProps {
   onPick: (iso: string) => void;
   showPrev?: boolean;
   showNext?: boolean;
+  /** First and last selectable year: replaces the month title with month and year selects (birth dates). */
+  years?: [number, number];
 }
 
 const startOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
 const addMonths = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth() + n, 1);
 
-function Calendar({ month, onMonthChange, value, range, hover, onHover, min, max, onPick, showPrev = true, showNext = true }: CalendarProps) {
+function Calendar({ month, onMonthChange, value, range, hover, onHover, min, max, onPick, showPrev = true, showNext = true, years }: CalendarProps) {
   const grid = useRef<HTMLDivElement>(null);
   const today = toIsoDate(new Date());
   const first = startOfMonth(month);
@@ -64,9 +66,28 @@ function Calendar({ month, onMonthChange, value, range, hover, onHover, min, max
         ) : (
           <span className="size-10" />
         )}
-        <p className="type-p-card text-fg" aria-live="polite">
-          {MONTHS[month.getMonth()]} {month.getFullYear()}
-        </p>
+        {years ? (
+          <span className="flex items-center gap-1.5">
+            <select aria-label="Ay" value={month.getMonth()} onChange={(e) => onMonthChange(new Date(month.getFullYear(), Number(e.target.value), 1))} className="h-9 rounded-item border border-line-input bg-white px-1.5 text-sm font-semibold text-fg">
+              {MONTHS.map((m, i) => (
+                <option key={m} value={i}>
+                  {m}
+                </option>
+              ))}
+            </select>
+            <select aria-label="İl" value={month.getFullYear()} onChange={(e) => onMonthChange(new Date(Number(e.target.value), month.getMonth(), 1))} className="num h-9 rounded-item border border-line-input bg-white px-1.5 text-sm font-semibold text-fg">
+              {Array.from({ length: years[1] - years[0] + 1 }, (_, i) => years[1] - i).map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
+            </select>
+          </span>
+        ) : (
+          <p className="type-p-card text-fg" aria-live="polite">
+            {MONTHS[month.getMonth()]} {month.getFullYear()}
+          </p>
+        )}
         {showNext ? (
           <IconButton label="Növbəti ay" onClick={() => onMonthChange(addMonths(month, 1))}>
             <ChevronRight size={18} />
@@ -122,9 +143,11 @@ const pickerButton =
   'flex h-11 w-full items-center gap-2 rounded-control border bg-white px-3 text-left text-base transition-colors hover:border-fg-2 disabled:cursor-not-allowed disabled:bg-page-alt';
 
 // ---------------- single date ----------------
-export function DatePicker({ value, onChange, min, max, placeholder = 'Tarix seçin', disabled, clearable = true, label = 'Tarix' }: { value: string | null; onChange: (iso: string | null) => void; min?: string; max?: string; placeholder?: string; disabled?: boolean; clearable?: boolean; label?: string }) {
+export function DatePicker({ value, onChange, min, max, placeholder = 'Tarix seçin', disabled, clearable = true, label = 'Tarix', yearPicker }: { value: string | null; onChange: (iso: string | null) => void; min?: string; max?: string; placeholder?: string; disabled?: boolean; clearable?: boolean; label?: string; yearPicker?: boolean }) {
   const f = useFieldState();
-  const [month, setMonth] = useState(() => startOfMonth(value ? (parseIsoDate(value) ?? new Date()) : new Date()));
+  // open on the chosen date; without one, on today or on the latest allowed day when today is not selectable
+  const [month, setMonth] = useState(() => startOfMonth(parseIsoDate(value ?? (max && max < toIsoDate(new Date()) ? max : '')) ?? new Date()));
+  const years: [number, number] | undefined = yearPicker ? [min ? Number(min.slice(0, 4)) : new Date().getFullYear() - 120, max ? Number(max.slice(0, 4)) : new Date().getFullYear()] : undefined;
   return (
     <div className="relative">
       <Popover
@@ -137,7 +160,7 @@ export function DatePicker({ value, onChange, min, max, placeholder = 'Tarix se�
         )}
       >
         {(close) => (
-          <Calendar month={month} onMonthChange={setMonth} value={value} min={min} max={max} onPick={(iso) => { onChange(iso); close(); }} />
+          <Calendar month={month} onMonthChange={setMonth} value={value} min={min} max={max} years={years} onPick={(iso) => { onChange(iso); close(); }} />
         )}
       </Popover>
       {clearable && value && !disabled && (

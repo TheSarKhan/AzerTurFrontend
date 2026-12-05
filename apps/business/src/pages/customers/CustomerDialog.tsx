@@ -11,6 +11,7 @@ import { customerSources } from '../../lib/labels';
 import { phoneIssue } from '../../lib/phone';
 import { EmailField } from '../../components/EmailField';
 import { emailIssue } from '../../lib/email';
+import { CUSTOMER_MIN_AGE, birthDateIssue, birthLimits } from '../../lib/birthDate';
 
 const txt = (v: string): string | null => (v.trim() === '' ? null : v);
 
@@ -59,6 +60,8 @@ export function CustomerDialog({ customer, onClose, onSaved }: { customer?: Cust
     if (bad) local.phone = bad;
     const badEmail = emailIssue(f.email);
     if (badEmail) local.email = badEmail;
+    const badBirth = birthDateIssue(f.birthDate, CUSTOMER_MIN_AGE);
+    if (badBirth) local.birthDate = badBirth;
     if (!f.phone?.trim() && !f.email?.trim()) local.phone = 'Telefon və ya e-poçt göstərilməlidir';
     setErrors(local);
     if (Object.keys(local).length === 0) save.mutate(false);
@@ -79,7 +82,7 @@ export function CustomerDialog({ customer, onClose, onSaved }: { customer?: Cust
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Telefon" error={errors.phone}><Input type="tel" value={f.phone ?? ''} onChange={(e) => set('phone', txt(e.target.value))} placeholder="+994 50 123 45 67" /></Field>
             <EmailField value={f.email ?? ''} onChange={(v) => set('email', txt(v))} error={errors.email} />
-            <Field label="Doğum tarixi"><DatePicker value={f.birthDate} max={new Date().toISOString().slice(0, 10)} onChange={(v) => set('birthDate', v)} /></Field>
+            <Field label="Doğum tarixi" error={birthDateIssue(f.birthDate, CUSTOMER_MIN_AGE) ?? errors.birthDate}><DatePicker value={f.birthDate} {...birthLimits(CUSTOMER_MIN_AGE)} yearPicker onChange={(v) => { set('birthDate', v); setErrors(({ birthDate: _old, ...rest }) => rest); }} /></Field>
             <Field label="Mənbə"><Select value={f.source} onChange={(e) => set('source', e.target.value)}>{customerSources.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></Field>
           </div>
           {canAssign && (

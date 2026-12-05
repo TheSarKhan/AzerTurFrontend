@@ -10,6 +10,7 @@ import { fieldErrors } from '../../lib/form';
 import { bookingActionLabels, bookingDocKinds, paymentMethods } from '../../lib/labels';
 import { EmailField } from '../../components/EmailField';
 import { emailIssue } from '../../lib/email';
+import { birthDateIssue, birthLimits } from '../../lib/birthDate';
 
 type Done = (b: BookingDetail, message?: string) => void;
 const num = (v: string): number | null => (v.trim() === '' || Number.isNaN(Number(v)) ? null : Number(v));
@@ -145,7 +146,7 @@ function TravelersForm({ booking, initial, onClose, onDone }: { booking: Booking
   );
   const set = (i: number, p: Partial<TravelerRow>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...p } : r)));
   return (
-    <FormDialog title="Səyahətçilər" description="Pasport nömrələri şifrələnmiş saxlanılır." onClose={onClose} formId="booking-travelers" onSubmit={(e) => run(e, true)} loading={m.isPending} submitLabel="Saxla" error={error} size="lg">
+    <FormDialog title="Səyahətçilər" description="Pasport nömrələri şifrələnmiş saxlanılır." onClose={onClose} formId="booking-travelers" onSubmit={(e) => run(e, rows.every((r) => !birthDateIssue(r.birthDate)))} loading={m.isPending} submitLabel="Saxla" error={error} size="lg">
       <ul className="flex flex-col gap-4">
         {rows.map((r, i) => (
           <li key={i} className="rounded-card border border-line p-4">
@@ -156,7 +157,7 @@ function TravelersForm({ booking, initial, onClose, onDone }: { booking: Booking
             <div className="grid gap-4 sm:grid-cols-3">
               <Field className="sm:col-span-2" label="Ad və soyad" required><Input value={r.fullName} onChange={(e) => set(i, { fullName: e.target.value })} /></Field>
               <Field label="Növ"><Select value={r.passengerType} onChange={(e) => set(i, { passengerType: e.target.value })}><option value="ADULT">Böyük</option><option value="CHILD">Uşaq</option><option value="INFANT">Körpə</option></Select></Field>
-              <Field label="Doğum tarixi"><DatePicker value={r.birthDate} max={new Date().toISOString().slice(0, 10)} onChange={(v) => set(i, { birthDate: v })} /></Field>
+              <Field label="Doğum tarixi" error={birthDateIssue(r.birthDate) ?? undefined}><DatePicker value={r.birthDate} {...birthLimits()} yearPicker onChange={(v) => set(i, { birthDate: v })} /></Field>
               <Field label="Cins"><Select value={r.gender} onChange={(e) => set(i, { gender: e.target.value })}><option value="">Göstərilməyib</option><option value="M">Kişi</option><option value="F">Qadın</option></Select></Field>
               <Field label="Vətəndaşlıq"><Input value={r.citizenship} onChange={(e) => set(i, { citizenship: e.target.value })} /></Field>
               <Field label="Pasport nömrəsi"><Input value={r.passportNumber} onChange={(e) => set(i, { passportNumber: e.target.value })} /></Field>
