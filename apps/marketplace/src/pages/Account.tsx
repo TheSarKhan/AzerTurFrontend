@@ -1,7 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { errorMessage, isApiError } from '@aztrip/api';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { EMAIL_HINT, LOGOUT_FAILED, emailIssue, errorMessage, isApiError } from '@aztrip/api';
 import { useState, type FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, Navigate, useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { Crumb, Empty, Skeleton, useTitle } from '../components/ui';
 import { api, AUTH, ME } from '../lib/api';
@@ -23,6 +23,7 @@ function AuthForms() {
     e.preventDefault();
     const local: Record<string, string> = {};
     if (!f.email.trim()) local.email = 'E-poçt tələb olunur';
+    else if (emailIssue(f.email)) local.email = EMAIL_HINT;
     if (!f.password) local.password = 'Parol tələb olunur';
     if (signup) {
       if (!f.fullName.trim()) local.fullName = 'Ad tələb olunur';
@@ -48,7 +49,7 @@ function AuthForms() {
   return (
     <div className="auth-card">
       <h1>{signup ? 'Qeydiyyat' : 'Giriş'}</h1>
-      <p>{signup ? 'Hesab açaraq rezervasiyalarını və sorğularını bir yerdə izlə.' : 'Rezervasiyalarını və sorğularını izləmək üçün daxil ol.'}</p>
+      <p>{signup ? 'Hesab açaraq rezervasiya et, rezervasiyalarını və sorğularını bir yerdə izlə.' : 'Rezervasiya etmək və izləmək üçün daxil ol.'}</p>
       <form onSubmit={submit} noValidate>
         {signup && <label>Ad və soyad<input value={f.fullName} onChange={set('fullName')} autoComplete="name" />{err('fullName')}</label>}
         <label>E-poçt<input type="email" value={f.email} onChange={set('email')} autoComplete="email" />{err('email')}</label>
@@ -57,18 +58,20 @@ function AuthForms() {
         {failure && <p className="flow-error" role="alert">{failure}</p>}
         <button className="primary" disabled={busy}>{busy ? 'Gözləyin...' : signup ? 'Qeydiyyatdan keç' : 'Daxil ol'}</button>
       </form>
+      {!signup && <p className="auth-switch"><Link to="/forgot-password" style={{ color: '#c2410c', fontWeight: 700 }}>Şifrəni unutdum</Link></p>}
       <p className="auth-switch">
         {signup ? 'Artıq hesabın var? ' : 'Hesabın yoxdur? '}
-        <button onClick={() => setSp(signup ? {} : { mode: 'register' })}>{signup ? 'Daxil ol' : 'Qeydiyyatdan keç'}</button>
+        <button onClick={() => { const n = new URLSearchParams(sp); if (signup) n.delete('mode'); else n.set('mode', 'register'); setSp(n, { replace: true }); }}>{signup ? 'Daxil ol' : 'Qeydiyyatdan keç'}</button>
       </p>
-      <p className="help-line" style={{ marginTop: 10 }}>Hesab olmadan da rezervasiya edə və <Link to="/track-booking" style={{ textDecoration: 'underline' }}>kodla izləyə</Link> bilərsiniz.</p>
+      {sp.get('next') && <p className="help-line" style={{ marginTop: 10 }}>Rezervasiya sorğusu göndərmək üçün daxil olun və ya hesab yaradın. Seçimləriniz saxlanılıb.</p>}
     </div>
   );
 }
 
 function Signed() {
   const { me, logout, reload } = useAuth();
-  const qc = useQueryClient();
+  const [leaving, setLeaving] = useState(false);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
   const bookings = useQuery({ queryKey: ['me', 'bookings'], queryFn: () => api.get<Page<MyBooking>>(`${ME}/bookings`, { size: 20 }) });
   const requests = useQuery({ queryKey: ['me', 'requests'], queryFn: () => api.get<Page<MyRequest>>(`${ME}/travel-requests`, { size: 20 }) });
   const [p, setP] = useState({ fullName: me?.user.fullName ?? '', phone: me?.user.phone ?? '' });
@@ -77,11 +80,6 @@ function Signed() {
     mutationFn: () => api.put(`${AUTH}/profile`, { fullName: p.fullName.trim(), phone: p.phone.trim() || undefined }),
     onSuccess: () => reload(),
     onError: (e) => setPErr(fieldErrors(e)),
-  });
-  const [claim, setClaim] = useState({ code: '', contact: '' });
-  const claimIt = useMutation({
-    mutationFn: () => api.post(`${ME}/bookings/claim`, { code: claim.code.trim(), contact: claim.contact.trim() }),
-    onSuccess: () => { setClaim({ code: '', contact: '' }); void qc.invalidateQueries({ queryKey: ['me', 'bookings'] }); },
   });
   return (
     <>
@@ -99,15 +97,6 @@ function Signed() {
             ))}
           </div>
         ) : <Empty image="empty-bookings" title="Hələ rezervasiya yoxdur" copy="Rezervasiya etdikdə burada görünəcək." to="/tours" action="Turları kəşf et" />}
-        <form className="request-form" style={{ marginTop: 16 }} onSubmit={(e) => { e.preventDefault(); claimIt.mutate(); }}>
-          <p className="help-line">Hesabsız etdiyiniz rezervasiyanı hesabınıza əlavə edin:</p>
-          <div className="form-columns">
-            <label>Rezervasiya kodu<input value={claim.code} onChange={(e) => setClaim({ ...claim, code: e.target.value })} required /></label>
-            <label>Sorğuda yazdığınız e-poçt və ya telefon<input value={claim.contact} onChange={(e) => setClaim({ ...claim, contact: e.target.value })} required /></label>
-          </div>
-          {claimIt.isError && <p className="flow-error" role="alert">{errorMessage(claimIt.error)}</p>}
-          <button className="outline" disabled={claimIt.isPending}>Hesabıma əlavə et</button>
-        </form>
       </section>
 
       <section className="account-section">
@@ -132,10 +121,11 @@ function Signed() {
             <label>Telefon<input type="tel" value={p.phone} onChange={(e) => setP({ ...p, phone: e.target.value })} />{pErr.phone && <span className="form-error">{pErr.phone}</span>}</label>
           </div>
           {save.isSuccess && <p className="help-line">Dəyişikliklər saxlanıldı.</p>}
+          {logoutError && <p className="flow-error" role="alert">{logoutError}</p>}
           <div className="inline-actions">
             <button className="primary" disabled={save.isPending}>Saxla</button>
             <Link className="outline" to="/favorites">Seçilmişlərə bax</Link>
-            <button type="button" className="text-button" onClick={() => void logout()}>Çıxış</button>
+            <button type="button" className="text-button" disabled={leaving} onClick={async () => { setLeaving(true); setLogoutError(null); try { await logout(); } catch { setLogoutError(LOGOUT_FAILED); setLeaving(false); } }}>{leaving ? 'Çıxılır...' : 'Çıxış'}</button>
           </div>
         </form>
       </section>
@@ -146,6 +136,10 @@ function Signed() {
 export function AccountPage() {
   useTitle('Hesabım');
   const { status } = useAuth();
+  const [sp] = useSearchParams();
+  // only same-site paths: "next" must never send someone to another website
+  const next = sp.get('next');
+  if (status === 'authenticated' && next && next.startsWith('/') && !next.startsWith('//')) return <Navigate to={next} replace />;
   return (
     <main className="shell page-content">
       <Crumb items={[['Hesabım']]} />

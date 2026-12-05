@@ -1,4 +1,4 @@
-import { isApiError } from '@aztrip/api';
+import { isApiError, revokeSession } from '@aztrip/api';
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api, AUTH, setSessionExpiredHandler, tokenStore } from '../lib/api';
@@ -71,12 +71,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login: async (email, password) => apply(await api.post<AuthResponse>(`${AUTH}/login`, { email, password })),
       register: async (input) => apply(await api.post<AuthResponse>(`${AUTH}/register`, input)),
       logout: async () => {
-        const t = tokenStore.get();
-        try {
+        // throws when the server cannot be reached: the session stays and the caller says so
+        if (tokenStore.get()) await revokeSession(async () => {
+          const t = tokenStore.get();
           if (t) await api.post(`${AUTH}/logout`, { refreshToken: t.refreshToken });
-        } catch {
-          /* cleared locally either way */
-        }
+        });
         clear();
       },
       reload: async () => setMe(await api.get<Me>(`${AUTH}/me`)),

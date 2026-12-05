@@ -85,7 +85,6 @@ function Footer() {
           <Link to="/compare">Müqayisə</Link>
           <Link to="/travel-request">Səyahət sorğusu</Link>
           <Link to="/favorites">Seçilmişlər</Link>
-          <Link to="/track-booking">Rezervasiyanı izlə</Link>
           <Link to="/account">Hesabım</Link>
           <Link to="/partners">Biznes üçün</Link>
         </div>

@@ -35,6 +35,9 @@ const MEALS: Record<string, string> = { RO: 'Yeməksiz', BB: 'Səhər yeməyi', 
 export const mealLabel = (code: string | null | undefined): string => (code ? (MEALS[code] ?? code) : 'Daxil deyil');
 export const MEAL_OPTIONS: [string, string][] = [['BB', 'Səhər yeməyi'], ['HB', 'Yarım pansiyon'], ['FB', 'Tam pansiyon'], ['AI', 'Hər şey daxil']];
 
+/** `2 böyük, 1 uşaq, 1 körpə`: zero groups are left out. */
+export const paxText = (adults: number, children = 0, infants = 0): string => [`${adults} böyük`, children ? `${children} uşaq` : null, infants ? `${infants} körpə` : null].filter(Boolean).join(', ');
+
 export const placeLabel = (city: string | null | undefined, country: string): string => (city ? `${city}, ${country}` : country);
 
 export const BOOKING_STATUS: Record<string, string> = {

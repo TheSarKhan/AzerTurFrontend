@@ -18,7 +18,7 @@ const TABS = [
 const TAB_LINK: Record<string, string> = { Otellər: '/services/hotel', Aviabiletlər: '/services/flight', 'Digər xidmətlər': '/travel-request' };
 
 const FAQ = [
-  ['Rezervasiya necə işləyir?', 'Sorğunu göndərdikdən sonra şirkət məlumatları yoxlayır və təsdiq üçün sizinlə əlaqə saxlayır.'],
+  ['Rezervasiya necə işləyir?', 'Hesabınıza daxil olub sorğu göndərdikdən sonra şirkət məlumatları yoxlayır və təsdiq üçün sizinlə əlaqə saxlayır.'],
   ['Onlayn ödəniş mümkündür?', 'İlkin mərhələdə ödəniş birbaşa səyahət şirkətinə edilir.'],
   ['Fərdi səyahət üçün təklif ala bilərəm?', 'Bəli, səyahət sorğusu yaradaraq seçimlərinizi paylaşa bilərsiniz.'],
 ];

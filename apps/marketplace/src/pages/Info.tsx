@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { errorMessage } from '@aztrip/api';
+import { EMAIL_HINT, emailIssue, errorMessage } from '@aztrip/api';
 import { ChevronRight } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router';
@@ -9,10 +9,10 @@ import { fieldErrors, phoneIssue } from '../lib/form';
 import { useCategories } from '../lib/queries';
 
 const FAQ: [string, string][] = [
-  ['Rezervasiya necə işləyir?', 'Tur üzrə sorğu göndərdikdən sonra şirkət məlumatları yoxlayır və sizinlə əlaqə saxlayır. Rezervasiya şirkət təsdiqlədikdən sonra dəqiqləşir.'],
+  ['Rezervasiya necə işləyir?', 'Hesabınıza daxil olub tur üzrə sorğu göndərdikdən sonra şirkət məlumatları yoxlayır və sizinlə əlaqə saxlayır. Rezervasiya şirkət təsdiqlədikdən sonra dəqiqləşir.'],
   ['Onlayn ödəniş varmı?', 'İlkin mərhələdə ödəniş birbaşa şirkətə edilir; platformada onlayn ödəniş yoxdur.'],
   ['Fərdi səyahət üçün təklif ala bilərəm?', 'Səyahət sorğusu ilə tarix, istiqamət və istəklərinizi paylaşa bilərsiniz. Uyğun şirkətlər sizə təklif göndərir.'],
-  ['Rezervasiyamı necə izləyə bilərəm?', 'Rezervasiyanı izlə səhifəsində rezervasiya kodunu və əlaqə üçün yazdığınız e-poçt və ya telefonu daxil edin.'],
+  ['Rezervasiyamı necə izləyə bilərəm?', 'Hesabınıza daxil olun: rezervasiyalarınız və onların vəziyyəti orada görünür.'],
   ['Ləğv şərtlərini harada görmək olar?', 'Ləğv və ödəniş şərtləri şirkət tərəfindən hər tur səhifəsində göstərilir.'],
 ];
 
@@ -66,6 +66,7 @@ export function ContactPage() {
     const local: Record<string, string> = {};
     if (!f.name.trim()) local.name = 'Ad tələb olunur';
     if (!f.email.trim() && !f.phone.trim()) local.email = 'E-poçt və ya telefon göstərin';
+    else if (emailIssue(f.email)) local.email = EMAIL_HINT;
     if (f.phone && phoneIssue(f.phone)) local.phone = 'Telefon nömrəsi düzgün deyil';
     if (!f.subject.trim()) local.subject = 'Mövzu tələb olunur';
     if (!f.message.trim()) local.message = 'Mesaj tələb olunur';
@@ -178,6 +179,7 @@ export function PartnersPage() {
     const local: Record<string, string> = {};
     for (const [k, label] of [['legalName', 'Rəsmi ad'], ['brandName', 'Brend adı'], ['fullName', 'Nümayəndənin adı'], ['email', 'E-poçt'], ['phone', 'Telefon']] as const) if (!f[k].trim()) local[k] = `${label} tələb olunur`;
     if (f.phone && phoneIssue(f.phone)) local.phone = 'Telefon nömrəsi düzgün deyil';
+    if (emailIssue(f.email)) local.email = EMAIL_HINT;
     if (f.password.length < 8) local.password = 'Parol ən azı 8 simvol olmalıdır';
     setErrors(local);
     if (Object.keys(local).length === 0) register.mutate();

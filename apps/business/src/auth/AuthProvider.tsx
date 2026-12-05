@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { AuthResponse, LoginRequest, Me, PartnerRegistration } from '@aztrip/api';
-import { isApiError } from '@aztrip/api';
+import { isApiError, revokeSession, LOGOUT_FAILED } from '@aztrip/api';
 import { api, B, P, setSessionExpiredHandler, tokenStore } from '../lib/api';
 
 type Status = 'loading' | 'anonymous' | 'authenticated';
@@ -81,11 +81,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         qc.clear();
       },
       logout: async () => {
-        const t = tokenStore.get();
         try {
-          if (t) await api.post(`${B}/auth/logout`, { refreshToken: t.refreshToken });
+          if (tokenStore.get()) await revokeSession(async () => {
+            const t = tokenStore.get();
+            if (t) await api.post(`${B}/auth/logout`, { refreshToken: t.refreshToken });
+          });
         } catch {
-          /* the local session is cleared either way */
+          window.alert(LOGOUT_FAILED);
+          return;
         }
         clear();
       },

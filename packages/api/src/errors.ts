@@ -27,7 +27,8 @@ export function isApiError(e: unknown): e is ApiError {
 
 /** Human message for any thrown value. */
 export function errorMessage(e: unknown, fallback = 'Gözlənilməz xəta baş verdi'): string {
-  if (e instanceof ApiError) return e.message || fallback;
-  if (e instanceof TypeError) return 'Serverlə əlaqə yoxdur. İnternet bağlantısını yoxlayın.';
+  // 502-504 come from the gateway while the API restarts: say so instead of blaming the visitor's internet
+  if (e instanceof ApiError) return e.status >= 500 ? 'Server hazırda cavab vermir. Bir neçə saniyədən sonra yenidən cəhd edin.' : e.message || fallback;
+  if (e instanceof TypeError) return 'Serverə qoşulmaq alınmadı. Bir neçə saniyədən sonra yenidən cəhd edin; davam edərsə internet bağlantısını yoxlayın.';
   return fallback;
 }

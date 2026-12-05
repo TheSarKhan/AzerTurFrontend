@@ -156,7 +156,7 @@ function TravelersForm({ booking, initial, onClose, onDone }: { booking: Booking
             </div>
             <div className="grid gap-4 sm:grid-cols-3">
               <Field className="sm:col-span-2" label="Ad və soyad" required><Input value={r.fullName} onChange={(e) => set(i, { fullName: e.target.value })} /></Field>
-              <Field label="Növ"><Select value={r.passengerType} onChange={(e) => set(i, { passengerType: e.target.value })}><option value="ADULT">Böyük</option><option value="CHILD">Uşaq</option><option value="INFANT">Körpə</option></Select></Field>
+              <Field label="Növ"><Select value={r.passengerType} onChange={(e) => set(i, { passengerType: e.target.value })}><option value="ADULT">Böyük</option><option value="CHILD">Uşaq (2–11)</option><option value="INFANT">Körpə (0–1)</option></Select></Field>
               <Field label="Doğum tarixi" error={birthDateIssue(r.birthDate) ?? undefined}><DatePicker value={r.birthDate} {...birthLimits()} yearPicker onChange={(v) => set(i, { birthDate: v })} /></Field>
               <Field label="Cins"><Select value={r.gender} onChange={(e) => set(i, { gender: e.target.value })}><option value="">Göstərilməyib</option><option value="M">Kişi</option><option value="F">Qadın</option></Select></Field>
               <Field label="Vətəndaşlıq"><Input value={r.citizenship} onChange={(e) => set(i, { citizenship: e.target.value })} /></Field>

@@ -199,8 +199,8 @@ function Form({ open, onClose, onCreated, customerId: presetId }: { open: boolea
                   ) : (
                     <div className="grid gap-4 sm:grid-cols-3">
                       <Field label="Böyük"><Input type="number" min={0} max={50} value={pax.adults} onChange={(e) => setPax({ ...pax, adults: e.target.value })} /></Field>
-                      <Field label="Uşaq"><Input type="number" min={0} max={50} value={pax.children} onChange={(e) => setPax({ ...pax, children: e.target.value })} /></Field>
-                      <Field label="Körpə" helper="Yer tutmur"><Input type="number" min={0} max={50} value={pax.infants} onChange={(e) => setPax({ ...pax, infants: e.target.value })} /></Field>
+                      <Field label="Uşaq" helper="2–11 yaş"><Input type="number" min={0} max={50} value={pax.children} onChange={(e) => setPax({ ...pax, children: e.target.value })} /></Field>
+                      <Field label="Körpə" helper="0–1 yaş, yer tutmur"><Input type="number" min={0} max={50} value={pax.infants} onChange={(e) => setPax({ ...pax, infants: e.target.value })} /></Field>
                     </div>
                   )
                 )}

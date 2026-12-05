@@ -1,7 +1,7 @@
 import { Minus, Plus } from 'lucide-react';
 import { errorMessage } from '@aztrip/api';
 import { dateLong, money } from '../lib/format';
-import { MAX_ADULTS, MAX_CHILDREN, type Selection } from '../lib/selection';
+import { MAX_ADULTS, MAX_CHILDREN, MAX_INFANTS, type Selection } from '../lib/selection';
 import type { Quote, TourDetailData } from '../lib/types';
 
 function Count({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
@@ -37,8 +37,10 @@ export function SelectionFields({ tour, value, onChange }: { tour: TourDetailDat
         </select>
       </label>
       <div className="selection-counts">
-        <Count label="Böyük" value={value.adults} min={1} max={MAX_ADULTS} onChange={(adults) => onChange({ ...value, adults })} />
-        <Count label="Uşaq" value={value.children} min={0} max={MAX_CHILDREN} onChange={(children) => onChange({ ...value, children })} />
+        {/* a baby travels on an adult's lap, so there are never more infants than adults */}
+        <Count label="Böyük" value={value.adults} min={1} max={MAX_ADULTS} onChange={(adults) => onChange({ ...value, adults, infants: Math.min(value.infants, adults) })} />
+        <Count label="Uşaq (2–11 yaş)" value={value.children} min={0} max={MAX_CHILDREN} onChange={(children) => onChange({ ...value, children })} />
+        <Count label="Körpə (0–1 yaş)" value={value.infants} min={0} max={Math.min(MAX_INFANTS, value.adults)} onChange={(infants) => onChange({ ...value, infants })} />
       </div>
       {tour.rooms.length > 0 && (
         <label className="flow-label">

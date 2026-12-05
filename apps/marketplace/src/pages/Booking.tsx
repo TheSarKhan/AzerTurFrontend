@@ -1,14 +1,14 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { errorMessage, isApiError } from '@aztrip/api';
+import { EMAIL_HINT, emailIssue, errorMessage, isApiError } from '@aztrip/api';
 import { ArrowLeft, ArrowRight, BedDouble, CalendarDays, Check, MapPin, Users } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, Navigate, useNavigate, useParams } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { PriceBreakdown, SelectionFields } from '../components/SelectionPanel';
 import { Crumb, Empty, ErrorBox, Notice, Skeleton, useTitle } from '../components/ui';
 import { api, P } from '../lib/api';
 import { fieldErrors, phoneIssue } from '../lib/form';
-import { dateLong, dateTime, money } from '../lib/format';
+import { dateLong, dateTime, money, paxText } from '../lib/format';
 import { useQuote, useSelection } from '../lib/selection';
 import type { BookingConfirmation, TourDetailData } from '../lib/types';
 
@@ -28,17 +28,18 @@ function Flow({ tour }: { tour: TourDetailData }) {
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [failure, setFailure] = useState<string | null>(null);
-  const count = sel.adults + sel.children;
+  const count = sel.adults + sel.children + sel.infants;
+  const paxLabel = (i: number) => (i < sel.adults ? '' : i < sel.adults + sel.children ? '(uşaq)' : '(körpə)');
   const departure = tour.departures.find((d) => d.id === sel.departureId);
   const room = tour.rooms.find((r) => r.id === sel.roomId);
 
   const send = useMutation({
     mutationFn: () =>
       api.post<BookingConfirmation>(`${P}/bookings`, {
-        tourId: tour.id, departureId: sel.departureId, roomOptionId: sel.roomId ?? undefined, adults: sel.adults, children: sel.children, infants: 0,
+        tourId: tour.id, departureId: sel.departureId, roomOptionId: sel.roomId ?? undefined, adults: sel.adults, children: sel.children, infants: sel.infants,
         packages: tour.priceMode === 'PER_PACKAGE' ? 1 : undefined,
         contact: { name: name.trim(), phone: phone.trim(), email: email.trim() || undefined },
-        travelers: Array.from({ length: count }, (_, i) => ({ fullName: (people[i] ?? '').trim() || (i === 0 ? name.trim() : `${i + 1}. səyahətçi`), passengerType: i < sel.adults ? 'ADULT' : 'CHILD', lead: i === 0 })),
+        travelers: Array.from({ length: count }, (_, i) => ({ fullName: (people[i] ?? '').trim() || (i === 0 ? name.trim() : `${i + 1}. səyahətçi`), passengerType: i < sel.adults ? 'ADULT' : i < sel.adults + sel.children ? 'CHILD' : 'INFANT', lead: i === 0 })),
         note: note.trim() || undefined, acceptTerms: consent,
       }),
     onSuccess: (c) => {
@@ -63,6 +64,7 @@ function Flow({ tour }: { tour: TourDetailData }) {
     if (!name.trim()) local['contact.name'] = 'Ad tələb olunur';
     if (!phone.trim()) local['contact.phone'] = 'Telefon tələb olunur';
     else if (phoneIssue(phone)) local['contact.phone'] = 'Telefon nömrəsi düzgün deyil';
+    if (emailIssue(email)) local['contact.email'] = EMAIL_HINT;
     setErrors(local);
     if (Object.keys(local).length === 0) setStep(2);
   }
@@ -114,7 +116,7 @@ function Flow({ tour }: { tour: TourDetailData }) {
                   {errors['contact.phone'] && <span className="form-error">{errors['contact.phone']}</span>}
                 </label>
                 <label>
-                  E-poçt (təsdiq və izləmə üçün)
+                  E-poçt (təsdiq bildirişi üçün)
                   <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
                   {errors['contact.email'] && <span className="form-error">{errors['contact.email']}</span>}
                 </label>
@@ -123,7 +125,7 @@ function Flow({ tour }: { tour: TourDetailData }) {
               <div className="form-columns">
                 {Array.from({ length: count }, (_, i) => (
                   <label key={i}>
-                    {i + 1}. səyahətçinin adı {i < sel.adults ? '' : '(uşaq)'}
+                    {i + 1}. səyahətçinin adı {paxLabel(i)}
                     <input value={people[i] ?? (i === 0 ? name : '')} onChange={(e) => { const next = [...people]; next[i] = e.target.value; setPeople(next); }} />
                   </label>
                 ))}
@@ -145,7 +147,7 @@ function Flow({ tour }: { tour: TourDetailData }) {
               <p>Məlumatları yoxladıqdan sonra sorğunu göndərin.</p>
               <div className="review-list">
                 <div><span>Gediş tarixi</span><strong>{dateLong(departure?.departureDate)}</strong></div>
-                <div><span>Səyahətçilər</span><strong>{sel.adults} böyük, {sel.children} uşaq</strong></div>
+                <div><span>Səyahətçilər</span><strong>{paxText(sel.adults, sel.children, sel.infants)}</strong></div>
                 {room && <div><span>Otaq</span><strong>{room.name}</strong></div>}
                 <div><span>Əlaqə</span><strong>{name}<br />{phone}{email ? <><br />{email}</> : null}</strong></div>
                 <div><span>Səyahətçilərin adları</span><strong>{Array.from({ length: count }, (_, i) => (people[i] ?? (i === 0 ? name : '')) || `${i + 1}. səyahətçi`).join(', ')}</strong></div>
@@ -171,7 +173,7 @@ function Flow({ tour }: { tour: TourDetailData }) {
           <h2>{tour.title}</h2>
           <p><MapPin size={16} />{tour.city ? `${tour.city}, ${tour.country}` : tour.country}</p>
           <p><CalendarDays size={16} />{dateLong(departure?.departureDate)}</p>
-          <p><Users size={16} />{sel.adults} böyük, {sel.children} uşaq</p>
+          <p><Users size={16} />{paxText(sel.adults, sel.children, sel.infants)}</p>
           {room && <p><BedDouble size={16} />{room.name}</p>}
           <PriceBreakdown quote={quote} loading={loading} error={quoteError} />
           <div className="summary-note">Qiymət seçimlərinizə görə hesablanıb. Ödəniş birbaşa şirkətə edilir.</div>
@@ -184,7 +186,11 @@ function Flow({ tour }: { tour: TourDetailData }) {
 export function BookingPage() {
   const { slug = '' } = useParams();
   useTitle('Rezervasiya sorğusu');
+  const { status } = useAuth();
   const tour = useQuery({ queryKey: ['tour', slug], queryFn: () => api.get<TourDetailData>(`${P}/tours/${slug}`) });
+  // no guest checkout: sign in first and come back to the same tour with the same choices (kept in the session)
+  if (status === 'anonymous') return <Navigate to={`/account?next=${encodeURIComponent(`/booking/${slug}`)}`} replace />;
+  if (status === 'loading') return <main className="shell page-content flow-page"><Skeleton style={{ height: 320 }} /></main>;
   if (tour.isLoading) return <main className="shell page-content flow-page"><Skeleton style={{ height: 320 }} /></main>;
   if (isApiError(tour.error) && tour.error.status === 404) return <main className="shell page-content"><Empty image="error-404" title="Tur tapılmadı" copy="Rezervasiya üçün turlardan birini seçin." to="/tours" action="Turlara bax" /></main>;
   if (tour.isError || !tour.data) return <main className="shell page-content"><ErrorBox message={errorMessage(tour.error)} onRetry={() => void tour.refetch()} /></main>;
@@ -200,7 +206,7 @@ export function BookingSuccessPage() {
   } catch {
     c = null;
   }
-  if (!c) return <main className="shell page-content"><Empty image="booking-success" title="Sorğunuz qəbul edildi" copy="Rezervasiya kodunuz e-poçt və ya telefonla şirkət tərəfindən bildiriləcək. Vəziyyəti izləmə səhifəsindən yoxlaya bilərsiniz." to="/track-booking" action="Rezervasiyanı izlə" /></main>;
+  if (!c) return <main className="shell page-content"><Empty image="booking-success" title="Sorğunuz qəbul edildi" copy="Rezervasiyanın vəziyyətini hesabınızda izləyə bilərsiniz." to="/account" action="Hesabıma keç" /></main>;
   return (
     <main className="shell page-content flow-page">
       <div className="flow-success">
@@ -215,10 +221,10 @@ export function BookingSuccessPage() {
           <div><span>Şirkət</span><strong>{c.company.name}{c.company.phone ? <><br />{c.company.phone}</> : null}</strong></div>
           {c.holdExpiresAt && <div><span>Şirkət cavab verməlidir</span><strong>{dateTime(c.holdExpiresAt)}</strong></div>}
         </div>
-        <Notice>Ödəniş baş verməyib. Şirkət təsdiqi avtomatik deyil, yer müvəqqəti saxlanılır. Kodu saxlayın: izləmə üçün lazımdır.</Notice>
+        <Notice>Ödəniş baş verməyib. Şirkət təsdiqi avtomatik deyil, yer müvəqqəti saxlanılır. Vəziyyəti hesabınızda izləyə bilərsiniz.</Notice>
         <div className="flow-actions">
           <Link to="/tours" className="primary">Turlara qayıt</Link>
-          <Link to="/track-booking" className="outline">Rezervasiyanı izlə</Link>
+          <Link to="/account" className="outline">Rezervasiyalarım</Link>
         </div>
       </div>
     </main>

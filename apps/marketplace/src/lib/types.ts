@@ -57,7 +57,7 @@ export interface TravelOffer {
   hotelName: string | null; nights: number | null; inclusions: string | null; validUntil: string | null; status: string; createdAt: string;
 }
 export interface RequesterView {
-  request: { id: string; code: string; category: string; destination: string | null; origin: string | null; dateFrom: string | null; dateTo: string | null; adults: number; children: number; budgetMax: number | null; currency: string | null; status: string; expiresAt: string | null; createdAt: string };
+  request: { id: string; code: string; category: string; destination: string | null; origin: string | null; dateFrom: string | null; dateTo: string | null; adults: number; children: number; infants: number; budgetMax: number | null; currency: string | null; status: string; expiresAt: string | null; createdAt: string };
   contactName: string; offers: TravelOffer[]; selectedOfferId: string | null; bookingId: string | null;
 }
 

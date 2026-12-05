@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { errorMessage, isApiError } from '@aztrip/api';
+import { EMAIL_HINT, emailIssue, errorMessage, isApiError } from '@aztrip/api';
 import { ArrowRight, BedDouble, Building2, Check, Clock, ShieldCheck } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
@@ -7,7 +7,7 @@ import { useAuth } from '../auth/AuthContext';
 import { Crumb, Dialog, Empty, ErrorBox, Notice, Skeleton, useTitle } from '../components/ui';
 import { api, ME, P } from '../lib/api';
 import { fieldErrors, phoneIssue } from '../lib/form';
-import { BOOKING_STATUS, PAYMENT_STATUS, REQUEST_STATUS, dateLong, dateTime, money } from '../lib/format';
+import { BOOKING_STATUS, PAYMENT_STATUS, REQUEST_STATUS, dateLong, dateTime, money, paxText } from '../lib/format';
 import { MEAL_OPTIONS } from '../lib/format';
 import { useCategories } from '../lib/queries';
 import type { RequesterView, TrackingView, TravelRequestCreated } from '../lib/types';
@@ -20,7 +20,7 @@ export function TravelRequestPage() {
   const [sp] = useSearchParams();
   const categories = useCategories();
   const [f, setF] = useState({
-    categoryId: '', destinationText: '', originText: 'Bakı', dateFrom: '', dateTo: '', flexibleDays: '0', adults: '2', children: '0', budgetMax: '', hotelStarsMin: '', mealPlan: '', notes: '',
+    categoryId: '', destinationText: '', originText: 'Bakı', dateFrom: '', dateTo: '', flexibleDays: '0', adults: '2', children: '0', infants: '0', budgetMax: '', hotelStarsMin: '', mealPlan: '', notes: '',
     contactName: me?.user.fullName ?? '', contactPhone: me?.user.phone ?? '', contactEmail: me?.user.email ?? '',
   });
   const [consent, setConsent] = useState(false);
@@ -33,7 +33,7 @@ export function TravelRequestPage() {
     mutationFn: () =>
       api.post<TravelRequestCreated>(`${P}/travel-requests`, {
         categoryId, destinationText: f.destinationText.trim(), originText: f.originText.trim() || undefined, dateFrom: f.dateFrom || undefined, dateTo: f.dateTo || undefined,
-        flexibleDays: Number(f.flexibleDays) || undefined, adults: Number(f.adults) || 1, children: Number(f.children) || 0, budgetMax: f.budgetMax ? Number(f.budgetMax) : undefined, currency: 'AZN',
+        flexibleDays: Number(f.flexibleDays) || undefined, adults: Number(f.adults) || 1, children: Number(f.children) || 0, infants: Number(f.infants) || 0, budgetMax: f.budgetMax ? Number(f.budgetMax) : undefined, currency: 'AZN',
         hotelStarsMin: f.hotelStarsMin ? Number(f.hotelStarsMin) : undefined, mealPlan: f.mealPlan || undefined, notes: f.notes.trim() || undefined,
         contactName: f.contactName.trim(), contactPhone: f.contactPhone.trim(), contactEmail: f.contactEmail.trim() || undefined, consentShare: consent,
       }),
@@ -49,6 +49,7 @@ export function TravelRequestPage() {
     if (!f.contactName.trim()) local.contactName = 'Ad tələb olunur';
     if (!f.contactPhone.trim()) local.contactPhone = 'Telefon tələb olunur';
     else if (phoneIssue(f.contactPhone)) local.contactPhone = 'Telefon nömrəsi düzgün deyil';
+    if (emailIssue(f.contactEmail)) local.contactEmail = EMAIL_HINT;
     if (f.dateFrom && f.dateTo && f.dateTo < f.dateFrom) local.dateTo = 'Qayıdış gediş tarixindən əvvəl ola bilməz';
     if (!consent) local.consentShare = 'Davam etmək üçün razılığı təsdiqləyin';
     setErrors(local);
@@ -88,7 +89,8 @@ export function TravelRequestPage() {
               </select>
             </label>
             <label>Böyük sayı<input type="number" min="1" max="20" value={f.adults} onChange={set('adults')} /></label>
-            <label>Uşaq sayı<input type="number" min="0" max="20" value={f.children} onChange={set('children')} /></label>
+            <label>Uşaq sayı (2–11 yaş)<input type="number" min="0" max="20" value={f.children} onChange={set('children')} /></label>
+            <label>Körpə sayı (0–1 yaş)<input type="number" min="0" max="10" value={f.infants} onChange={set('infants')} /></label>
             <label>Təxmini büdcə (₼)<input type="number" min="0" placeholder="Məbləğ" value={f.budgetMax} onChange={set('budgetMax')} /></label>
             <label>Otel kateqoriyası
               <select value={f.hotelStarsMin} onChange={set('hotelStarsMin')}><option value="">Fərqi yoxdur</option>{[3, 4, 5].map((n) => <option key={n} value={n}>{n} ulduz və yuxarı</option>)}</select>
@@ -149,7 +151,7 @@ export function RequestOffersPage({ account }: { account?: boolean }) {
         <div>
           <p className="flow-kicker">Sorğu {r.code} / {REQUEST_STATUS[r.status] ?? r.status}</p>
           <h1>{r.destination ? `${r.destination}: ` : ''}{r.category}</h1>
-          <p>{r.adults} böyük{r.children ? `, ${r.children} uşaq` : ''}{r.dateFrom ? ` / ${dateLong(r.dateFrom)}${r.dateTo ? ` – ${dateLong(r.dateTo)}` : ''}` : ''}{r.budgetMax ? ` / büdcə ${money(r.budgetMax, r.currency ?? 'AZN')}` : ''}</p>
+          <p>{paxText(r.adults, r.children, r.infants)}{r.dateFrom ? ` / ${dateLong(r.dateFrom)}${r.dateTo ? ` – ${dateLong(r.dateTo)}` : ''}` : ''}{r.budgetMax ? ` / büdcə ${money(r.budgetMax, r.currency ?? 'AZN')}` : ''}</p>
         </div>
         {offers.length > 1 && <button className="outline" onClick={() => setTable(!table)}>{table ? 'Kart görünüşü' : 'Cədvəldə müqayisə et'}</button>}
       </div>
@@ -290,7 +292,7 @@ export function BookingStatus({ b, onCancel }: { b: TrackingView; onCancel?: (re
       {b.message && <p style={{ marginTop: 10 }}>{b.message}</p>}
       <div className="review-list" style={{ marginTop: 16 }}>
         {b.serviceDate && <div><span>Tarix</span><strong>{dateLong(b.serviceDate)}{b.serviceEndDate && b.serviceEndDate !== b.serviceDate ? ` – ${dateLong(b.serviceEndDate)}` : ''}</strong></div>}
-        <div><span>Səyahətçilər</span><strong>{b.adults} böyük{b.children ? `, ${b.children} uşaq` : ''}</strong></div>
+        <div><span>Səyahətçilər</span><strong>{paxText(b.adults, b.children, b.infants)}</strong></div>
         <div><span>Cəmi</span><strong>{money(b.total, b.currency)}</strong></div>
         <div><span>Ödənilib</span><strong>{money(b.paid, b.currency)}{b.outstanding > 0 ? ` (qalıq ${money(b.outstanding, b.currency)})` : ''}</strong></div>
         <div><span>Şirkət</span><strong>{b.company.name}{b.company.phone ? <><br />{b.company.phone}</> : null}{b.company.email ? <><br />{b.company.email}</> : null}</strong></div>
@@ -313,43 +315,6 @@ export function BookingStatus({ b, onCancel }: { b: TrackingView; onCancel?: (re
         </div>
       </Dialog>
     </div>
-  );
-}
-
-export function TrackBookingPage() {
-  useTitle('Rezervasiyanı izlə');
-  const qc = useQueryClient();
-  const [sp] = useSearchParams();
-  const [code, setCode] = useState(sp.get('code') ?? '');
-  const [contact, setContact] = useState('');
-  const [data, setData] = useState<TrackingView | null>(null);
-  const track = useMutation({ mutationFn: () => api.post<TrackingView>(`${P}/bookings/track`, { code: code.trim(), contact: contact.trim() }), onSuccess: setData });
-  void qc;
-  return (
-    <main className="shell page-content">
-      <Crumb items={[['Rezervasiyanı izlə']]} />
-      <div className="extra-form-layout">
-        <div>
-          <div className="extra-heading"><h1>Rezervasiyanı izlə</h1><p>Rezervasiya kodunu və sorğuda yazdığınız e-poçt və ya telefonu daxil edin.</p></div>
-          {data ? (
-            <>
-              <BookingStatus b={data} onCancel={async (reason) => { await api.post(`${P}/bookings/cancel-request`, { code: code.trim(), contact: contact.trim(), reason: reason || undefined }); setData(await api.post<TrackingView>(`${P}/bookings/track`, { code: code.trim(), contact: contact.trim() })); }} />
-              <div className="inline-actions"><button className="text-button" onClick={() => setData(null)}>Başqa rezervasiyanı yoxla</button></div>
-            </>
-          ) : (
-            <form className="request-form" onSubmit={(e) => { e.preventDefault(); track.mutate(); }}>
-              <div className="form-columns">
-                <label>Rezervasiya kodu<input required placeholder="AZT-2026-100001" value={code} onChange={(e) => setCode(e.target.value)} /></label>
-                <label>E-poçt və ya telefon<input required placeholder="Sorğuda yazdığınız" value={contact} onChange={(e) => setContact(e.target.value)} /></label>
-              </div>
-              {track.isError && <p className="flow-error" role="alert">{isApiError(track.error) && track.error.status === 404 ? 'Bu kod və əlaqə məlumatı ilə rezervasiya tapılmadı.' : errorMessage(track.error)}</p>}
-              <button className="primary" disabled={track.isPending}>{track.isPending ? 'Yoxlanılır...' : 'Yoxla'}</button>
-            </form>
-          )}
-        </div>
-        <img src="/illustrations/empty-bookings.webp" alt="" />
-      </div>
-    </main>
   );
 }
 
