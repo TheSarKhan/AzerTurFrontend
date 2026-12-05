@@ -9,6 +9,8 @@ import { api, B } from '../../lib/api';
 import { fieldErrors } from '../../lib/form';
 import { customerSources } from '../../lib/labels';
 import { phoneIssue } from '../../lib/phone';
+import { EmailField } from '../../components/EmailField';
+import { emailIssue } from '../../lib/email';
 
 const txt = (v: string): string | null => (v.trim() === '' ? null : v);
 
@@ -30,7 +32,7 @@ export function CustomerDialog({ customer, onClose, onSaved }: { customer?: Cust
 
   const save = useMutation({
     mutationFn: (force: boolean) => {
-      const body = { ...f, fullName: f.fullName.trim() };
+      const body = { ...f, fullName: f.fullName.trim(), email: f.email?.trim() || null };
       const q = force ? '?force=true' : '';
       return customer ? api.put<CustomerOverview>(`${B}/customers/${customer.id}${q}`, body) : api.post<CustomerOverview>(`${B}/customers${q}`, body);
     },
@@ -55,6 +57,8 @@ export function CustomerDialog({ customer, onClose, onSaved }: { customer?: Cust
     if (!f.fullName.trim()) local.fullName = 'Ad tələb olunur';
     const bad = phoneIssue(f.phone);
     if (bad) local.phone = bad;
+    const badEmail = emailIssue(f.email);
+    if (badEmail) local.email = badEmail;
     if (!f.phone?.trim() && !f.email?.trim()) local.phone = 'Telefon və ya e-poçt göstərilməlidir';
     setErrors(local);
     if (Object.keys(local).length === 0) save.mutate(false);
@@ -74,7 +78,7 @@ export function CustomerDialog({ customer, onClose, onSaved }: { customer?: Cust
           <Field label="Ad və soyad" error={errors.fullName} required><Input value={f.fullName} maxLength={160} onChange={(e) => set('fullName', e.target.value)} autoFocus /></Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Telefon" error={errors.phone}><Input type="tel" value={f.phone ?? ''} onChange={(e) => set('phone', txt(e.target.value))} placeholder="+994 50 123 45 67" /></Field>
-            <Field label="E-poçt" error={errors.email}><Input type="email" value={f.email ?? ''} onChange={(e) => set('email', txt(e.target.value))} /></Field>
+            <EmailField value={f.email ?? ''} onChange={(v) => set('email', txt(v))} error={errors.email} />
             <Field label="Doğum tarixi"><DatePicker value={f.birthDate} max={new Date().toISOString().slice(0, 10)} onChange={(v) => set('birthDate', v)} /></Field>
             <Field label="Mənbə"><Select value={f.source} onChange={(e) => set('source', e.target.value)}>{customerSources.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></Field>
           </div>

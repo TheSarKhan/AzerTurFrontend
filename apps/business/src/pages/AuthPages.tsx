@@ -7,6 +7,8 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { api, B, P } from '../lib/api';
 import { fieldErrors } from '../lib/form';
+import { EmailField } from '../components/EmailField';
+import { EMAIL_HINT, emailIssue } from '../lib/email';
 
 function AuthLayout({ title, description, children, footer, wide }: { title: string; description?: string; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
   return (
@@ -92,7 +94,7 @@ export function RegisterPage() {
     const local: Record<string, string> = {};
     if (!f.fullName.trim()) local.fullName = 'Ad və soyad tələb olunur';
     if (!f.phone.trim()) local.phone = 'Telefon tələb olunur';
-    if (!/^\S+@\S+\.\S+$/.test(f.email)) local.email = 'E-poçt ünvanı düzgün deyil';
+    if (!f.email.trim() || emailIssue(f.email)) local.email = EMAIL_HINT;
     if (f.password.length < 8 || !/\d/.test(f.password) || !/[A-Za-zƏəİıÖöÜüŞşÇçĞğ]/.test(f.password)) local.password = 'Parol ən azı 8 simvol olmalı, hərf və rəqəm ehtiva etməlidir';
     if (!f.legalName.trim()) local.legalName = 'Rəsmi ad tələb olunur';
     if (!f.brandName.trim()) local.brandName = 'Brend adı tələb olunur';
@@ -120,7 +122,7 @@ export function RegisterPage() {
           <div className="grid gap-5 sm:grid-cols-2">
             <Field label="Ad və soyad" error={errors.fullName} required><Input autoComplete="name" value={f.fullName} onChange={set('fullName')} /></Field>
             <Field label="Telefon" error={errors.phone} required><Input type="tel" autoComplete="tel" placeholder="+994 50 123 45 67" value={f.phone} onChange={set('phone')} /></Field>
-            <Field label="E-poçt" error={errors.email} required><Input type="email" autoComplete="email" value={f.email} onChange={set('email')} /></Field>
+            <EmailField value={f.email} onChange={(v) => setF((p) => ({ ...p, email: v }))} error={errors.email} required autoComplete="email" />
             <Field label="Parol" error={errors.password} helper="Ən azı 8 simvol, hərf və rəqəm" required><PasswordInput autoComplete="new-password" value={f.password} onChange={set('password')} /></Field>
           </div>
           <div className="grid gap-5 border-t border-line pt-5 sm:grid-cols-2">

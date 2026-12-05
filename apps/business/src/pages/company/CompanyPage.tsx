@@ -10,6 +10,8 @@ import { api, B } from '../../lib/api';
 import { activityTypes, companyStatusExplain, companyStatusLabels } from '../../lib/labels';
 import { fileUrl, useCategories, useCities } from '../../lib/reference';
 import { BankTab, CategoriesPanel, DocumentsTab, HistoryTab, HoldPanel } from './Tabs';
+import { EmailField } from '../../components/EmailField';
+import { EMAIL_HINT, emailIssue } from '../../lib/email';
 
 type Section = 'basic' | 'contact' | 'categories' | 'hold' | 'banks' | 'documents' | 'history';
 
@@ -285,7 +287,7 @@ function Page({ initial }: { initial: CompanyView }) {
         onClose={requestClose}
         title={section ? drawerTitle[section] : ''}
         width={section === 'banks' || section === 'documents' ? 760 : 560}
-        footer={formSection && canEdit ? <><Button variant="secondary" onClick={requestClose}>Ləğv et</Button><Button loading={save.isPending} disabled={!dirty} onClick={() => save.mutate()}>Saxla</Button></> : undefined}
+        footer={formSection && canEdit ? <><Button variant="secondary" onClick={requestClose}>Ləğv et</Button><Button loading={save.isPending} disabled={!dirty} onClick={() => { if (emailIssue(form.email)) { setErrors({ email: EMAIL_HINT }); toast.show({ tone: 'danger', title: EMAIL_HINT }); return; } save.mutate(); }}>Saxla</Button></> : undefined}
       >
         {section === 'basic' && (
           <FormStack>
@@ -319,7 +321,7 @@ function Page({ initial }: { initial: CompanyView }) {
         {section === 'contact' && (
           <FormStack>
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="E-poçt" error={errors.email} required><Input type="email" value={form.email ?? ''} readOnly={!canEdit} onChange={(e) => set('email', txt(e.target.value))} /></Field>
+              <EmailField value={form.email ?? ''} readOnly={!canEdit} onChange={(v) => set('email', txt(v))} error={errors.email} required />
               <Field label="Telefon" error={errors.phone} required><Input type="tel" value={form.phone ?? ''} readOnly={!canEdit} onChange={(e) => set('phone', txt(e.target.value))} placeholder="+994 12 345 67 89" /></Field>
             </div>
             <Field label="Ünvan" error={errors.address} required><Input value={form.address ?? ''} readOnly={!canEdit} onChange={(e) => set('address', txt(e.target.value))} /></Field>

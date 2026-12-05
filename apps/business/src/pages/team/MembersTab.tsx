@@ -10,6 +10,8 @@ import { api, B } from '../../lib/api';
 import { fieldErrors } from '../../lib/form';
 import { memberStatus } from '../../lib/labels';
 import { Avatar } from '../customers/CustomersPage';
+import { EmailField } from '../../components/EmailField';
+import { EMAIL_HINT, emailIssue } from '../../lib/email';
 
 function useRoles() {
   return useQuery({ queryKey: ['team', 'roles'], queryFn: () => api.get<RoleView[]>(`${B}/roles`) });
@@ -33,7 +35,8 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
     setError(null);
     const local: Record<string, string> = {};
     if (!f.fullName.trim()) local.fullName = 'Ad tələb olunur';
-    if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) local.email = 'Düzgün e-poçt daxil edin';
+    if (!f.email.trim()) local.email = 'E-poçt tələb olunur';
+    else if (emailIssue(f.email)) local.email = EMAIL_HINT;
     if (!f.roleId) local.roleId = 'Rol seçin';
     setErrors(local);
     if (Object.keys(local).length === 0) invite.mutate();
@@ -45,7 +48,7 @@ function InviteDialog({ onClose }: { onClose: () => void }) {
         <FormStack>
           {error && !Object.keys(errors).length && <Alert tone="danger">{error}</Alert>}
           <Field label="Ad və soyad" error={errors.fullName} required><Input value={f.fullName} maxLength={160} onChange={(e) => setF({ ...f, fullName: e.target.value })} autoFocus /></Field>
-          <Field label="E-poçt" error={errors.email} required><Input type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Field>
+          <EmailField value={f.email} onChange={(v) => setF({ ...f, email: v })} error={errors.email} required />
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Rol" error={errors.roleId} required helper={roles.isSuccess && assignable.length === 0 ? 'Əvvəlcə "Rollar" bölməsində rol yaradın' : undefined}>
               <Select value={f.roleId} onChange={(e) => setF({ ...f, roleId: e.target.value })}><option value="">Seçin</option>{assignable.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Select>

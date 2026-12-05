@@ -8,6 +8,8 @@ import { useAuth } from '../../auth/AuthProvider';
 import { api, B } from '../../lib/api';
 import { fieldErrors } from '../../lib/form';
 import { bookingActionLabels, bookingDocKinds, paymentMethods } from '../../lib/labels';
+import { EmailField } from '../../components/EmailField';
+import { emailIssue } from '../../lib/email';
 
 type Done = (b: BookingDetail, message?: string) => void;
 const num = (v: string): number | null => (v.trim() === '' || Number.isNaN(Number(v)) ? null : Number(v));
@@ -202,11 +204,11 @@ export function EditBookingDialog({ booking, onClose, onDone }: { booking: Booki
     (b) => { onDone(b, 'Dəyişikliklər saxlanıldı'); onClose(); },
   );
   return (
-    <FormDialog title="Rezervasiyanı redaktə et" onClose={onClose} formId="booking-edit" onSubmit={(e) => run(e, f.contactName.trim().length > 0)} loading={m.isPending} submitLabel="Saxla" error={error} size="lg">
+    <FormDialog title="Rezervasiyanı redaktə et" onClose={onClose} formId="booking-edit" onSubmit={(e) => run(e, f.contactName.trim().length > 0 && !emailIssue(f.contactEmail))} loading={m.isPending} submitLabel="Saxla" error={error} size="lg">
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label="Əlaqə şəxsi" error={errors.contactName} required><Input value={f.contactName} onChange={(e) => setF({ ...f, contactName: e.target.value })} /></Field>
         <Field label="Telefon" error={errors.contactPhone}><Input type="tel" value={f.contactPhone} onChange={(e) => setF({ ...f, contactPhone: e.target.value })} /></Field>
-        <Field label="E-poçt" error={errors.contactEmail}><Input type="email" value={f.contactEmail} onChange={(e) => setF({ ...f, contactEmail: e.target.value })} /></Field>
+        <EmailField value={f.contactEmail} onChange={(v) => setF({ ...f, contactEmail: v })} error={errors.contactEmail} />
       </div>
       {canAssign && (
         <Field label="Məsul əməkdaş"><Select value={f.assignedMemberId} onChange={(e) => setF({ ...f, assignedMemberId: e.target.value })}><option value="">Təyin edilməyib</option>{members.data?.items.map((x) => <option key={x.id} value={x.id}>{x.fullName}</option>)}</Select></Field>

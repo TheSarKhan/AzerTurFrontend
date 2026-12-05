@@ -10,6 +10,8 @@ import { fieldErrors } from '../../lib/form';
 import { bookingSources } from '../../lib/labels';
 import { phoneIssue } from '../../lib/phone';
 import { useCurrencies } from '../../lib/reference';
+import { EmailField } from '../../components/EmailField';
+import { emailIssue } from '../../lib/email';
 
 interface CustomerPick { id: string; fullName: string; phone: string | null }
 type Item = { description: string; quantity: string; unitPrice: string };
@@ -97,7 +99,7 @@ function Form({ open, onClose, onCreated, customerId: presetId }: { open: boolea
     e.preventDefault();
     const local: Record<string, string> = {};
     if (custMode === 'existing' && !customerId) local.customerId = 'Müştəri seçin';
-    if (custMode === 'new') { if (!contact.name.trim()) local.name = 'Ad tələb olunur'; if (!contact.phone.trim()) local.phone = 'Telefon tələb olunur'; else if (phoneIssue(contact.phone)) local.phone = phoneIssue(contact.phone)!; }
+    if (custMode === 'new') { if (!contact.name.trim()) local.name = 'Ad tələb olunur'; if (!contact.phone.trim()) local.phone = 'Telefon tələb olunur'; else if (phoneIssue(contact.phone)) local.phone = phoneIssue(contact.phone)!; const badEmail = emailIssue(contact.email); if (badEmail) local['contact.email'] = badEmail; }
     if (mode === 'catalog') { if (!tourId) local.tourId = 'Xidmət seçin'; else if (!departureId) local.departureId = 'Tarix seçin'; }
     else {
       if (!custom.title.trim()) local.title = 'Xidmətin adı tələb olunur';
@@ -159,7 +161,7 @@ function Form({ open, onClose, onCreated, customerId: presetId }: { open: boolea
               <div className="grid gap-4 sm:grid-cols-3">
                 <Field label="Ad və soyad" error={errors.name ?? errors['contact.name']} required><Input autoFocus={focusNew === 'name'} value={contact.name} onChange={(e) => setContact({ ...contact, name: e.target.value })} /></Field>
                 <Field label="Telefon" error={errors.phone ?? errors['contact.phone']} required><Input type="tel" autoFocus={focusNew === 'phone'} value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} placeholder="+994 50 123 45 67" /></Field>
-                <Field label="E-poçt" error={errors['contact.email']}><Input type="email" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} /></Field>
+                <EmailField value={contact.email} onChange={(v) => setContact({ ...contact, email: v })} error={errors['contact.email']} />
               </div>
             )}
           </section>
