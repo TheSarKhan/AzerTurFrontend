@@ -29,6 +29,12 @@ const addMonths = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth()
 
 function Calendar({ month, onMonthChange, value, range, hover, onHover, min, max, onPick, showPrev = true, showNext = true, years }: CalendarProps) {
   const grid = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
+  // inside a dialog the calendar can open below the fold: scroll just enough to show all of it
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => root.current?.scrollIntoView({ block: 'nearest' }));
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const today = toIsoDate(new Date());
   const first = startOfMonth(month);
   const lead = (first.getDay() + 6) % 7;
@@ -57,7 +63,7 @@ function Calendar({ month, onMonthChange, value, range, hover, onHover, min, max
   };
 
   return (
-    <div className="w-[280px]">
+    <div ref={root} className="w-[280px] scroll-mb-4">
       <div className="mb-2 flex items-center justify-between">
         {showPrev ? (
           <IconButton label="Əvvəlki ay" onClick={() => onMonthChange(addMonths(month, -1))}>
