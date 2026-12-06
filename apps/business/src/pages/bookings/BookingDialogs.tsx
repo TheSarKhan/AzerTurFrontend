@@ -57,7 +57,7 @@ export function ActionDialog({ booking, action, onClose, onDone }: { booking: Bo
 
 // ---- payments ----
 export function PaymentDialog({ booking, onClose, onDone }: { booking: BookingDetail; onClose: () => void; onDone: Done }) {
-  const [f, setF] = useState({ amount: booking.outstanding > 0 ? String(booking.outstanding) : '', method: 'CASH', date: null as string | null, reference: '', note: '' });
+  const [f, setF] = useState({ amount: booking.outstanding > 0 ? String(Math.round(booking.outstanding * 100) / 100) : '', method: 'CASH', date: null as string | null, reference: '', note: '' });
   const { m, error, errors, run } = useSubmit(
     () => api.post<BookingDetail>(`${B}/bookings/${booking.id}/payments`, { amount: num(f.amount), method: f.method, paidAt: noon(f.date), reference: f.reference.trim() || null, note: f.note.trim() || null }),
     (b) => { onDone(b, 'Ödəniş qeyd olundu'); onClose(); },
@@ -88,7 +88,7 @@ export function VoidDialog({ booking, paymentId, onClose, onDone }: { booking: B
 
 export function RefundDialog({ booking, onClose, onDone }: { booking: BookingDetail; onClose: () => void; onDone: Done }) {
   const max = Math.max(0, booking.paid - booking.refunded);
-  const [f, setF] = useState({ amount: max > 0 ? String(max) : '', reason: booking.cancelReason ?? '' });
+  const [f, setF] = useState({ amount: max > 0 ? String(Math.round(max * 100) / 100) : '', reason: booking.cancelReason ?? '' });
   const { m, error, errors, run } = useSubmit(() => api.post<BookingDetail>(`${B}/bookings/${booking.id}/refunds`, { amount: num(f.amount), reason: f.reason.trim() }), (b) => { onDone(b, 'Qaytarma yaradıldı'); onClose(); });
   const amount = num(f.amount);
   return (
