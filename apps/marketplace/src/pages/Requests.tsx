@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { EMAIL_HINT, emailIssue, errorMessage, isApiError } from '@aztrip/api';
 import { ArrowRight, BedDouble, Building2, Check, Clock, ShieldCheck } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { Crumb, Dialog, Empty, ErrorBox, Notice, Skeleton, useTitle } from '../components/ui';
 import { api, ME, P } from '../lib/api';
@@ -13,7 +13,20 @@ import { useCategories } from '../lib/queries';
 import type { RequesterView, TrackingView, TravelRequestCreated } from '../lib/types';
 
 // ------------------------------------------------------------------ travel request form
+/** Requests need an account, like bookings: send guests to sign in and bring them back to the same page. */
+function SignInFirst() {
+  const { pathname, search } = useLocation();
+  return <Navigate to={`/account?next=${encodeURIComponent(pathname + search)}`} replace />;
+}
+
 export function TravelRequestPage() {
+  const { status } = useAuth();
+  if (status === 'anonymous') return <SignInFirst />;
+  if (status === 'loading') return <main className="shell page-content"><Skeleton style={{ height: 320 }} /></main>;
+  return <TravelRequestForm />;
+}
+
+function TravelRequestForm() {
   useTitle('Səyahət sorğusu');
   const nav = useNavigate();
   const { me } = useAuth();
@@ -127,6 +140,13 @@ export function TravelRequestPage() {
 
 // ------------------------------------------------------------------ offers of one request (guest link or account)
 export function RequestOffersPage({ account }: { account?: boolean }) {
+  const { status } = useAuth();
+  if (status === 'anonymous') return <SignInFirst />;
+  if (status === 'loading') return <main className="shell page-content"><Skeleton style={{ height: 320 }} /></main>;
+  return <RequestOffers account={account} />;
+}
+
+function RequestOffers({ account }: { account?: boolean }) {
   const { token = '', id = '' } = useParams();
   const key = account ? id : token;
   const base = account ? `${ME}/travel-requests/${id}` : `${P}/travel-requests/${token}`;
