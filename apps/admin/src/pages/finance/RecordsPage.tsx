@@ -4,6 +4,7 @@ import type { Page } from '@aztrip/api';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '../../auth/AuthProvider';
+import { ExportButton } from '../../components/ExportButton';
 import { FormDialog, num, useSubmit } from '../../components/FormDialog';
 import { StatusPill } from '../../components/StatusPill';
 import { api, A } from '../../lib/api';
@@ -69,7 +70,7 @@ export function RecordsPage() {
   const data = list.data;
   return (
     <>
-      <PageHeader title="Komissiya qeydləri" description="Hər marketplace rezervasiyası üçün hesablanan komissiya." breadcrumbs={[{ label: 'İdarə paneli', to: '/' }, { label: 'Maliyyə' }, { label: 'Komissiya qeydləri' }]} />
+      <PageHeader title="Komissiya qeydləri" description="Hər marketplace rezervasiyası üçün hesablanan komissiya." breadcrumbs={[{ label: 'İdarə paneli', to: '/' }, { label: 'Maliyyə' }, { label: 'Komissiya qeydləri' }]} actions={<ExportButton name="commission-records" filters={{ status, companyId, from, to }} />} />
       <Card padded={false} className="overflow-hidden">
         <div className="p-4 md:p-6">
           <Toolbar>

@@ -5,6 +5,7 @@ import { errorMessage } from '@aztrip/api';
 import { useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
 import { StatusPill } from '../../components/StatusPill';
+import { ExportButton } from '../../components/ExportButton';
 import { api, A } from '../../lib/api';
 import type { AdminCustomerRow } from '../../lib/types';
 
@@ -40,7 +41,8 @@ export function CustomersPage() {
   const blocking = target?.status !== 'DISABLED';
   return (
     <>
-      <PageHeader title="Müştərilər" description="Marketplace-də qeydiyyatdan keçən müştərilər." breadcrumbs={[{ label: 'İdarə paneli', to: '/' }, { label: 'Müştərilər' }]} />
+      <PageHeader title="Müştərilər" description="Marketplace-də qeydiyyatdan keçən müştərilər." breadcrumbs={[{ label: 'İdarə paneli', to: '/' }, { label: 'Müştərilər' }]}
+        actions={<ExportButton name="customers" filters={{ q: dq, status }} />} />
       <Card padded={false} className="overflow-hidden">
         <div className="p-4 md:p-6">
           <Toolbar>

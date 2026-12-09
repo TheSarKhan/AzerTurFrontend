@@ -26,7 +26,7 @@ export function StatCard({ label, icon, tone = 'orange', value, format = (n) => 
   const shown = useCountUp(value ?? 0);
   const good = delta === null || delta === undefined || delta === 0 ? null : (delta > 0) === (deltaGoodWhen === 'up');
   return (
-    <div className={cn('group rounded-card border border-line bg-white p-5 transition-shadow duration-200 hover:shadow-md', className)}>
+    <div className={cn('group flex h-full flex-col rounded-card border border-line bg-white p-5 transition-shadow duration-200 hover:shadow-md', className)}>
       <div className="flex items-start justify-between gap-3">
         <p className="type-label text-fg-2">{label}</p>
         <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-control [&>svg]:size-5', t.bg, t.fg)} aria-hidden="true">{icon}</span>
@@ -46,7 +46,7 @@ export function StatCard({ label, icon, tone = 'orange', value, format = (n) => 
         )}
         {caption && <span className="text-muted">{caption}</span>}
       </div>
-      {spark && spark.length > 1 && <div className="-mx-1 mt-2"><Sparkline data={spark} color={t.line} /></div>}
+      {spark && spark.length > 1 && <div className="-mx-1 mt-auto pt-2"><Sparkline data={spark} color={t.line} /></div>}
     </div>
   );
 }

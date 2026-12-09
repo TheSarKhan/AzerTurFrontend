@@ -4,6 +4,7 @@ import type { Page } from '@aztrip/api';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { StatusPill } from '../../components/StatusPill';
+import { ExportButton } from '../../components/ExportButton';
 import { api, A } from '../../lib/api';
 import { companyStatusLabels, companyStatusTones } from '../../lib/labels';
 import type { AdminCompanyRow } from '../../lib/types';
@@ -44,7 +45,8 @@ export function CompaniesPage() {
   const data = list.data;
   return (
     <>
-      <PageHeader title="Şirkətlər" description="Qeydiyyatdan keçən şirkətlər və onların yoxlanması." breadcrumbs={[{ label: 'İdarə paneli', to: '/' }, { label: 'Şirkətlər' }]} />
+      <PageHeader title="Şirkətlər" description="Qeydiyyatdan keçən şirkətlər və onların yoxlanması." breadcrumbs={[{ label: 'İdarə paneli', to: '/' }, { label: 'Şirkətlər' }]}
+        actions={<ExportButton name="companies" filters={{ q: dq, status }} />} />
       <Card padded={false} className="overflow-hidden">
         <div className="p-4 md:p-6">
           <Toolbar>

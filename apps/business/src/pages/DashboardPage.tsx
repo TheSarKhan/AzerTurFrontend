@@ -56,7 +56,7 @@ function ActivityRow({ to, className, children }: { to: string | null; className
 /** Wraps a card in a link when the viewer may open the module behind it. */
 function DashLink({ to, children }: { to: string | null; children: ReactNode }) {
   if (!to) return <>{children}</>;
-  return <Link to={to} className="block rounded-card transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">{children}</Link>;
+  return <Link to={to} className="block h-full rounded-card transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">{children}</Link>;
 }
 
 function Section({ title, description, children, action, className, center }: { title: string; description?: string; children: ReactNode; action?: ReactNode; className?: string; center?: boolean }) {

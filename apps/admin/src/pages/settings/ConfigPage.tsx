@@ -7,7 +7,7 @@ import { FormDialog, num, useSubmit } from '../../components/FormDialog';
 import { StatusPill } from '../../components/StatusPill';
 import { api, A } from '../../lib/api';
 import { configLabels } from '../../lib/labels';
-import type { ConfigItem, CurrencyItem } from '../../lib/types';
+import type { ConfigItem, CurrencyItem, LanguageItem } from '../../lib/types';
 
 const R = `${A}/reference`;
 const isBool = (v: string) => v === 'true' || v === 'false';
@@ -58,6 +58,36 @@ function RateDialog({ cur, onClose, onSaved }: { cur: CurrencyItem; onClose: () 
   );
 }
 
+function LanguagesCard() {
+  const qc = useQueryClient();
+  const toast = useToast();
+  const q = useQuery({ queryKey: ['config', 'languages'], queryFn: () => api.get<LanguageItem[]>(`${R}/languages`) });
+  const save = useMutation({
+    mutationFn: ({ l, active, isDefault }: { l: LanguageItem; active: boolean; isDefault: boolean }) => api.put<LanguageItem>(`${R}/languages/${l.code}`, { active, isDefault }),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['config', 'languages'] }); toast.show({ tone: 'success', title: 'Dil yeniləndi' }); },
+    onError: (e) => toast.show({ tone: 'danger', title: 'Dəyişmək alınmadı', description: errorMessage(e) }),
+  });
+  const columns: Column<LanguageItem>[] = [
+    { key: 'name', header: 'Dil', cell: (l) => <div className="py-1.5"><p className="font-semibold text-fg">{l.name}</p><p className="type-caption text-muted">{l.code}</p></div> },
+    { key: 'def', header: 'Əsas dil', className: 'whitespace-nowrap', cell: (l) => (l.isDefault ? <StatusPill tone="info" size="sm">Əsas dil</StatusPill> : <span className="text-muted">—</span>) },
+    { key: 'st', header: 'Status', className: 'whitespace-nowrap', cell: (l) => <StatusPill tone={l.active ? 'success' : 'neutral'} size="sm">{l.active ? 'Aktiv' : 'Deaktiv'}</StatusPill> },
+    { key: 'act', header: '', align: 'right', className: 'whitespace-nowrap', cell: (l) => (
+      <div className="flex justify-end gap-2">
+        {!l.isDefault && l.active && <Button size="sm" variant="secondary" loading={save.isPending} onClick={() => save.mutate({ l, active: true, isDefault: true })}>Əsas et</Button>}
+        {!l.isDefault && <Button size="sm" variant={l.active ? 'danger' : 'secondary'} loading={save.isPending} onClick={() => save.mutate({ l, active: !l.active, isDefault: false })}>{l.active ? 'Deaktiv et' : 'Aktiv et'}</Button>}
+      </div>
+    ) },
+  ];
+  return (
+    <Card padded={false} className="overflow-hidden">
+      <div className="p-4 md:p-6">
+        <CardHeader title="Dillər" description="Saytda istifadəçiyə təklif olunan dillər. Əsas dil həmişə aktivdir." />
+        <DataTable caption="Dillər" columns={columns} rows={q.data} rowKey={(l) => l.code} loading={q.isLoading} error={q.isError && !q.data} onRetry={() => void q.refetch()} />
+      </div>
+    </Card>
+  );
+}
+
 export function ConfigPage() {
   const toast = useToast();
   const qc = useQueryClient();
@@ -87,6 +117,7 @@ export function ConfigPage() {
             <DataTable caption="Valyutalar" columns={columns} rows={currencies.data} rowKey={(c) => c.code} loading={currencies.isLoading} error={currencies.isError && !currencies.data} onRetry={() => void currencies.refetch()} />
           </div>
         </Card>
+        <LanguagesCard />
       </div>
       {rate && <RateDialog cur={rate} onClose={() => setRate(null)} onSaved={() => { void qc.invalidateQueries({ queryKey: ['config'] }); toast.show({ tone: 'success', title: 'Valyuta yeniləndi' }); }} />}
     </>

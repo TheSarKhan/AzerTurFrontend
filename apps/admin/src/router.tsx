@@ -78,6 +78,7 @@ export const router = createBrowserRouter([
                 ],
               },
               { element: <RequirePermission permission="platform.audit.view" />, children: [{ path: 'audit', lazy: () => import('./pages/audit/AuditPage').then((m) => ({ Component: m.AuditPage })) }] },
+              { path: 'notifications', lazy: () => import('./pages/notifications/NotificationsPage').then((m) => ({ Component: m.NotificationsPage })) },
               { path: 'profile', lazy: () => import('./pages/profile/ProfilePage').then((m) => ({ Component: m.ProfilePage })) },
               { path: '*', lazy: () => import('./pages/NotFound').then((m) => ({ Component: m.NotFoundPage })) },
             ],

@@ -295,3 +295,4 @@ export interface CurrencyItem { code: string; name: string; symbol: string; rate
 export interface CategoryItem { id: string; code: string; slug: string; nameAz: string; nameEn: string; nameRu: string; mode: string; active: boolean }
 export interface CountryItem { id: string; code: string; slug: string; nameAz: string; nameEn: string; nameRu: string; active: boolean }
 export interface CityItem { id: string; countryId: string; slug: string; nameAz: string; nameEn: string; nameRu: string; latitude: number | null; longitude: number | null; popular: boolean; active: boolean }
+export interface LanguageItem { code: string; name: string; active: boolean; isDefault: boolean }

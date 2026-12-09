@@ -4,6 +4,7 @@ import type { Page } from '@aztrip/api';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { StatusPill } from '../../components/StatusPill';
+import { ExportButton } from '../../components/ExportButton';
 import { api, A } from '../../lib/api';
 import { bookingStatusLabels, bookingStatusTone, paymentStatusLabels, sourceLabels } from '../../lib/labels';
 import type { AdminBookingRow } from '../../lib/types';
@@ -31,7 +32,8 @@ export function BookingsPage() {
   const data = list.data;
   return (
     <>
-      <PageHeader title="Rezervasiyalar" description="Marketplace rezervasiyaları. Şirkətlərin daxili rezervasiyaları burada göstərilmir." breadcrumbs={[{ label: 'İdarə paneli', to: '/' }, { label: 'Rezervasiyalar' }]} />
+      <PageHeader title="Rezervasiyalar" description="Marketplace rezervasiyaları. Şirkətlərin daxili rezervasiyaları burada göstərilmir." breadcrumbs={[{ label: 'İdarə paneli', to: '/' }, { label: 'Rezervasiyalar' }]}
+        actions={<ExportButton name="bookings" filters={{ q: dq, status, source }} />} />
       <Card padded={false} className="overflow-hidden">
         <div className="p-4 md:p-6">
           <Toolbar>
