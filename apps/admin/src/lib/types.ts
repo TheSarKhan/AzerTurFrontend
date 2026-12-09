@@ -231,3 +231,67 @@ export interface SettlementDetail {
   items: { commissionId: string; bookingId: string; bookingCode: string; serviceTitle: string; baseAmount: number; percent: number; amount: number; paidAmount: number; status: string }[];
   payments: { id: string; amount: number; paidAt: string; reference: string | null; note: string | null }[];
 }
+
+export interface ContentPage {
+  id: string;
+  kind: 'LEGAL' | 'INFO' | 'FAQ';
+  slug: string;
+  locale: string;
+  title: string;
+  body: string;
+  position: number;
+  published: boolean;
+  updatedAt: string;
+}
+
+export interface FaqItem {
+  id: string;
+  locale: string;
+  audience: 'GENERAL' | 'CUSTOMER' | 'COMPANY';
+  question: string;
+  answer: string;
+  position: number;
+  published: boolean;
+}
+
+export interface Promotion {
+  id: string;
+  kind: string;
+  companyId: string | null;
+  companyName: string | null;
+  tourId: string | null;
+  tourTitle: string | null;
+  title: string | null;
+  subtitle: string | null;
+  imageFileId: string | null;
+  linkUrl: string | null;
+  startsAt: string;
+  endsAt: string;
+  priority: number;
+  status: string;
+  price: number | null;
+  currency: string | null;
+  note: string | null;
+  live: boolean;
+}
+
+export interface AuditRow {
+  id: string;
+  actorUserId: string | null;
+  actorName: string | null;
+  actorType: string | null;
+  companyId: string | null;
+  companyName: string | null;
+  action: string;
+  entityType: string | null;
+  entityId: string | null;
+  ip: string | null;
+  detail: string | null;
+  createdAt: string;
+}
+
+export interface ConfigItem { key: string; value: string; description: string | null }
+export interface CurrencyItem { code: string; name: string; symbol: string; rateToAzn: number; active: boolean }
+export interface CategoryItem { id: string; code: string; slug: string; nameAz: string; nameEn: string; nameRu: string; mode: string; active: boolean }
+export interface CountryItem { id: string; code: string; slug: string; nameAz: string; nameEn: string; nameRu: string; active: boolean }
+export interface CityItem { id: string; countryId: string; slug: string; nameAz: string; nameEn: string; nameRu: string; latitude: number | null; longitude: number | null; popular: boolean; active: boolean }

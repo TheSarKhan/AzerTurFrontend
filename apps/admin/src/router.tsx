@@ -55,6 +55,29 @@ export const router = createBrowserRouter([
                   { path: 'finance/settlements/:id', lazy: () => import('./pages/finance/SettlementPage').then((m) => ({ Component: m.SettlementPage })) },
                 ],
               },
+              {
+                element: <RequirePermission permission="platform.content.manage" />,
+                children: [
+                  { path: 'content/pages', lazy: () => import('./pages/content/PagesPage').then((m) => ({ Component: m.PagesPage })) },
+                  { path: 'content/faq', lazy: () => import('./pages/content/FaqPage').then((m) => ({ Component: m.FaqPage })) },
+                ],
+              },
+              { element: <RequirePermission permission="platform.premium.manage" />, children: [{ path: 'promotions', lazy: () => import('./pages/promotions/PromotionsPage').then((m) => ({ Component: m.PromotionsPage })) }] },
+              {
+                element: <RequirePermission permission="platform.config.manage" />,
+                children: [
+                  { path: 'settings/config', lazy: () => import('./pages/settings/ConfigPage').then((m) => ({ Component: m.ConfigPage })) },
+                  { path: 'settings/reference', lazy: () => import('./pages/settings/ReferencePage').then((m) => ({ Component: m.ReferencePage })) },
+                ],
+              },
+              {
+                element: <RequirePermission permission="platform.admins.view" />,
+                children: [
+                  { path: 'admins', lazy: () => import('./pages/team/AdminsPage').then((m) => ({ Component: m.AdminsPage })) },
+                  { path: 'admins/roles', lazy: () => import('./pages/team/RolesPage').then((m) => ({ Component: m.RolesPage })) },
+                ],
+              },
+              { element: <RequirePermission permission="platform.audit.view" />, children: [{ path: 'audit', lazy: () => import('./pages/audit/AuditPage').then((m) => ({ Component: m.AuditPage })) }] },
               { path: 'profile', lazy: () => import('./pages/profile/ProfilePage').then((m) => ({ Component: m.ProfilePage })) },
               { path: '*', lazy: () => import('./pages/NotFound').then((m) => ({ Component: m.NotFoundPage })) },
             ],

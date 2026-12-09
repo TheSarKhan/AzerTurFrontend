@@ -1,5 +1,5 @@
 import { AppShell, Button, Logo, Menu } from '@aztrip/ui';
-import { Building2, CalendarCheck, FileSpreadsheet, HandCoins, Percent, Wallet, ChevronDown, LayoutDashboard, LifeBuoy, LogOut, MapPinned, MessageSquareQuote, UserRound, Users } from 'lucide-react';
+import { Building2, CalendarCheck, FileSpreadsheet, FileText, HelpCircle, Megaphone, ScrollText, Settings, ShieldCheck, SlidersHorizontal, Database, HandCoins, Percent, Wallet, ChevronDown, LayoutDashboard, LifeBuoy, LogOut, MapPinned, MessageSquareQuote, UserRound, Users } from 'lucide-react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 
@@ -29,6 +29,29 @@ const NAV: NavDef[] = [
     ],
   },
   { to: '/support', label: 'Dəstək', icon: <LifeBuoy />, permission: 'platform.support.view' },
+  {
+    to: '/content', label: 'Məzmun', icon: <FileText />, permission: 'platform.content.manage',
+    children: [
+      { to: '/content/pages', label: 'Səhifələr', icon: <FileText /> },
+      { to: '/content/faq', label: 'FAQ', icon: <HelpCircle /> },
+    ],
+  },
+  { to: '/promotions', label: 'Təbliğ', icon: <Megaphone />, permission: 'platform.premium.manage' },
+  {
+    to: '/settings', label: 'Parametrlər', icon: <Settings />, permission: 'platform.config.manage',
+    children: [
+      { to: '/settings/config', label: 'Konfiqurasiya', icon: <SlidersHorizontal /> },
+      { to: '/settings/reference', label: 'Arayış məlumatları', icon: <Database /> },
+    ],
+  },
+  {
+    to: '/admins', label: 'Adminlər', icon: <ShieldCheck />, permission: 'platform.admins.view',
+    children: [
+      { to: '/admins', label: 'Adminlər', icon: <Users />, end: true },
+      { to: '/admins/roles', label: 'Rollar', icon: <ShieldCheck /> },
+    ],
+  },
+  { to: '/audit', label: 'Audit jurnalı', icon: <ScrollText />, permission: 'platform.audit.view' },
 ];
 
 function AccountMenu() {

@@ -153,3 +153,42 @@ export const settlementStatusLabels: Record<string, { label: string; tone: Tone 
   DISPUTED: { label: 'Mübahisədə', tone: 'danger' },
   CANCELLED: { label: 'Ləğv edilib', tone: 'neutral' },
 };
+
+export const pageKindLabels: Record<string, string> = { LEGAL: 'Hüquqi mətn', INFO: 'Məlumat səhifəsi', FAQ: 'FAQ səhifəsi' };
+export const localeLabels: Record<string, string> = { az: 'Azərbaycanca', en: 'English', ru: 'Русский' };
+export const faqAudienceLabels: Record<string, string> = { GENERAL: 'Hamı üçün', CUSTOMER: 'Müştərilər', COMPANY: 'Şirkətlər' };
+
+export const promotionKindLabels: Record<string, string> = {
+  FEATURED_TOUR: 'Önə çıxarılan tur',
+  SPONSORED_SEARCH: 'Axtarışda sponsorlu',
+  HOME_BANNER: 'Ana səhifə bannteri',
+  COMPANY_PLACEMENT: 'Şirkət yerləşdirilməsi',
+};
+export const promotionStatusLabels: Record<string, { label: string; tone: Tone }> = {
+  DRAFT: { label: 'Qaralama', tone: 'neutral' },
+  ACTIVE: { label: 'Aktiv', tone: 'success' },
+  PAUSED: { label: 'Dayandırılıb', tone: 'warning' },
+  ENDED: { label: 'Bitib', tone: 'neutral' },
+};
+
+export const configLabels: Record<string, string> = {
+  'commission.default_percent': 'Ümumi komissiya faizi, %',
+  'booking.default_hold_hours': 'Rezervasiyanın saxlanma müddəti, saat',
+  'commission.settlement_due_days': 'Hesablaşma ödənişi müddəti, gün',
+  'travel_request.max_companies': 'Bir sorğuya təyin olunan maksimum şirkət',
+  'travel_request.expiry_days': 'Səyahət sorğusunun etibarlılığı, gün',
+  'quotation.default_validity_days': 'Təklifin etibarlılığı, gün',
+  'booking.infants_take_seat': 'Körpələr yer tutur',
+};
+
+export const adminModules: [string, string][] = [
+  ['dashboard', 'İdarə paneli'], ['companies', 'Şirkətlər'], ['listings', 'Moderasiya'], ['customers', 'Müştərilər'], ['bookings', 'Rezervasiyalar'], ['requests', 'Səyahət sorğuları'],
+  ['commission', 'Maliyyə'], ['support', 'Dəstək'], ['premium', 'Təbliğ'], ['content', 'Məzmun'], ['config', 'Parametrlər'], ['admins', 'Adminlər və rollar'], ['audit', 'Audit jurnalı'], ['export', 'İxrac'],
+];
+export const adminModuleLabel = (m: string) => adminModules.find(([k]) => k === m)?.[1] ?? m;
+
+export const memberStatusLabels: Record<string, { label: string; tone: Tone }> = {
+  ACTIVE: { label: 'Aktiv', tone: 'success' },
+  INVITED: { label: 'Dəvət edilib', tone: 'info' },
+  DISABLED: { label: 'Deaktiv', tone: 'neutral' },
+};
