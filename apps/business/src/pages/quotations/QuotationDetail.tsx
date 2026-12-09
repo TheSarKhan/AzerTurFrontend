@@ -28,6 +28,12 @@ function OptionCard({ o, currency, chosen }: { o: QuotationOption; currency: str
         </div>
         <p className="num text-lg font-bold text-primary">{formatMoney(o.total, currency)}</p>
       </div>
+      {o.inclusions.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2 px-5 pt-4">
+          <span className="type-caption font-semibold text-primary">Daxildir</span>
+          {o.inclusions.map((x) => <span key={x} className="inline-flex items-center gap-1 rounded-full bg-[#FFEDD5] px-3 py-1 text-sm text-[#9A3412]"><Check size={13} aria-hidden="true" />{x}</span>)}
+        </div>
+      )}
       {o.description && <p className="type-p-body whitespace-pre-line break-words px-5 pt-4 text-fg-2">{o.description}</p>}
       <div className="max-w-full overflow-x-auto">
         <table className="w-full min-w-[420px] text-sm">

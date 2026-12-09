@@ -722,6 +722,7 @@ export interface QuotationOption {
   travelers: number | null;
   recommended: boolean;
   total: number;
+  inclusions: string[];
   items: QuotationItem[];
 }
 
@@ -790,6 +791,7 @@ export interface QuotationOptionInput {
   endDate: string | null;
   travelers: number | null;
   recommended: boolean;
+  inclusions: string[];
   items: QuotationItemInput[];
 }
 

@@ -237,7 +237,7 @@ function RequestOffers({ account }: { account?: boolean }) {
 // ------------------------------------------------------------------ a company's own offer (quotation link)
 interface PublicOffer {
   code: string; title: string; status: string; currency: string; notes: string | null; terms: string | null; validUntil: string | null; expired: boolean; decided: boolean; selectedOptionId: string | null; customerName: string | null;
-  options: { id: string; title: string; description: string | null; duration: string | null; startDate: string | null; endDate: string | null; travelers: number | null; recommended: boolean; total: number }[];
+  options: { id: string; title: string; description: string | null; duration: string | null; startDate: string | null; endDate: string | null; travelers: number | null; recommended: boolean; total: number; inclusions?: string[] }[];
   brand: { name: string; phone: string | null; email: string | null };
 }
 
@@ -273,6 +273,7 @@ export function OfferPage() {
               {x.duration && <p><Clock size={16} />{x.duration}</p>}
               {x.startDate && <p>{dateLong(x.startDate)}{x.endDate ? ` – ${dateLong(x.endDate)}` : ''}</p>}
               {x.travelers != null && <p>{x.travelers} nəfər</p>}
+              {x.inclusions && x.inclusions.length > 0 && <p><Check size={16} />{x.inclusions.join(', ')}</p>}
               {x.description && <p>{x.description}</p>}
             </div>
             {!locked && <button className={option === x.id ? 'outline full' : 'primary full'} onClick={() => setOption(x.id)}>{option === x.id ? 'Seçilib' : 'Bu variantı seç'}</button>}

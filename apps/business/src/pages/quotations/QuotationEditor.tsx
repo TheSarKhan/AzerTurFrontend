@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, Button, Card, Checkbox, Combobox, DatePicker, EmptyState, Field, IconButton, Input, PageHeader, Select, Skeleton, Textarea, formatMoney, useDebounced, useToast } from '@aztrip/ui';
+import { Alert, Button, Card, Checkbox, Combobox, DatePicker, EmptyState, Field, IconButton, Input, PageHeader, Select, Skeleton, Textarea, formatDate, formatMoney, useDebounced, useToast } from '@aztrip/ui';
 import type { CustomerRow, Page, QuotationInput, QuotationView } from '@aztrip/api';
 import { errorMessage, isApiError } from '@aztrip/api';
 import { Copy, Plus, Trash2 } from 'lucide-react';
@@ -8,6 +8,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { api, B } from '../../lib/api';
 import { fieldErrors } from '../../lib/form';
 import { useCurrencies } from '../../lib/reference';
+import { DurationPicker, InclusionPicker, addDays, daysOf, durationText } from './OptionParts';
 
 const MAX_OPTIONS = 6;
 
@@ -16,18 +17,19 @@ interface OptionForm {
   key: number;
   title: string;
   description: string;
-  duration: string;
   startDate: string | null;
-  endDate: string | null;
+  /** Length of the trip; the end date is start + days - 1, so dates and duration always agree. */
+  days: number | null;
   travelers: string;
   recommended: boolean;
+  inclusions: string[];
   items: ItemForm[];
 }
 
 let keySeq = 0;
 const newKey = () => ++keySeq;
 const emptyItem = (): ItemForm => ({ description: '', quantity: '1', unitPrice: '' });
-const emptyOption = (title = ''): OptionForm => ({ key: newKey(), title, description: '', duration: '', startDate: null, endDate: null, travelers: '', recommended: false, items: [emptyItem()] });
+const emptyOption = (title = ''): OptionForm => ({ key: newKey(), title, description: '', startDate: null, days: null, travelers: '', recommended: false, inclusions: [], items: [emptyItem()] });
 const num = (v: string): number | null => (v.trim() === '' || Number.isNaN(Number(v)) ? null : Number(v));
 const txt = (v: string): string | null => (v.trim() === '' ? null : v.trim());
 const lineTotal = (i: ItemForm) => (num(i.unitPrice) ?? 0) * Math.max(0, Math.floor(Number(i.quantity) || 0));
@@ -36,7 +38,7 @@ const optionTotal = (o: OptionForm) => o.items.filter((i) => i.description.trim(
 function fromView(q: QuotationView): { options: OptionForm[] } {
   return {
     options: q.options.map((o) => ({
-      key: newKey(), title: o.title, description: o.description ?? '', duration: o.duration ?? '', startDate: o.startDate, endDate: o.endDate, travelers: o.travelers === null ? '' : String(o.travelers), recommended: o.recommended,
+      key: newKey(), title: o.title, description: o.description ?? '', startDate: o.startDate, days: daysOf(o.startDate, o.endDate, o.duration), inclusions: o.inclusions ?? [], travelers: o.travelers === null ? '' : String(o.travelers), recommended: o.recommended,
       items: o.items.map((i) => ({ description: i.description, quantity: String(i.quantity), unitPrice: String(i.unitPrice) })),
     })),
   };
@@ -83,12 +85,13 @@ function EditorForm({ existing }: { existing?: QuotationView }) {
         options: options.map((o) => ({
           title: o.title.trim(),
           description: txt(o.description),
-          duration: txt(o.duration),
+          duration: durationText(o.days),
           tourId: null,
           startDate: o.startDate,
-          endDate: o.endDate,
+          endDate: o.startDate && o.days ? addDays(o.startDate, o.days - 1) : null,
           travelers: num(o.travelers),
           recommended: o.recommended,
+          inclusions: o.inclusions,
           items: o.items.filter((i) => i.description.trim()).map((i) => ({ description: i.description.trim(), quantity: Math.max(1, Math.floor(Number(i.quantity) || 1)), unitPrice: num(i.unitPrice) ?? 0 })),
         })),
       };
@@ -115,7 +118,6 @@ function EditorForm({ existing }: { existing?: QuotationView }) {
       else if (filled.some((x) => num(x.unitPrice) === null || (num(x.unitPrice) ?? 0) < 0)) local[`o${i}.items`] = 'Hər sətrin qiyməti olmalıdır';
       const t = num(o.travelers);
       if (o.travelers.trim() !== '' && (t === null || t < 1 || t > 500 || !Number.isInteger(t))) local[`o${i}.travelers`] = '1 ilə 500 arası olmalıdır';
-      if (o.startDate && o.endDate && o.endDate < o.startDate) local[`o${i}.endDate`] = 'Bitmə tarixi başlanğıcdan əvvəl ola bilməz';
     });
     setErrors(local);
     setError(null);
@@ -166,18 +168,28 @@ function EditorForm({ existing }: { existing?: QuotationView }) {
                 <h2 className="type-p-section text-fg">Variant {oi + 1}</h2>
                 <div className="flex items-center gap-1">
                   <Checkbox label="Tövsiyə olunur" checked={o.recommended} onChange={(e) => markRecommended(o.key, e.target.checked)} />
-                  <IconButton label="Variantı kopyala" disabled={options.length >= MAX_OPTIONS} onClick={() => setOptions((os) => [...os.slice(0, oi + 1), { ...o, key: newKey(), title: `${o.title} (kopya)`, recommended: false, items: o.items.map((i) => ({ ...i })) }, ...os.slice(oi + 1)])}><Copy size={16} /></IconButton>
+                  <IconButton label="Variantı kopyala" disabled={options.length >= MAX_OPTIONS} onClick={() => setOptions((os) => [...os.slice(0, oi + 1), { ...o, key: newKey(), title: `${o.title} (kopya)`, recommended: false, inclusions: [...o.inclusions], items: o.items.map((i) => ({ ...i })) }, ...os.slice(oi + 1)])}><Copy size={16} /></IconButton>
                   <IconButton label="Variantı sil" disabled={options.length === 1} onClick={() => setOptions((os) => os.filter((x) => x.key !== o.key))}><Trash2 size={16} /></IconButton>
                 </div>
               </div>
-              <div className="grid gap-4 md:grid-cols-2">
-                <Field label="Variantın adı" error={errors[`o${oi}.title`]} required><Input value={o.title} maxLength={200} onChange={(e) => setOption(o.key, { title: e.target.value })} placeholder="Məsələn, Ekonom, Standart, Premium" /></Field>
-                <Field label="Müddət"><Input value={o.duration} maxLength={80} onChange={(e) => setOption(o.key, { duration: e.target.value })} placeholder="Məsələn, 3 gün / 2 gecə" /></Field>
-                <Field label="Başlanğıc tarixi"><DatePicker value={o.startDate} onChange={(v) => setOption(o.key, { startDate: v })} /></Field>
-                <Field label="Bitmə tarixi" error={errors[`o${oi}.endDate`]}><DatePicker value={o.endDate} min={o.startDate ?? undefined} onChange={(v) => setOption(o.key, { endDate: v })} /></Field>
-                <Field label="Nəfər sayı" error={errors[`o${oi}.travelers`]}><Input type="number" min={1} max={500} value={o.travelers} onChange={(e) => setOption(o.key, { travelers: e.target.value })} /></Field>
+              <div className="grid gap-5">
+                <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_140px]">
+                  <Field label="Variantın adı" error={errors[`o${oi}.title`]} required><Input value={o.title} maxLength={200} onChange={(e) => setOption(o.key, { title: e.target.value })} placeholder="Məsələn, Ekonom, Standart, Premium" /></Field>
+                  <Field label="Nəfər sayı" error={errors[`o${oi}.travelers`]}><Input type="number" min={1} max={500} value={o.travelers} onChange={(e) => setOption(o.key, { travelers: e.target.value })} /></Field>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-[minmax(0,260px)_minmax(0,1fr)]">
+                  <Field label="Başlanğıc tarixi"><DatePicker value={o.startDate} min={today} onChange={(v) => setOption(o.key, { startDate: v })} /></Field>
+                  <div>
+                    <p className="type-label mb-1.5 text-fg">Müddət</p>
+                    <DurationPicker days={o.days} onChange={(d) => setOption(o.key, { days: d })} endLabel={o.startDate && o.days && o.days > 1 ? formatDate(addDays(o.startDate, o.days - 1)) : null} />
+                  </div>
+                </div>
+                <div>
+                  <p className="type-label mb-2 text-fg">Nələr daxildir</p>
+                  <InclusionPicker value={o.inclusions} onChange={(v) => setOption(o.key, { inclusions: v })} />
+                </div>
+                <Field label="Əlavə qeyd" helper="İstəyə görə. PDF-də daxildir siyahısının altında görünür"><Textarea rows={2} maxLength={5000} value={o.description} onChange={(e) => setOption(o.key, { description: e.target.value })} placeholder="Məsələn, otel mərkəzdədir, səhər 09:00-da yola çıxırıq" /></Field>
               </div>
-              <Field label="Təsvir" className="mt-4" helper="PDF-də variantın başlığının altında görünür"><Textarea rows={3} maxLength={5000} value={o.description} onChange={(e) => setOption(o.key, { description: e.target.value })} placeholder="Nələr daxildir, otel, yemək, nəqliyyat və s." /></Field>
 
               <div className="mt-5">
                 <p className="type-label mb-2 text-fg">Sətirlər <span className="text-danger">*</span></p>
