@@ -8,11 +8,12 @@ import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { api, B } from '../../lib/api';
 import { fieldErrors } from '../../lib/form';
 import { useCurrencies } from '../../lib/reference';
-import { DurationPicker, InclusionPicker, addDays, daysOf, durationText } from './OptionParts';
+import { DurationPicker, ServiceChips, addDays, daysOf, durationText } from './OptionParts';
 
 const MAX_OPTIONS = 6;
 
-interface ItemForm { description: string; quantity: string; unitPrice: string }
+/** One service line. No price means it is simply included; with a price it adds to the total. */
+interface ItemForm { key: number; description: string; quantity: string; unitPrice: string }
 interface OptionForm {
   key: number;
   title: string;
@@ -22,24 +23,26 @@ interface OptionForm {
   days: number | null;
   travelers: string;
   recommended: boolean;
-  inclusions: string[];
   items: ItemForm[];
 }
 
 let keySeq = 0;
 const newKey = () => ++keySeq;
-const emptyItem = (): ItemForm => ({ description: '', quantity: '1', unitPrice: '' });
-const emptyOption = (title = ''): OptionForm => ({ key: newKey(), title, description: '', startDate: null, days: null, travelers: '', recommended: false, inclusions: [], items: [emptyItem()] });
+const emptyItem = (description = ''): ItemForm => ({ key: newKey(), description, quantity: '1', unitPrice: '' });
+const emptyOption = (title = ''): OptionForm => ({ key: newKey(), title, description: '', startDate: null, days: null, travelers: '', recommended: false, items: [] });
 const num = (v: string): number | null => (v.trim() === '' || Number.isNaN(Number(v)) ? null : Number(v));
 const txt = (v: string): string | null => (v.trim() === '' ? null : v.trim());
 const lineTotal = (i: ItemForm) => (num(i.unitPrice) ?? 0) * Math.max(0, Math.floor(Number(i.quantity) || 0));
 const optionTotal = (o: OptionForm) => o.items.filter((i) => i.description.trim()).reduce((a, i) => a + lineTotal(i), 0);
+const isPriced = (i: ItemForm) => (num(i.unitPrice) ?? 0) > 0;
+const sameName = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 function fromView(q: QuotationView): { options: OptionForm[] } {
   return {
     options: q.options.map((o) => ({
-      key: newKey(), title: o.title, description: o.description ?? '', startDate: o.startDate, days: daysOf(o.startDate, o.endDate, o.duration), inclusions: o.inclusions ?? [], travelers: o.travelers === null ? '' : String(o.travelers), recommended: o.recommended,
-      items: o.items.map((i) => ({ description: i.description, quantity: String(i.quantity), unitPrice: String(i.unitPrice) })),
+      key: newKey(), title: o.title, description: o.description ?? '', startDate: o.startDate, days: daysOf(o.startDate, o.endDate, o.duration), travelers: o.travelers === null ? '' : String(o.travelers), recommended: o.recommended,
+      // included-only services come first, then the priced lines
+      items: [...(o.inclusions ?? []).map((name) => emptyItem(name)), ...o.items.map((i) => ({ key: newKey(), description: i.description, quantity: String(i.quantity), unitPrice: i.unitPrice > 0 ? String(i.unitPrice) : '' }))],
     })),
   };
 }
@@ -60,6 +63,7 @@ function EditorForm({ existing }: { existing?: QuotationView }) {
   const [options, setOptions] = useState<OptionForm[]>(existing ? fromView(existing).options : [emptyOption('Variant 1')]);
   const [notes, setNotes] = useState(existing?.notes ?? '');
   const [terms, setTerms] = useState(existing?.terms ?? '');
+  const [focus, setFocus] = useState<{ key: number; field: 'name' | 'price' } | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const dq = useDebounced(custQuery, 250);
@@ -69,7 +73,24 @@ function EditorForm({ existing }: { existing?: QuotationView }) {
   const preset = useQuery({ queryKey: ['customers', presetCustomer], queryFn: () => api.get<CustomerRow>(`${B}/customers/${presetCustomer}`), enabled: !existing && Boolean(presetCustomer) });
 
   const setOption = (key: number, p: Partial<OptionForm>) => setOptions((os) => os.map((o) => (o.key === key ? { ...o, ...p } : o)));
-  const setItem = (key: number, idx: number, p: Partial<ItemForm>) => setOptions((os) => os.map((o) => (o.key === key ? { ...o, items: o.items.map((i, j) => (j === idx ? { ...i, ...p } : i)) } : o)));
+  const setItem = (key: number, itemKey: number, p: Partial<ItemForm>) => setOptions((os) => os.map((o) => (o.key === key ? { ...o, items: o.items.map((i) => (i.key === itemKey ? { ...i, ...p } : i)) } : o)));
+  const hasService = (o: OptionForm, name: string) => o.items.some((i) => sameName(i.description, name));
+  /** Tap a service: it appears as a line and the cursor goes to its price. Tap again: the line goes. */
+  function toggleService(key: number, name: string) {
+    const opt = options.find((o) => o.key === key);
+    if (!opt) return;
+    if (hasService(opt, name)) return setOption(key, { items: opt.items.filter((i) => !sameName(i.description, name)) });
+    const line = emptyItem(name);
+    setFocus({ key: line.key, field: 'price' });
+    setOption(key, { items: [...opt.items, line] });
+  }
+  function addLine(key: number) {
+    const opt = options.find((o) => o.key === key);
+    if (!opt) return;
+    const line = emptyItem();
+    setFocus({ key: line.key, field: 'name' });
+    setOption(key, { items: [...opt.items, line] });
+  }
   const markRecommended = (key: number, on: boolean) => setOptions((os) => os.map((o) => ({ ...o, recommended: o.key === key ? on : false })));
 
   const save = useMutation({
@@ -91,8 +112,9 @@ function EditorForm({ existing }: { existing?: QuotationView }) {
           endDate: o.startDate && o.days ? addDays(o.startDate, o.days - 1) : null,
           travelers: num(o.travelers),
           recommended: o.recommended,
-          inclusions: o.inclusions,
-          items: o.items.filter((i) => i.description.trim()).map((i) => ({ description: i.description.trim(), quantity: Math.max(1, Math.floor(Number(i.quantity) || 1)), unitPrice: num(i.unitPrice) ?? 0 })),
+          // services without a price are "included"; priced ones make up the total
+          inclusions: o.items.filter((i) => i.description.trim() && !isPriced(i)).map((i) => i.description.trim()),
+          items: o.items.filter((i) => i.description.trim() && isPriced(i)).map((i) => ({ description: i.description.trim(), quantity: Math.max(1, Math.floor(Number(i.quantity) || 1)), unitPrice: num(i.unitPrice) ?? 0 })),
         })),
       };
       return existing ? api.put<QuotationView>(`${B}/quotations/${existing.id}`, body) : api.post<QuotationView>(`${B}/quotations`, body);
@@ -113,9 +135,9 @@ function EditorForm({ existing }: { existing?: QuotationView }) {
     if (!title.trim()) local.title = 'Təklifin adı tələb olunur';
     options.forEach((o, i) => {
       if (!o.title.trim()) local[`o${i}.title`] = 'Variantın adı tələb olunur';
-      const filled = o.items.filter((x) => x.description.trim());
-      if (filled.length === 0) local[`o${i}.items`] = 'Ən azı bir sətir və qiymət əlavə edin';
-      else if (filled.some((x) => num(x.unitPrice) === null || (num(x.unitPrice) ?? 0) < 0)) local[`o${i}.items`] = 'Hər sətrin qiyməti olmalıdır';
+      if (o.items.some((x) => !x.description.trim() && isPriced(x))) local[`o${i}.items`] = 'Qiyməti yazılan xidmətin adı da olmalıdır';
+      else if (!o.items.some((x) => x.description.trim() && isPriced(x))) local[`o${i}.items`] = 'Ən azı bir xidmətin qiymətini yazın';
+      else if (o.items.some((x) => (num(x.unitPrice) ?? 0) < 0)) local[`o${i}.items`] = 'Qiymət mənfi ola bilməz';
       const t = num(o.travelers);
       if (o.travelers.trim() !== '' && (t === null || t < 1 || t > 500 || !Number.isInteger(t))) local[`o${i}.travelers`] = '1 ilə 500 arası olmalıdır';
     });
@@ -168,7 +190,7 @@ function EditorForm({ existing }: { existing?: QuotationView }) {
                 <h2 className="type-p-section text-fg">Variant {oi + 1}</h2>
                 <div className="flex items-center gap-1">
                   <Checkbox label="Tövsiyə olunur" checked={o.recommended} onChange={(e) => markRecommended(o.key, e.target.checked)} />
-                  <IconButton label="Variantı kopyala" disabled={options.length >= MAX_OPTIONS} onClick={() => setOptions((os) => [...os.slice(0, oi + 1), { ...o, key: newKey(), title: `${o.title} (kopya)`, recommended: false, inclusions: [...o.inclusions], items: o.items.map((i) => ({ ...i })) }, ...os.slice(oi + 1)])}><Copy size={16} /></IconButton>
+                  <IconButton label="Variantı kopyala" disabled={options.length >= MAX_OPTIONS} onClick={() => setOptions((os) => [...os.slice(0, oi + 1), { ...o, key: newKey(), title: `${o.title} (kopya)`, recommended: false, items: o.items.map((i) => ({ ...i, key: newKey() })) }, ...os.slice(oi + 1)])}><Copy size={16} /></IconButton>
                   <IconButton label="Variantı sil" disabled={options.length === 1} onClick={() => setOptions((os) => os.filter((x) => x.key !== o.key))}><Trash2 size={16} /></IconButton>
                 </div>
               </div>
@@ -185,33 +207,35 @@ function EditorForm({ existing }: { existing?: QuotationView }) {
                   </div>
                 </div>
                 <div>
-                  <p className="type-label mb-2 text-fg">Nələr daxildir</p>
-                  <InclusionPicker value={o.inclusions} onChange={(v) => setOption(o.key, { inclusions: v })} />
-                </div>
-                <Field label="Əlavə qeyd" helper="İstəyə görə. PDF-də daxildir siyahısının altında görünür"><Textarea rows={2} maxLength={5000} value={o.description} onChange={(e) => setOption(o.key, { description: e.target.value })} placeholder="Məsələn, otel mərkəzdədir, səhər 09:00-da yola çıxırıq" /></Field>
-              </div>
+                  <p className="type-label mb-1 text-fg">Xidmətlər və qiymət <span className="text-danger">*</span></p>
+                  <p className="type-caption mb-3 text-muted">Xidmətə toxunun, aşağıda sətir kimi əlavə olunsun. Qiymət yazsanız cəmə əlavə olur, yazmasanız “daxildir” kimi göstərilir.</p>
+                  <ServiceChips has={(n) => hasService(o, n)} onToggle={(n) => toggleService(o.key, n)} />
 
-              <div className="mt-5">
-                <p className="type-label mb-2 text-fg">Sətirlər <span className="text-danger">*</span></p>
-                <div className="hidden grid-cols-[minmax(0,1fr)_84px_120px_120px_40px] gap-2 px-1 pb-1 text-xs font-medium text-muted md:grid">
-                  <span>Təsvir</span><span>Say</span><span>Vahid qiymət</span><span className="text-right">Məbləğ</span><span />
+                  {o.items.length > 0 && (
+                    <div className="mt-4">
+                      <div className="hidden grid-cols-[minmax(0,1fr)_84px_120px_120px_40px] gap-2 px-1 pb-1 text-xs font-medium text-muted md:grid">
+                        <span>Xidmət</span><span>Say</span><span>Vahid qiymət</span><span className="text-right">Məbləğ</span><span />
+                      </div>
+                      <ul className="flex flex-col gap-3 md:gap-2">
+                        {o.items.map((it) => (
+                          <li key={it.key} className="grid grid-cols-[1fr_1fr_40px] items-center gap-2 md:grid-cols-[minmax(0,1fr)_84px_120px_120px_40px]">
+                            <Input className="col-span-3 md:col-span-1" aria-label="Xidmətin adı" autoFocus={focus?.key === it.key && focus.field === 'name'} value={it.description} maxLength={250} onChange={(e) => setItem(o.key, it.key, { description: e.target.value })} placeholder="Xidmətin adı" />
+                            <Input aria-label="Say" type="number" min={1} max={1000} value={it.quantity} onChange={(e) => setItem(o.key, it.key, { quantity: e.target.value })} />
+                            <Input aria-label="Vahid qiymət" type="number" min={0} step="0.01" autoFocus={focus?.key === it.key && focus.field === 'price'} value={it.unitPrice} onChange={(e) => setItem(o.key, it.key, { unitPrice: e.target.value })} placeholder="Daxildir" />
+                            <span className={`num hidden text-right text-sm md:block ${isPriced(it) ? 'font-medium text-fg' : 'text-muted'}`}>{it.description.trim() ? (isPriced(it) ? formatMoney(lineTotal(it), currency) : 'Daxildir') : ''}</span>
+                            <IconButton label="Xidməti sil" onClick={() => setOption(o.key, { items: o.items.filter((x) => x.key !== it.key) })}><Trash2 size={16} /></IconButton>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {errors[`o${oi}.items`] && <p role="alert" className="type-caption mt-2 text-danger">{errors[`o${oi}.items`]}</p>}
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                    <Button variant="tertiary" size="sm" iconStart={<Plus size={16} />} onClick={() => addLine(o.key)}>Başqa xidmət əlavə et</Button>
+                    <p className="text-sm text-fg-2">Variantın cəmi: <strong className="num text-base text-fg">{formatMoney(total, currency)}</strong></p>
+                  </div>
                 </div>
-                <ul className="flex flex-col gap-3 md:gap-2">
-                  {o.items.map((it, ii) => (
-                    <li key={ii} className="grid grid-cols-[1fr_1fr_40px] items-center gap-2 md:grid-cols-[minmax(0,1fr)_84px_120px_120px_40px]">
-                      <Input className="col-span-3 md:col-span-1" aria-label="Sətrin təsviri" value={it.description} maxLength={250} onChange={(e) => setItem(o.key, ii, { description: e.target.value })} placeholder="Məsələn, Otel 2 gecə" />
-                      <Input aria-label="Say" type="number" min={1} max={1000} value={it.quantity} onChange={(e) => setItem(o.key, ii, { quantity: e.target.value })} />
-                      <Input aria-label="Vahid qiymət" type="number" min={0} step="0.01" value={it.unitPrice} onChange={(e) => setItem(o.key, ii, { unitPrice: e.target.value })} placeholder="Qiymət" />
-                      <span className="num hidden text-right text-sm font-medium text-fg md:block">{it.description.trim() ? formatMoney(lineTotal(it), currency) : ''}</span>
-                      <IconButton label="Sətri sil" disabled={o.items.length === 1} onClick={() => setOption(o.key, { items: o.items.filter((_, j) => j !== ii) })}><Trash2 size={16} /></IconButton>
-                    </li>
-                  ))}
-                </ul>
-                {errors[`o${oi}.items`] && <p role="alert" className="type-caption mt-2 text-danger">{errors[`o${oi}.items`]}</p>}
-                <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                  <Button variant="tertiary" size="sm" iconStart={<Plus size={16} />} onClick={() => setOption(o.key, { items: [...o.items, emptyItem()] })}>Sətir əlavə et</Button>
-                  <p className="text-sm text-fg-2">Variantın cəmi: <strong className="num text-base text-fg">{formatMoney(total, currency)}</strong></p>
-                </div>
+                <Field label="Əlavə qeyd" helper="İstəyə görə. PDF-də variantın başlığında görünür"><Textarea rows={2} maxLength={5000} value={o.description} onChange={(e) => setOption(o.key, { description: e.target.value })} placeholder="Məsələn, otel mərkəzdədir, səhər 09:00-da yola çıxırıq" /></Field>
               </div>
             </Card>
           );

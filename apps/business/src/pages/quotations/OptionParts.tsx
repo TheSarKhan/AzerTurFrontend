@@ -1,5 +1,4 @@
-import { Check, Minus, Plus, X } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { Check, Minus, Plus } from 'lucide-react';
 import { cn } from '@aztrip/ui';
 
 // ---------------- dates and duration ----------------
@@ -54,53 +53,22 @@ export function DurationPicker({ days, onChange, endLabel }: { days: number | nu
   );
 }
 
-// ---------------- inclusions ----------------
-export const PRESET_INCLUSIONS = ['Otel', 'Səhər yeməyi', 'Aviabilet', 'Transfer', 'Bələdçi', 'Ekskursiyalar', 'Giriş biletləri', 'Sığorta', 'Viza dəstəyi'];
+// ---------------- services ----------------
+export const PRESET_SERVICES = ['Otel', 'Səhər yeməyi', 'Aviabilet', 'Transfer', 'Bələdçi', 'Ekskursiyalar', 'Giriş biletləri', 'Sığorta', 'Viza dəstəyi'];
 
-const chip = 'inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors';
-
-/** Tick what is included; "+" adds anything else. Typing is only for the odd extra item. */
-export function InclusionPicker({ value, onChange }: { value: string[]; onChange: (v: string[]) => void }) {
-  const [adding, setAdding] = useState(false);
-  const [draft, setDraft] = useState('');
-  const input = useRef<HTMLInputElement>(null);
-  const has = (x: string) => value.some((v) => v.toLowerCase() === x.toLowerCase());
-  const toggle = (x: string) => onChange(has(x) ? value.filter((v) => v.toLowerCase() !== x.toLowerCase()) : [...value, x]);
-  const custom = value.filter((v) => !PRESET_INCLUSIONS.some((p) => p.toLowerCase() === v.toLowerCase()));
-
-  function commit() {
-    const t = draft.replace(/\s+/g, ' ').trim();
-    if (t && !has(t) && value.length < 30) onChange([...value, t.slice(0, 120)]);
-    setDraft('');
-    input.current?.focus();
-  }
-
+/** One tap adds a service as a priced line below; tapping it again removes the line. */
+export function ServiceChips({ has, onToggle }: { has: (name: string) => boolean; onToggle: (name: string) => void }) {
   return (
-    <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Nələr daxildir">
-      {PRESET_INCLUSIONS.map((x) => {
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Xidmətlər">
+      {PRESET_SERVICES.map((x) => {
         const on = has(x);
         return (
-          <button key={x} type="button" aria-pressed={on} onClick={() => toggle(x)} className={cn(chip, on ? 'border-primary bg-[#FFEDD5] text-primary' : 'border-line-input bg-white text-fg-2 hover:bg-page-alt')}>
-            {on && <Check size={15} aria-hidden="true" />}{x}
+          <button key={x} type="button" aria-pressed={on} onClick={() => onToggle(x)}
+            className={cn('inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors', on ? 'border-primary bg-[#FFEDD5] text-primary' : 'border-line-input bg-white text-fg-2 hover:bg-page-alt')}>
+            {on ? <Check size={15} aria-hidden="true" /> : <Plus size={15} aria-hidden="true" />}{x}
           </button>
         );
       })}
-      {custom.map((x) => (
-        <span key={x} className={cn(chip, 'border-primary bg-[#FFEDD5] pr-2 text-primary')}>
-          {x}
-          <button type="button" aria-label={`${x} silinsin`} onClick={() => toggle(x)} className="flex size-6 items-center justify-center rounded-full hover:bg-white/70"><X size={14} /></button>
-        </span>
-      ))}
-      {adding ? (
-        <span className="inline-flex items-center gap-1.5">
-          <input ref={input} autoFocus value={draft} maxLength={120} aria-label="Əlavə daxil olan xidmət" placeholder="Məsələn, Spa" onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } else if (e.key === 'Escape') { setDraft(''); setAdding(false); } }}
-            onBlur={() => { if (draft.trim()) commit(); setAdding(false); }}
-            className="h-10 w-44 rounded-control border border-line-input bg-white px-3 text-sm text-fg outline-none focus:border-primary" />
-        </span>
-      ) : (
-        <button type="button" aria-label="Başqa xidmət əlavə et" onClick={() => setAdding(true)} className={cn(chip, 'border-dashed border-line-input bg-white text-fg-2 hover:bg-page-alt')}><Plus size={15} aria-hidden="true" />Əlavə et</button>
-      )}
     </div>
   );
 }
