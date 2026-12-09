@@ -179,3 +179,55 @@ export interface TicketDetail {
   bookingCode: string | null;
   messages: { id: string; authorType: string; authorName: string; body: string; internal: boolean; createdAt: string }[];
 }
+
+export interface CommissionRule {
+  id: string;
+  companyId: string | null;
+  companyName: string | null;
+  categoryId: string | null;
+  categoryName: string | null;
+  percent: number;
+  active: boolean;
+  validFrom: string | null;
+  validTo: string | null;
+  note: string | null;
+  createdAt: string;
+}
+
+export interface CommissionRecord {
+  id: string;
+  companyId: string;
+  companyName: string;
+  bookingCode: string;
+  currency: string;
+  baseAmount: number;
+  percent: number;
+  amount: number;
+  paidAmount: number;
+  status: string;
+  settlementId: string | null;
+  disputeNote: string | null;
+  createdAt: string;
+}
+
+export interface SettlementRow {
+  id: string;
+  code: string;
+  companyId: string;
+  companyName: string;
+  currency: string;
+  periodStart: string;
+  periodEnd: string;
+  total: number;
+  paid: number;
+  status: string;
+  dueDate: string | null;
+  issuedAt: string | null;
+  items: number;
+}
+
+export interface SettlementDetail {
+  settlement: SettlementRow;
+  items: { commissionId: string; bookingId: string; bookingCode: string; serviceTitle: string; baseAmount: number; percent: number; amount: number; paidAmount: number; status: string }[];
+  payments: { id: string; amount: number; paidAt: string; reference: string | null; note: string | null }[];
+}

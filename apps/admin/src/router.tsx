@@ -46,6 +46,15 @@ export const router = createBrowserRouter([
                   { path: 'support/:id', lazy: () => import('./pages/support/TicketPage').then((m) => ({ Component: m.TicketPage })) },
                 ],
               },
+              {
+                element: <RequirePermission permission="platform.commission.view" />,
+                children: [
+                  { path: 'finance/commission', lazy: () => import('./pages/finance/RulesPage').then((m) => ({ Component: m.RulesPage })) },
+                  { path: 'finance/records', lazy: () => import('./pages/finance/RecordsPage').then((m) => ({ Component: m.RecordsPage })) },
+                  { path: 'finance/settlements', lazy: () => import('./pages/finance/SettlementsPage').then((m) => ({ Component: m.SettlementsPage })) },
+                  { path: 'finance/settlements/:id', lazy: () => import('./pages/finance/SettlementPage').then((m) => ({ Component: m.SettlementPage })) },
+                ],
+              },
               { path: 'profile', lazy: () => import('./pages/profile/ProfilePage').then((m) => ({ Component: m.ProfilePage })) },
               { path: '*', lazy: () => import('./pages/NotFound').then((m) => ({ Component: m.NotFoundPage })) },
             ],

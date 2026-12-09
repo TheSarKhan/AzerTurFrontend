@@ -133,3 +133,23 @@ export const ticketStatusTone: Record<string, Tone> = { NEW: 'info', IN_REVIEW: 
 export const ticketCategoryLabels: Record<string, string> = { GENERAL: 'Ümumi', BOOKING: 'Rezervasiya', COMPLAINT: 'Şikayət', TECHNICAL: 'Texniki', BILLING: 'Ödəniş', OTHER: 'Digər' };
 
 export const requesterTypeLabels: Record<string, string> = { CUSTOMER: 'Müştəri', BUSINESS: 'Şirkət', GUEST: 'Qonaq' };
+
+export const commissionStatusLabels: Record<string, { label: string; tone: Tone }> = {
+  PENDING: { label: 'Gözləyir', tone: 'neutral' },
+  ACCRUED: { label: 'Hesablanıb', tone: 'info' },
+  PARTIALLY_PAID: { label: 'Qismən ödənilib', tone: 'warning' },
+  PAID: { label: 'Ödənilib', tone: 'success' },
+  OVERDUE: { label: 'Gecikib', tone: 'danger' },
+  DISPUTED: { label: 'Mübahisədə', tone: 'danger' },
+  REVERSED: { label: 'Ləğv edilib', tone: 'neutral' },
+};
+
+export const settlementStatusLabels: Record<string, { label: string; tone: Tone }> = {
+  DRAFT: { label: 'Qaralama', tone: 'neutral' },
+  ISSUED: { label: 'Təqdim edilib', tone: 'info' },
+  PARTIALLY_PAID: { label: 'Qismən ödənilib', tone: 'warning' },
+  PAID: { label: 'Ödənilib', tone: 'success' },
+  OVERDUE: { label: 'Gecikib', tone: 'danger' },
+  DISPUTED: { label: 'Mübahisədə', tone: 'danger' },
+  CANCELLED: { label: 'Ləğv edilib', tone: 'neutral' },
+};

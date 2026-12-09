@@ -1,5 +1,5 @@
 import { AppShell, Button, Logo, Menu } from '@aztrip/ui';
-import { Building2, CalendarCheck, ChevronDown, LayoutDashboard, LifeBuoy, LogOut, MapPinned, MessageSquareQuote, UserRound, Users } from 'lucide-react';
+import { Building2, CalendarCheck, FileSpreadsheet, HandCoins, Percent, Wallet, ChevronDown, LayoutDashboard, LifeBuoy, LogOut, MapPinned, MessageSquareQuote, UserRound, Users } from 'lucide-react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 
@@ -9,6 +9,7 @@ interface NavDef {
   icon: React.ReactNode;
   permission: string;
   end?: boolean;
+  children?: Omit<NavDef, 'permission' | 'children'>[];
 }
 
 /** Modules appear here as they are built; each is shown only to admins who may open it. */
@@ -19,6 +20,14 @@ const NAV: NavDef[] = [
   { to: '/bookings', label: 'Rezervasiyalar', icon: <CalendarCheck />, permission: 'platform.bookings.view' },
   { to: '/customers', label: 'Müştərilər', icon: <Users />, permission: 'platform.customers.view' },
   { to: '/requests', label: 'Səyahət sorğuları', icon: <MessageSquareQuote />, permission: 'platform.requests.view' },
+  {
+    to: '/finance', label: 'Maliyyə', icon: <Wallet />, permission: 'platform.commission.view',
+    children: [
+      { to: '/finance/commission', label: 'Komissiya qaydaları', icon: <Percent /> },
+      { to: '/finance/records', label: 'Komissiya qeydləri', icon: <HandCoins /> },
+      { to: '/finance/settlements', label: 'Hesablaşmalar', icon: <FileSpreadsheet /> },
+    ],
+  },
   { to: '/support', label: 'Dəstək', icon: <LifeBuoy />, permission: 'platform.support.view' },
 ];
 
