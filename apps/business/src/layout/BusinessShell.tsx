@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppShell, Button, EmptyState, IconButton, Logo, Menu, Popover, Spinner, formatDateTime } from '@aztrip/ui';
 import type { Notification, Page } from '@aztrip/api';
-import { Banknote, BarChart3, Bell, Building2, CalendarCheck, ChevronDown, HandCoins, LayoutDashboard, LogOut, MapPinned, PieChart, ReceiptText, UserRound, UsersRound, Users, Wallet } from 'lucide-react';
+import { Banknote, BarChart3, Bell, Building2, CalendarCheck, ChevronDown, FileText, HandCoins, LayoutDashboard, LogOut, MapPinned, PieChart, ReceiptText, UserRound, UsersRound, Users, Wallet } from 'lucide-react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { api, B } from '../lib/api';
@@ -21,6 +21,7 @@ const NAV: NavDef[] = [
   { to: '/', label: 'İdarə paneli', icon: <LayoutDashboard />, permission: 'dashboard.view', end: true },
   { to: '/bookings', label: 'Rezervasiyalar', icon: <CalendarCheck />, permission: 'bookings.view' },
   { to: '/customers', label: 'Müştərilər', icon: <Users />, permission: 'customers.view' },
+  { to: '/quotations', label: 'Təkliflər', icon: <FileText />, permission: 'quotations.view' },
   {
     to: '/finance', label: 'Maliyyə', icon: <Wallet />, permission: 'finance.view',
     children: [

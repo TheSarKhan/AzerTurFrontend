@@ -1,15 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, Button, Card, ConfirmDialog, EmptyState, IconButton, Menu, Skeleton, formatDate, formatMoney, useToast, type MenuItem } from '@aztrip/ui';
-import type { CustomerBooking, CustomerOverview } from '@aztrip/api';
+import type { CustomerBooking, CustomerOverview, Page, QuotationRow } from '@aztrip/api';
 import { errorMessage, isApiError } from '@aztrip/api';
-import { ArrowLeft, Banknote, CalendarCheck, Cake, Mail, MoreHorizontal, Pencil, Phone, Plus, StickyNote, Trash2, UserRound, Wallet } from 'lucide-react';
+import { ArrowLeft, Banknote, CalendarCheck, Cake, FileText, Mail, MoreHorizontal, Pencil, Phone, Plus, StickyNote, Trash2, UserRound, Wallet } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { StatusPill } from '../../components/StatusPill';
 import { useAuth } from '../../auth/AuthProvider';
 import { api, B } from '../../lib/api';
 import { moneyList } from '../../lib/download';
-import { bookingStatusLabels, bookingStatusTone, customerSources, paymentStatusLabels } from '../../lib/labels';
+import { bookingStatusLabels, bookingStatusTone, customerSources, paymentStatusLabels, quotationStatusLabels } from '../../lib/labels';
 import { CustomerDialog } from './CustomerDialog';
 import { Avatar } from './CustomersPage';
 
@@ -34,6 +34,7 @@ function Detail({ c }: { c: CustomerOverview }) {
   const money = (n: number, cur: string) => formatMoney(n, cur);
 
   const bookings = useQuery({ queryKey: ['customers', c.id, 'bookings'], queryFn: () => api.get<CustomerBooking[]>(`${B}/customers/${c.id}/bookings`), enabled: can('bookings.view') });
+  const quotations = useQuery({ queryKey: ['quotations', 'list', { customerId: c.id }], queryFn: () => api.get<Page<QuotationRow>>(`${B}/quotations`, { customerId: c.id, size: 5 }), enabled: can('quotations.view') });
   const remove = useMutation({
     mutationFn: () => api.delete(`${B}/customers/${c.id}`),
     onSuccess: () => { qc.removeQueries({ queryKey: ['customers', c.id] }); void qc.invalidateQueries({ queryKey: ['customers', 'list'] }); toast.show({ tone: 'success', title: 'Müştəri silindi' }); nav('/customers'); },
@@ -57,6 +58,7 @@ function Detail({ c }: { c: CustomerOverview }) {
           <p className="type-p-body mt-0.5 text-fg-2">Mənbə: {source}. Əlavə edilib: {formatDate(c.createdAt)}.</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
+          {can('quotations.create') && <Button variant="secondary" iconStart={<FileText size={18} />} onClick={() => nav(`/quotations/new?customer=${c.id}`)}>Təklif yarat</Button>}
           {can('bookings.create') && <Button variant="secondary" iconStart={<Plus size={18} />} onClick={() => nav(`/bookings?new=1&customer=${c.id}`)}>Yeni rezervasiya</Button>}
           {can('customers.update') && <Button iconStart={<Pencil size={18} />} onClick={() => setEditing(true)}>Redaktə et</Button>}
           {menu.length > 0 && <Menu label="Müştəri əməliyyatları" items={menu} trigger={<IconButton label="Digər əməliyyatlar" variant="bordered"><MoreHorizontal size={20} /></IconButton>} />}
@@ -95,6 +97,24 @@ function Detail({ c }: { c: CustomerOverview }) {
             </Card>
           )}
 
+          {can('quotations.view') && (
+            <Card padded={false} className="overflow-hidden">
+              <div className="flex flex-wrap items-start justify-between gap-3 px-5 pb-3 pt-5">
+                <div><h2 className="type-p-section text-fg">Təkliflər</h2><p className="type-p-body text-fg-2">Bu müştəriyə hazırladığınız təkliflər.</p></div>
+                {can('quotations.create') && <Button variant="secondary" size="sm" iconStart={<Plus size={16} />} onClick={() => nav(`/quotations/new?customer=${c.id}`)}>Yeni təklif</Button>}
+              </div>
+              {quotations.isLoading ? <div className="px-5 pb-5"><Skeleton className="h-16 w-full" /></div> : quotations.isError ? <div className="px-5 pb-5"><Alert tone="danger">{errorMessage(quotations.error)}</Alert></div> : !quotations.data?.items.length ? <p className="type-p-body px-5 pb-5 text-fg-2">Hələlik təklif yoxdur.</p> : (
+                <ul className="border-t border-line">
+                  {quotations.data.items.map((x) => (
+                    <li key={x.id} className="flex cursor-pointer flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3 last:border-0 hover:bg-page-alt/60" onClick={() => nav(`/quotations/${x.id}`)}>
+                      <div className="min-w-0"><Link to={`/quotations/${x.id}`} className="block max-w-[320px] truncate font-medium text-fg hover:text-primary" onClick={(e) => e.stopPropagation()}>{x.title}</Link><p className="type-caption num text-muted">{x.code}{x.validUntil ? ` · ${formatDate(x.validUntil)} tarixinədək` : ''}</p></div>
+                      <StatusPill size="sm" tone={quotationStatusLabels[x.status]?.tone}>{quotationStatusLabels[x.status]?.label ?? x.status}</StatusPill>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Card>
+          )}
         </div>
 
         <aside className="flex min-w-0 flex-col gap-6">

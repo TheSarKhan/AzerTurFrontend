@@ -685,3 +685,121 @@ export interface BulkDepartureResult {
   skipped: string[];
   tour: TourEditor;
 }
+
+// ---- quotations (təkliflər) ----
+export type QuotationStatus = 'DRAFT' | 'SENT' | 'VIEWED' | 'ACCEPTED' | 'REJECTED' | 'EXPIRED' | 'CONVERTED';
+
+export interface QuotationRow {
+  id: string;
+  code: string;
+  title: string;
+  status: QuotationStatus;
+  customerId: string;
+  customerName: string;
+  currency: string;
+  minTotal: number | null;
+  maxTotal: number | null;
+  validUntil: string | null;
+  createdAt: string;
+  sentAt: string | null;
+}
+
+export interface QuotationItem {
+  description: string;
+  quantity: number;
+  unitPrice: number;
+  total: number;
+}
+
+export interface QuotationOption {
+  id: string;
+  title: string;
+  description: string | null;
+  duration: string | null;
+  tourId: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  travelers: number | null;
+  recommended: boolean;
+  total: number;
+  items: QuotationItem[];
+}
+
+export interface QuotationBank {
+  bankName: string | null;
+  accountHolder: string | null;
+  iban: string | null;
+  currency: string | null;
+}
+
+export interface QuotationBrand {
+  name: string;
+  legalName: string | null;
+  voen: string | null;
+  logoFileId: string | null;
+  phone: string | null;
+  email: string | null;
+  address: string | null;
+  website: string | null;
+  bankAccounts: QuotationBank[];
+}
+
+export interface QuotationView {
+  id: string;
+  code: string;
+  title: string;
+  status: QuotationStatus;
+  customerId: string;
+  customerName: string;
+  customerPhone: string | null;
+  customerEmail: string | null;
+  leadId: string | null;
+  currency: string;
+  notes: string | null;
+  terms: string | null;
+  validUntil: string | null;
+  sentAt: string | null;
+  viewedAt: string | null;
+  decidedAt: string | null;
+  decisionNote: string | null;
+  selectedOptionId: string | null;
+  bookingId: string | null;
+  createdAt: string;
+  options: QuotationOption[];
+  brand: QuotationBrand;
+}
+
+export interface QuotationSendResult {
+  quotation: QuotationView;
+  /** The public offer link. Shown once at send time; a new one can be issued, which retires the old. */
+  shareUrl: string;
+}
+
+export interface QuotationItemInput {
+  description: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+export interface QuotationOptionInput {
+  title: string;
+  description: string | null;
+  duration: string | null;
+  tourId: string | null;
+  startDate: string | null;
+  endDate: string | null;
+  travelers: number | null;
+  recommended: boolean;
+  items: QuotationItemInput[];
+}
+
+export interface QuotationInput {
+  title: string;
+  customerId: string | null;
+  leadId: string | null;
+  currency: string;
+  notes: string | null;
+  terms: string | null;
+  validUntil: string | null;
+  options: QuotationOptionInput[];
+}

@@ -45,6 +45,16 @@ export const bookingStatusTone: Record<string, Tone> = {
   NEW: 'info', PENDING_CONFIRMATION: 'warning', CONFIRMED: 'success', IN_PROGRESS: 'info', COMPLETED: 'success', CANCELLED: 'neutral', REJECTED: 'danger', EXPIRED: 'neutral',
 };
 
+export const quotationStatusLabels: Record<string, { label: string; tone: Tone }> = {
+  DRAFT: { label: 'Qaralama', tone: 'neutral' },
+  SENT: { label: 'Göndərilib', tone: 'info' },
+  VIEWED: { label: 'Baxılıb', tone: 'info' },
+  ACCEPTED: { label: 'Qəbul edilib', tone: 'success' },
+  REJECTED: { label: 'Rədd edilib', tone: 'danger' },
+  EXPIRED: { label: 'Vaxtı bitib', tone: 'warning' },
+  CONVERTED: { label: 'Rezervasiyaya çevrilib', tone: 'success' },
+};
+
 export const paymentStatusLabels: Record<string, { label: string; tone: Tone }> = {
   UNPAID: { label: 'Ödənilməyib', tone: 'warning' },
   PARTIALLY_PAID: { label: 'Qismən ödənilib', tone: 'info' },

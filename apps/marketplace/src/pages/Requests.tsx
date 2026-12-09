@@ -1,11 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { EMAIL_HINT, emailIssue, errorMessage, isApiError } from '@aztrip/api';
-import { ArrowRight, BedDouble, Building2, Check, Clock, ShieldCheck } from 'lucide-react';
+import { ArrowRight, BedDouble, Building2, Check, Clock, Download, ShieldCheck } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { Crumb, Dialog, Empty, ErrorBox, Notice, Skeleton, useTitle } from '../components/ui';
-import { api, ME, P } from '../lib/api';
+import { API_BASE, api, ME, P } from '../lib/api';
 import { fieldErrors, phoneIssue } from '../lib/form';
 import { BOOKING_STATUS, PAYMENT_STATUS, REQUEST_STATUS, dateLong, dateTime, money, paxText } from '../lib/format';
 import { MEAL_OPTIONS } from '../lib/format';
@@ -262,6 +262,7 @@ export function OfferPage() {
     <main className="shell page-content">
       <Crumb items={[['Səyahət təklifi']]} />
       <div className="extra-heading"><span className="extra-note">{o.brand.name} / {o.code}</span><h1>{o.title}</h1>{o.customerName && <p>Hörmətli {o.customerName}, sizin üçün hazırlanmış təklif.</p>}</div>
+      <div className="inline-actions" style={{ marginBottom: 20 }}><a className="outline" href={`${API_BASE}${P}/offers/${token}/pdf`} rel="noopener"><Download size={16} />Təklifi PDF kimi yüklə</a></div>
       {o.notes && <p style={{ marginBottom: 14 }}>{o.notes}</p>}
       <div className="offers-grid">
         {o.options.map((x) => (
