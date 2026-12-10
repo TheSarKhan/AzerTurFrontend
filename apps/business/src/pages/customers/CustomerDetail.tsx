@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, Button, Card, ConfirmDialog, EmptyState, IconButton, Menu, Skeleton, formatDate, formatMoney, useToast, type MenuItem } from '@aztrip/ui';
+import { Alert, Button, Card, ConfirmDialog, EmptyState, IconButton, Menu, Skeleton, formatDate, formatMoney, useToast, type MenuItem, Facts } from '@aztrip/ui';
 import type { CustomerBooking, CustomerOverview, Page, QuotationRow } from '@aztrip/api';
 import { errorMessage, isApiError } from '@aztrip/api';
-import { ArrowLeft, Banknote, CalendarCheck, Cake, FileText, Mail, MoreHorizontal, Pencil, Phone, Plus, StickyNote, Trash2, UserRound, Wallet } from 'lucide-react';
+import { ArrowLeft, Banknote, CalendarCheck, Cake, FileText, Mail, MoreHorizontal, Pencil, Phone, Plus, StickyNote, Trash2, UserRound, Wallet, Hash, CalendarClock } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { StatusPill } from '../../components/StatusPill';
@@ -107,7 +107,7 @@ function Detail({ c }: { c: CustomerOverview }) {
                 <ul className="border-t border-line">
                   {quotations.data.items.map((x) => (
                     <li key={x.id} className="flex cursor-pointer flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3 last:border-0 hover:bg-page-alt/60" onClick={() => nav(`/quotations/${x.id}`)}>
-                      <div className="min-w-0"><Link to={`/quotations/${x.id}`} className="block max-w-[320px] truncate font-medium text-fg hover:text-primary" onClick={(e) => e.stopPropagation()}>{x.title}</Link><p className="type-caption num text-muted">{x.code}{x.validUntil ? ` · ${formatDate(x.validUntil)} tarixinədək` : ''}</p></div>
+                      <div className="min-w-0"><Link to={`/quotations/${x.id}`} className="block max-w-[320px] truncate font-medium text-fg hover:text-primary" onClick={(e) => e.stopPropagation()}>{x.title}</Link><p className="type-caption num text-muted"><Facts items={[[Hash, x.code], [CalendarClock, x.validUntil ? `${formatDate(x.validUntil)} tarixinədək` : '']]} /></p></div>
                       <StatusPill size="sm" tone={quotationStatusLabels[x.status]?.tone}>{quotationStatusLabels[x.status]?.label ?? x.status}</StatusPill>
                     </li>
                   ))}

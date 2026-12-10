@@ -1,5 +1,6 @@
+import { UserRound, Clock } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, Button, Card, CardHeader, Checkbox, DescriptionList, EmptyState, Field, PageHeader, Select, Skeleton, Textarea, formatDateTime, useToast } from '@aztrip/ui';
+import { Alert, Button, Card, CardHeader, Checkbox, DescriptionList, EmptyState, Field, PageHeader, Select, Skeleton, Textarea, formatDateTime, useToast, Facts } from '@aztrip/ui';
 import { errorMessage } from '@aztrip/api';
 import { useState } from 'react';
 import { useParams } from 'react-router';
@@ -62,7 +63,7 @@ export function TicketPage() {
               <li key={m.id} className={`rounded-card border p-4 ${m.internal ? 'border-[#FDE68A] bg-[#FFFBEB]' : m.authorType === 'ADMIN' ? 'border-[#FED7AA] bg-[#FFF7ED]' : 'border-line bg-white'}`}>
                 <div className="flex flex-wrap items-baseline gap-x-2">
                   <p className="font-semibold text-fg">{m.authorName}</p>
-                  <span className="type-caption text-muted">{authorLabels[m.authorType] ?? m.authorType} · {formatDateTime(m.createdAt)}</span>
+                  <span className="type-caption text-muted"><Facts items={[[UserRound, authorLabels[m.authorType] ?? m.authorType], [Clock, formatDateTime(m.createdAt)]]} /></span>
                   {m.internal && <StatusPill tone="warning" size="sm">Daxili qeyd</StatusPill>}
                 </div>
                 <p className="type-p-body mt-1 whitespace-pre-line text-fg">{m.body}</p>

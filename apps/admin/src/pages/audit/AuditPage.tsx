@@ -1,5 +1,6 @@
+import { Box, Hash } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
-import { Card, DataTable, DatePicker, PageHeader, Pagination, SearchInput, Toolbar, formatDateTime, useDebounced, type Column } from '@aztrip/ui';
+import { Card, DataTable, DatePicker, PageHeader, Pagination, SearchInput, Toolbar, formatDateTime, useDebounced, type Column, Facts } from '@aztrip/ui';
 import type { Page } from '@aztrip/api';
 import { useState } from 'react';
 import { ExportButton } from '../../components/ExportButton';
@@ -19,7 +20,7 @@ export function AuditPage() {
   const columns: Column<AuditRow>[] = [
     { key: 'time', header: 'Vaxt', className: 'whitespace-nowrap', cell: (r) => <span className="num text-fg-2">{formatDateTime(r.createdAt)}</span> },
     { key: 'actor', header: 'Kim', cell: (r) => <div className="min-w-0 py-1.5"><p className="truncate font-semibold text-fg">{r.actorName ?? 'Sistem'}</p><p className="type-caption truncate text-muted">{r.actorType ? actorTypes[r.actorType] ?? r.actorType : ''}{r.companyName ? `, ${r.companyName}` : ''}</p></div> },
-    { key: 'action', header: 'Əməliyyat', cell: (r) => <div className="min-w-0"><p className="num truncate text-fg">{r.action}</p>{r.entityType && <p className="type-caption truncate text-muted">{r.entityType}{r.entityId ? ` · ${r.entityId}` : ''}</p>}</div> },
+    { key: 'action', header: 'Əməliyyat', cell: (r) => <div className="min-w-0"><p className="num truncate text-fg">{r.action}</p>{r.entityType && <p className="type-caption text-muted"><Facts items={[[Box, r.entityType], [Hash, r.entityId]]} /></p>}</div> },
     { key: 'detail', header: 'Təfərrüat', hideOnMobile: true, cell: (r) => <span className="line-clamp-2 break-words text-fg-2">{r.detail ?? '—'}</span> },
     { key: 'ip', header: 'IP', hideOnMobile: true, className: 'whitespace-nowrap', cell: (r) => <span className="num text-muted">{r.ip ?? '—'}</span> },
   ];

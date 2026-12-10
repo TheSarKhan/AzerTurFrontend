@@ -1,18 +1,21 @@
 import { Logo } from '@aztrip/brand';
 import { ChevronDown, Heart, Menu, User, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link, Outlet, useLocation } from 'react-router';
+import { Link, Outlet, useLocation, useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
+import { openAuth } from '../lib/authDialog';
 import { useFavorites } from '../lib/favorites';
+import { AuthDialog, AuthLink } from './AuthDialog';
+import { UserMenu } from './UserMenu';
 
 function Header() {
   const [menu, setMenu] = useState(false);
   const { ids } = useFavorites();
   const { me } = useAuth();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   useEffect(() => {
     setMenu(false);
-  }, [pathname]);
+  }, [pathname, search]);
   return (
     <header className="site-header">
       <div className="shell header-inner">
@@ -23,7 +26,7 @@ function Header() {
           <Link to="/tours">Turlar</Link>
           <Link to="/destinations">İstiqamətlər</Link>
           <Link to="/companies">Şirkətlər</Link>
-          <Link to="/travel-request">Səyahət sorğusu</Link>
+          <Link to="/partners">Şirkət qeydiyyatı</Link>
         </nav>
         <div className="header-actions">
           <span className="language">
@@ -33,12 +36,14 @@ function Header() {
             <Heart size={21} />
             {ids.length > 0 && <span>{ids.length}</span>}
           </Link>
-          <Link className="header-icon" to="/account" aria-label={me ? 'Hesabım' : 'Giriş'} title={me ? me.user.fullName : 'Giriş'}>
-            <User size={21} />
-          </Link>
-          <Link className="partner-link" to="/partners">
-            Biznes üçün
-          </Link>
+          {me ? (
+            <UserMenu />
+          ) : (
+            <AuthLink className="header-icon header-account-small" aria-label="Daxil ol" title="Daxil ol">
+              <User size={21} />
+            </AuthLink>
+          )}
+          {!me && <AuthLink className="header-signup">Giriş et / Qeydiyyatdan keç</AuthLink>}
           <button className="menu-button" onClick={() => setMenu(!menu)} aria-label={menu ? 'Menyunu bağla' : 'Menyunu aç'}>
             {menu ? <X /> : <Menu />}
           </button>
@@ -51,11 +56,13 @@ function Header() {
           <Link to="/tours?category=INTERNATIONAL_TOUR">Xarici turlar</Link>
           <Link to="/destinations">İstiqamətlər</Link>
           <Link to="/companies">Şirkətlər</Link>
-          <Link to="/travel-request">Səyahət sorğusu</Link>
-          <Link to="/compare">Müqayisə</Link>
-          <Link to="/account">{me ? 'Hesabım' : 'Giriş və qeydiyyat'}</Link>
+          {me ? (
+            <Link to="/account">Hesabım</Link>
+          ) : (
+            <AuthLink onClick={() => setMenu(false)}>Giriş et / Qeydiyyatdan keç</AuthLink>
+          )}
           <Link to="/favorites">Seçilmişlər</Link>
-          <Link to="/partners">Biznes üçün</Link>
+          <Link to="/partners">Şirkət qeydiyyatı</Link>
         </nav>
       )}
     </header>
@@ -82,11 +89,9 @@ function Footer() {
           <strong>AzTrip</strong>
           <Link to="/destinations">İstiqamətlər</Link>
           <Link to="/companies">Şirkətlər</Link>
-          <Link to="/compare">Müqayisə</Link>
-          <Link to="/travel-request">Səyahət sorğusu</Link>
           <Link to="/favorites">Seçilmişlər</Link>
-          <Link to="/account">Hesabım</Link>
-          <Link to="/partners">Biznes üçün</Link>
+          <AuthLink>Hesabım</AuthLink>
+          <Link to="/partners">Şirkət qeydiyyatı</Link>
         </div>
         <div>
           <strong>Kömək</strong>
@@ -108,14 +113,30 @@ function Footer() {
 
 export function Layout() {
   const { pathname } = useLocation();
+  const fullScreen = pathname === '/partners';
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [pathname]);
+  // the business panel has no sign-in page of its own, it sends people here
+  const [params, setParams] = useSearchParams();
+  const signin = params.has('signin');
+  useEffect(() => {
+    if (!signin) return;
+    openAuth({ switching: true });
+    setParams(
+      (p) => {
+        p.delete('signin');
+        return p;
+      },
+      { replace: true },
+    );
+  }, [signin, setParams]);
   return (
     <div className="market">
-      <Header />
+      {!fullScreen && <Header />}
+      <AuthDialog />
       <Outlet />
-      <Footer />
+      {!fullScreen && <Footer />}
     </div>
   );
 }

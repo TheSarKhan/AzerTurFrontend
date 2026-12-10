@@ -7,6 +7,7 @@ import { api, B } from '../../../lib/api';
 import { mealPlans } from '../../../lib/labels';
 import { fileUrl, useCategories, useCities, useCountries, useCurrencies } from '../../../lib/reference';
 import { DepartureList } from './DepartureSection';
+import { HotelField } from './HotelField';
 import { RoomsDialog } from './RoomsDialog';
 
 const num = (v: string): number | null => (v.trim() === '' || Number.isNaN(Number(v)) ? null : Number(v));
@@ -84,6 +85,10 @@ export function StepOffer({ base, setBase }: StepProps) {
     <>
       <Lead title="Otel, uçuş və transfer" hint="İstəyə bağlıdır, amma müştəri qərarında çox kömək edir." />
       <div className="grid gap-x-5 gap-y-4 md:grid-cols-6">
+        <div className="flex flex-col gap-2 md:col-span-6">
+          <span className="type-label text-fg">Otel (şəkil və xəritə ilə)</span>
+          <HotelField hotelId={base.hotelId} countryId={base.countryId} cityId={base.cityId} onPick={(h) => setBase({ ...base, hotelId: h.id, hotelName: h.name, hotelStars: h.stars })} onClear={() => set('hotelId', null)} />
+        </div>
         <Field className="md:col-span-3" label="Otelin adı"><Input value={base.hotelName ?? ''} onChange={(e) => set('hotelName', txt(e.target.value))} /></Field>
         <Field className="md:col-span-1" label="Ulduz"><Select value={base.hotelStars ?? ''} onChange={(e) => set('hotelStars', num(e.target.value))}><option value="">Yoxdur</option>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}</Select></Field>
         <Field className="md:col-span-2" label="Qidalanma"><Select value={base.mealPlan ?? ''} onChange={(e) => set('mealPlan', txt(e.target.value))}><option value="">Göstərilməyib</option>{mealPlans.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></Field>
@@ -110,6 +115,12 @@ export function StepPricing({ base, setBase, tour, onTour, locked }: StepProps &
         <Field label="Endirim" helper={tour.minPrice !== null && base.discountPercent ? `Ən aşağı qiymət: ${formatMoney(tour.minPrice, base.currency)}` : undefined}><Input type="number" min={0} max={99} value={base.discountPercent ?? 0} onChange={(e) => set('discountPercent', num(e.target.value) ?? 0)} suffix="%" /></Field>
         <Button variant="secondary" iconStart={<BedDouble size={18} />} onClick={() => setRooms(true)} disabled={locked}>Otaq növləri ({tour.rooms.length})</Button>
       </div>
+      {base.priceMode !== 'PER_PACKAGE' && (
+        <div className="mb-5 grid items-start gap-x-5 gap-y-4 md:grid-cols-2">
+          <Field label="Uşaq qiyməti (2–11 yaş)" helper="Seçilən variantın böyük qiymətinin faizi. Boşdursa tam qiymət."><Input type="number" min={0} max={100} value={base.childPercent ?? ''} onChange={(e) => set('childPercent', num(e.target.value))} suffix="%" /></Field>
+          <Field label="Körpə qiyməti (0–1 yaş)" helper="Seçilən variantın böyük qiymətinin faizi. Boşdursa pulsuz."><Input type="number" min={0} max={100} value={base.infantPercent ?? ''} onChange={(e) => set('infantPercent', num(e.target.value))} suffix="%" /></Field>
+        </div>
+      )}
       <DepartureList tour={tour} onChange={onTour} locked={locked} />
       {rooms && <RoomsDialog tour={tour} open onClose={() => setRooms(false)} onSaved={onTour} />}
     </>
@@ -117,7 +128,7 @@ export function StepPricing({ base, setBase, tour, onTour, locked }: StepProps &
 }
 
 // 5 ------------------------------------------------------------------
-export function StepProgram({ days, setDays, optional }: { days: Day[]; setDays: (d: Day[]) => void; optional: boolean }) {
+export function StepProgram({ days, setDays }: { days: Day[]; setDays: (d: Day[]) => void }) {
   const [sel, setSel] = useState(0);
   const idx = Math.min(sel, Math.max(days.length - 1, 0));
   const cur = days[idx];
@@ -125,7 +136,7 @@ export function StepProgram({ days, setDays, optional }: { days: Day[]; setDays:
   const add = () => { setDays([...days, { title: '', description: '', meals: '' }]); setSel(days.length); };
   return (
     <>
-      <Lead title="Gün-gün proqram" hint={optional ? 'Ekskursiya üçün məcburi deyil, amma proqram etibarı artırır.' : 'Hər gün üçün başlıq və qısa təsvir.'} />
+      <Lead title="Gün-gün proqram" hint="Hər gün üçün başlıq və qısa təsvir." />
       {days.length === 0 ? (
         <div className="rounded-card border border-dashed border-line-input p-8 text-center">
           <p className="type-p-body mb-4 text-fg-2">Hələlik proqram yoxdur.</p>

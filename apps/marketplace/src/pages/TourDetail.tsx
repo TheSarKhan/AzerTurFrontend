@@ -1,27 +1,51 @@
 import { useQuery } from '@tanstack/react-query';
+import { Facts } from '../components/Facts';
 import { errorMessage, isApiError } from '@aztrip/api';
-import { BedDouble, Building2, Check, Clock, GitCompareArrows, Heart, Image as ImageIcon, MapPin, Plane, ShieldCheck, Users, X } from 'lucide-react';
+import { BedDouble, Building2, Bus, CalendarDays, Check, Clock, Heart, Image as ImageIcon, Luggage, MapPin, Maximize2, Plane, ShieldCheck, Utensils, X, Tag, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
+import '../styles/tour-detail.css';
 import { Link, useNavigate, useParams } from 'react-router';
+import { useAuth } from '../auth/AuthContext';
+import { HotelInfo, hasHotelInfo } from '../components/HotelInfo';
+import { RoomList } from '../components/RoomList';
 import { PriceBreakdown, SelectionFields } from '../components/SelectionPanel';
 import { TourGrid } from '../components/TourCard';
 import { Crumb, Dialog, Empty, ErrorBox, Notice, Photo, Skeleton, useTitle } from '../components/ui';
 import { api, fileUrl, P } from '../lib/api';
-import { useCompare } from '../lib/compare';
+import { openAuth } from '../lib/authDialog';
 import { useFavorites } from '../lib/favorites';
-import { duration, mealLabel, money, placeLabel } from '../lib/format';
-import { saveSelection, useQuote, useSelection } from '../lib/selection';
+import { Flag } from '../components/Flag';
+import { dateLong, duration, mealLabel, money, placeLabel } from '../lib/format';
+import { roomPrice, saveSelection, useQuote, useSelection } from '../lib/selection';
 import type { TourCardData, TourDetailData } from '../lib/types';
+
+/** The photo card takes the shape of the photo itself (from a tall story poster to a 4:3 landscape), so nothing is cut off. */
+function TourPhoto({ tour, onOpen }: { tour: TourDetailData; onOpen: () => void }) {
+  const first = tour.media[0];
+  if (!first)
+    return (
+      <div className="tour-photo">
+        <Photo category={tour.category} eager />
+      </div>
+    );
+  return (
+    <button type="button" className="tour-photo" onClick={onOpen} aria-label="Tur şəkillərini aç">
+      <img src={fileUrl(first.fileId) ?? ''} alt={first.alt ?? ''} />
+      <span>
+        {tour.media.length > 1 ? <><ImageIcon size={15} />{tour.media.length} foto</> : <><Maximize2 size={15} />Şəkli böyüt</>}
+      </span>
+    </button>
+  );
+}
 
 function Loaded({ tour }: { tour: TourDetailData }) {
   const nav = useNavigate();
+  const { status } = useAuth();
   const [sel, setSel] = useSelection(tour);
   const { quote, loading, error } = useQuote(tour, sel);
   const [gallery, setGallery] = useState(false);
   const fav = useFavorites();
-  const compare = useCompare();
   const similar = useQuery({ queryKey: ['similar', tour.slug], queryFn: () => api.get<TourCardData[]>(`${P}/tours/${tour.slug}/similar`) });
-  const international = tour.categoryCode === 'INTERNATIONAL_TOUR';
   const card: TourCardData = {
     id: tour.id, slug: tour.slug, title: tour.title, category: tour.category, country: tour.country, city: tour.city, durationDays: tour.durationDays, durationNights: tour.durationNights,
     hotelName: tour.hotelName, hotelStars: tour.hotelStars, mealPlan: tour.mealPlan, companyName: tour.company.name, companySlug: tour.company.slug, companyLogoFileId: tour.company.logoFileId,
@@ -31,91 +55,82 @@ function Loaded({ tour }: { tour: TourDetailData }) {
   const saved = fav.has(tour.id);
   const soldOut = !tour.departures.some((d) => d.available > 0);
   const media = tour.media;
+  const hotels = tour.rooms.filter((r) => r.stars).length;
+  const hotel = tour.hotelName ? `${tour.hotelName}${tour.hotelStars ? `, ${tour.hotelStars} ulduz` : ''}` : hotels > 1 ? `${hotels} otel arasından seçim` : null;
+  const transfer = tour.transferIncluded ? tour.transferInfo ?? 'Transfer qiymətə daxildir' : null;
+  const keys = (
+    [
+      [BedDouble, 'Otel', hotel],
+      [Utensils, 'Qidalanma', tour.mealPlan ? mealLabel(tour.mealPlan) : null],
+      tour.flightInfo ? [Plane, 'Uçuş', tour.flightInfo] : [Bus, 'Nəqliyyat', transfer ?? 'Qiymətə daxil deyil'],
+      [Luggage, 'Baqaj', tour.baggageInfo],
+      [Bus, 'Transfer', tour.flightInfo ? transfer : null],
+      [MapPin, 'Yola düşmə', tour.departurePoint],
+    ] as [LucideIcon, string, string | null][]
+  ).filter((k): k is [LucideIcon, string, string] => Boolean(k[2]));
+  const terms = tour.paymentTerms && tour.cancellationTerms ? 'Ödəniş və ləğv şərtləri' : tour.paymentTerms ? 'Ödəniş şərtləri' : 'Ləğv şərtləri';
   const go = () => {
     saveSelection(tour.slug, sel);
-    nav(`/booking/${tour.slug}`);
+    const next = `/booking/${tour.slug}`;
+    // signed out: ask right here, on the tour, and continue to the booking afterwards
+    if (status === 'anonymous') openAuth({ next, reason: 'Rezervasiya üçün daxil ol və ya hesab yarat. Seçimlərin saxlanılıb.' });
+    else nav(next);
   };
   const total = quote ? money(quote.total, quote.currency) : '';
+  // the headline follows the chosen hotel and date, so it always agrees with the adult line of the total below
+  const adultPrice = roomPrice(tour, sel.departureId, sel.roomId ?? '') ?? tour.price;
 
   return (
     <main className="shell page-content tour-page">
       <Crumb items={[['Turlar', '/tours'], [tour.city ?? tour.country]]} />
-      <div className="tour-header">
-        <div>
-          <div className="tour-place">
-            <MapPin size={16} />
-            {placeLabel(tour.city, tour.country)}
-          </div>
-          <h1>{tour.title}</h1>
-          <p>
-            {tour.category} / {duration(tour.durationDays, tour.durationNights)}
-          </p>
-        </div>
-        <div className="tour-actions">
-          <button className="outline" onClick={() => fav.toggle(card)} aria-pressed={saved}>
-            <Heart size={18} fill={saved ? 'currentColor' : 'none'} />
-            {saved ? 'Yadda saxlanılıb' : 'Yadda saxla'}
-          </button>
-          <button className="outline" onClick={() => compare.toggle(tour.slug)} aria-pressed={compare.has(tour.slug)}>
-            <GitCompareArrows size={18} />
-            {compare.has(tour.slug) ? 'Müqayisədədir' : 'Müqayisə et'}
-          </button>
-        </div>
-      </div>
-
-      <div className={`tour-gallery ${media.length >= 3 ? '' : media.length === 2 ? 'two' : 'one'}`}>
-        {media.length === 0 ? (
-          <button className="gallery-main" onClick={() => setGallery(true)} aria-label="Foto">
-            <Photo category={tour.category} eager />
-          </button>
-        ) : (
-          media.slice(0, 3).map((m, i) => (
-            <button key={m.id} className={i === 0 ? 'gallery-main' : 'gallery-small'} onClick={() => setGallery(true)} aria-label={m.alt ?? `Foto ${i + 1}`}>
-              <img src={fileUrl(m.fileId) ?? ''} alt={m.alt ?? ''} loading={i === 0 ? 'eager' : 'lazy'} />
-              {i === Math.min(media.length, 3) - 1 && media.length > 3 && <span className="gallery-more">+{media.length - 3} foto</span>}
-            </button>
-          ))
-        )}
-      </div>
-
       <div className="tour-layout">
         <div className="tour-content">
+          <div className="tour-intro">
+            <TourPhoto tour={tour} onOpen={() => setGallery(true)} />
+            <div className="tour-title">
+              <h1>{tour.title}</h1>
+              <div className="tour-place">
+                <Flag country={tour.country} fallback={<MapPin size={16} />} />
+                {placeLabel(tour.city, tour.country)}
+              </div>
+              <Facts
+                items={[
+                  [Tag, tour.category],
+                  [Clock, duration(tour.durationDays, tour.durationNights)],
+                  [CalendarDays, tour.departures[0] && dateLong(tour.departures[0].departureDate)],
+                ]}
+              />
+            </div>
+            <div className="tour-lead">
+              {tour.summary && <p>{tour.summary}</p>}
+              <div className="tour-keys">
+                {keys.map(([Icon, title, text]) => (
+                  <div key={title}>
+                    <Icon size={20} />
+                    <div>
+                      <strong>{title}</strong>
+                      <span>{text}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
           <section className="tour-section" id="overview-tour">
             <h2>Tur haqqında</h2>
             <p>{tour.description ?? tour.summary}</p>
-            <div className="tour-highlights">
-              <div><Clock size={21} /><span>Müddət<strong>{duration(tour.durationDays, tour.durationNights)}</strong></span></div>
-              <div><MapPin size={21} /><span>İstiqamət<strong>{tour.city ?? tour.country}</strong></span></div>
-              <div><Users size={21} /><span>Tur növü<strong>{tour.category}</strong></span></div>
-            </div>
           </section>
 
-          {(tour.hotelName || tour.mealPlan || tour.flightInfo || tour.transferIncluded) && (
-            <section className="tour-section" id="hotel-flight">
-              <h2>Otel və nəqliyyat</h2>
-              <div className="info-grid">
-                {(tour.hotelName || tour.mealPlan) && (
-                  <div className="info-tile">
-                    <BedDouble size={22} />
-                    <div>
-                      <strong>Yerləşmə</strong>
-                      <p>{tour.hotelName ? `${tour.hotelName}${tour.hotelStars ? `, ${tour.hotelStars} ulduz` : ''}` : 'Otel göstərilməyib'}</p>
-                      <span>{mealLabel(tour.mealPlan)}</span>
-                    </div>
-                  </div>
-                )}
-                <div className="info-tile">
-                  <Plane size={22} />
-                  <div>
-                    <strong>{international ? 'Uçuş' : 'Nəqliyyat'}</strong>
-                    <p>{tour.flightInfo ?? (tour.transferIncluded ? tour.transferInfo ?? 'Transfer qiymətə daxildir' : 'Nəqliyyat qiymətə daxil deyil')}</p>
-                    {tour.baggageInfo && <span>{tour.baggageInfo}</span>}
-                    {tour.departurePoint && <span>Yola düşmə: {tour.departurePoint}</span>}
-                  </div>
-                </div>
-              </div>
+          {/* the tour's own hotel; hotels offered as choices are shown in the list below */}
+          {tour.hotels.filter((h) => !tour.rooms.some((r) => r.hotelId === h.id)).filter(hasHotelInfo).map((h) => (
+            <section className="tour-section" key={h.id}>
+              <h2>{h.name}</h2>
+              <HotelInfo hotel={h} />
             </section>
-          )}
+          ))}
+
+          {tour.rooms.length > 1 && <RoomList tour={tour} value={sel} onChange={setSel} />}
 
           {tour.itinerary.length > 0 && (
             <section className="tour-section" id="itinerary">
@@ -138,24 +153,29 @@ function Loaded({ tour }: { tour: TourDetailData }) {
             <section className="tour-section" id="included">
               <h2>Qiymətə daxil olanlar</h2>
               <div className="included-grid">
-                <div>
-                  <h3>Daxildir</h3>
-                  {tour.included.map((t) => <p key={t}><Check size={17} />{t}</p>)}
-                </div>
-                <div>
-                  <h3>Daxil deyil</h3>
-                  {tour.excluded.map((t) => <p key={t}><X size={17} />{t}</p>)}
-                </div>
+                {tour.included.length > 0 && (
+                  <div className="is-included">
+                    <h3>Daxildir</h3>
+                    {tour.included.map((t) => <p key={t}><Check size={17} />{t}</p>)}
+                  </div>
+                )}
+                {tour.excluded.length > 0 && (
+                  <div className="is-excluded">
+                    <h3>Daxil deyil</h3>
+                    {tour.excluded.map((t) => <p key={t}><X size={17} />{t}</p>)}
+                  </div>
+                )}
               </div>
             </section>
           )}
 
-          <section className="tour-section" id="conditions">
-            <h2>Ödəniş və ləğv şərtləri</h2>
-            {tour.paymentTerms && <p><strong>Ödəniş: </strong>{tour.paymentTerms}</p>}
-            {tour.cancellationTerms && <p style={{ marginTop: 8 }}><strong>Ləğv: </strong>{tour.cancellationTerms}</p>}
-            <Notice>Onlayn ödəniş yoxdur. Sorğunuz şirkətin təsdiqini gözləyir, ödəniş birbaşa şirkətə edilir.</Notice>
-          </section>
+          {(tour.paymentTerms || tour.cancellationTerms) && (
+            <section className="tour-section" id="conditions">
+              <h2>{terms}</h2>
+              {tour.paymentTerms && <p><strong>Ödəniş: </strong>{tour.paymentTerms}</p>}
+              {tour.cancellationTerms && <p style={{ marginTop: 8 }}><strong>Ləğv: </strong>{tour.cancellationTerms}</p>}
+            </section>
+          )}
 
           <section className="tour-section">
             <h2>Tur təşkilatçısı</h2>
@@ -171,11 +191,9 @@ function Loaded({ tour }: { tour: TourDetailData }) {
         </div>
 
         <aside className="reservation-panel">
-          <span className="price-caption">Qiymət / {tour.priceMode === 'PER_PACKAGE' ? 'paket' : 'nəfər'}</span>
-          <strong className="headline-price">
-            {money(tour.price, tour.currency)}
-            <small> başlayan</small>
-          </strong>
+          <div className="reservation-heading"><span className="price-caption">{tour.priceMode === 'PER_PACKAGE' ? 'Bir paket üçün' : 'Bir böyük üçün'}</span>
+          <strong className="headline-price">{money(adultPrice, tour.currency)}</strong>
+          </div>
           {soldOut ? (
             <Notice>Bu tur üçün hazırda boş yer yoxdur. Digər tarixlər üçün şirkətlə əlaqə saxlamaq üçün sorğu yarada bilərsiniz.</Notice>
           ) : (
@@ -188,9 +206,12 @@ function Loaded({ tour }: { tour: TourDetailData }) {
                   Rezervasiya sorğusu
                 </button>
               )}
-              <p className="panel-footnote">Sorğu təsdiq demək deyil. Ödəniş birbaşa şirkətə edilir.</p>
             </>
           )}
+          <button className="outline full panel-save" onClick={() => fav.toggle(card)} aria-pressed={saved}>
+            <Heart size={18} fill={saved ? 'currentColor' : 'none'} />
+            {saved ? 'Yadda saxlanılıb' : 'Yadda saxla'}
+          </button>
         </aside>
       </div>
 
@@ -237,7 +258,7 @@ export function TourDetailPage() {
     return (
       <main className="shell page-content tour-page">
         <Skeleton style={{ height: 24, width: 260, marginBottom: 16 }} />
-        <Skeleton style={{ height: 340, borderRadius: 16 }} />
+        <Skeleton style={{ height: 300, borderRadius: 16 }} />
       </main>
     );
   if (isApiError(tour.error) && tour.error.status === 404) return <main className="shell page-content"><Empty image="error-404" title="Tur tapılmadı" copy="Bu elan silinib və ya hazırda yayımda deyil." to="/tours" action="Bütün turlara bax" /></main>;

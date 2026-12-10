@@ -1,7 +1,8 @@
+import { DateField, dayFromToday } from '../components/DateField';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { LayoutGrid, List, Search, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { TourGrid, TourGridSkeleton } from '../components/TourCard';
 import { Crumb, Dialog, Empty, ErrorBox, useTitle } from '../components/ui';
 import { api, P } from '../lib/api';
@@ -97,9 +98,6 @@ export function ToursPage() {
               </button>
             </div>
           )}
-          <p className="results-count" style={{ textAlign: 'center' }}>
-            Axtardığını tapmadın? <Link to="/travel-request" style={{ textDecoration: 'underline' }}>Səyahət sorğusu yarat</Link>
-          </p>
         </>
       )}
 
@@ -129,7 +127,7 @@ export function ToursPage() {
             <label>Maksimum qiymət (₼)<input type="number" min="0" value={draft.max} onChange={(e) => setDraft({ ...draft, max: e.target.value })} /></label>
           </div>
           <div className="form-columns">
-            <label>Tarixdən başlayaraq<input type="date" min={new Date().toISOString().slice(0, 10)} value={draft.date} onChange={(e) => setDraft({ ...draft, date: e.target.value })} /></label>
+            <label>Tarixdən başlayaraq<DateField label="Tarixdən başlayaraq" min={dayFromToday()} value={draft.date} onChange={(date) => setDraft((d) => ({ ...d, date }))} /></label>
             <label>
               Müddət
               <select value={draft.duration} onChange={(e) => setDraft({ ...draft, duration: e.target.value })}>

@@ -150,7 +150,7 @@ export function ServicesPage() {
   const data = list.data;
   return (
     <>
-      <PageHeader title="Xidmətlər" description="Marketplace-də satdığınız turlar və ekskursiyalar." breadcrumbs={[{ label: 'İdarə paneli', to: '/' }, { label: 'Xidmətlər' }]} actions={can('services.create') && <Button iconStart={<Plus size={18} />} onClick={() => setCreating(true)}>Yeni xidmət</Button>} />
+      <PageHeader title="Xidmətlər" description="Marketplace-də satdığınız turlar." breadcrumbs={[{ label: 'İdarə paneli', to: '/' }, { label: 'Xidmətlər' }]} actions={can('services.create') && <Button iconStart={<Plus size={18} />} onClick={() => setCreating(true)}>Yeni xidmət</Button>} />
 
       {!approved && (
         <Alert className="mb-6" tone="info" title="Şirkət təsdiqlənməyib">Elan yaradıb qaralama kimi saxlaya bilərsiniz. Yayımlamaq üçün şirkət qeydiyyatı təsdiqlənməlidir.</Alert>

@@ -1,12 +1,13 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { Facts } from '../components/Facts';
 import { EMAIL_HINT, emailIssue, errorMessage } from '@aztrip/api';
-import { ChevronRight } from 'lucide-react';
+import { Building2, ChevronRight, Hash, LogIn, Lock, Mail, Phone, SearchCheck, Send, UserRound, type LucideIcon, Scale } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router';
+import { JoinField, JoinShell } from '../components/Join';
 import { Crumb, Empty, useTitle } from '../components/ui';
-import { api, P } from '../lib/api';
+import { api, BUSINESS_URL, P } from '../lib/api';
 import { fieldErrors, phoneIssue } from '../lib/form';
-import { useCategories } from '../lib/queries';
 
 const FAQ: [string, string][] = [
   ['Rezervasiya necə işləyir?', 'Hesabınıza daxil olub tur üzrə sorğu göndərdikdən sonra şirkət məlumatları yoxlayır və sizinlə əlaqə saxlayır. Rezervasiya şirkət təsdiqlədikdən sonra dəqiqləşir.'],
@@ -151,7 +152,7 @@ export function PhotoCreditsPage() {
             {items.map((c) => (
               <li key={c.file}>
                 <a href={c.source} target="_blank" rel="noopener noreferrer">{c.title.replace(/\.[a-z]+$/i, '')}</a>
-                <span> / {c.author} / {c.license}</span>
+                <Facts items={[[UserRound, c.author], [Scale, c.license]]} />
               </li>
             ))}
           </ul>
@@ -161,77 +162,77 @@ export function PhotoCreditsPage() {
   );
 }
 
-const ACTIVITY: [string, string][] = [['TRAVEL_AGENCY', 'Turizm agentliyi'], ['TOUR_OPERATOR', 'Tur operatoru'], ['HOTEL', 'Otel'], ['TRANSPORT', 'Nəqliyyat'], ['GUIDE', 'Bələdçi'], ['OTHER', 'Digər']];
-const BUSINESS_URL: string = import.meta.env.VITE_BUSINESS_URL ?? 'https://business.aztrip.online';
+const PASSWORD_HINT = 'Parol ən azı 8 simvol olmalı, hərf və rəqəm ehtiva etməlidir';
 
+/** A company only asks to join; everything else is filled in after an admin lets it in. */
 export function PartnersPage() {
-  useTitle('Biznes üçün');
-  const categories = useCategories();
-  const [f, setF] = useState({ legalName: '', brandName: '', voen: '', activityType: '', fullName: '', email: '', phone: '', password: '' });
+  useTitle('Şirkət qeydiyyatı');
+  const [f, setF] = useState({ company: '', voen: '', fullName: '', phone: '', email: '', password: '' });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const register = useMutation({
-    mutationFn: () => api.post(`${P}/partners/register`, { ...f, voen: f.voen.trim(), categoryIds: [], phone: f.phone.trim() }),
-    onError: (e) => setErrors(fieldErrors(e)),
+  const apply = useMutation({
+    mutationFn: () => api.post(`${P}/partners/apply`, {
+      legalName: f.company.trim(), brandName: f.company.trim(), voen: f.voen.trim(), fullName: f.fullName.trim(),
+      phone: f.phone.trim(), email: f.email.trim(), password: f.password, categoryIds: [],
+    }),
+    onError: (e) => {
+      const fe = fieldErrors(e);
+      setErrors({ ...fe, ...(fe.legalName || fe.brandName ? { company: fe.legalName ?? fe.brandName } : {}) });
+    },
   });
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
   function submit(e: FormEvent) {
     e.preventDefault();
     const local: Record<string, string> = {};
-    for (const [k, label] of [['legalName', 'Rəsmi ad'], ['brandName', 'Brend adı'], ['fullName', 'Nümayəndənin adı'], ['email', 'E-poçt'], ['phone', 'Telefon']] as const) if (!f[k].trim()) local[k] = `${label} tələb olunur`;
-    if (f.phone && phoneIssue(f.phone)) local.phone = 'Telefon nömrəsi düzgün deyil';
-    if (emailIssue(f.email)) local.email = EMAIL_HINT;
-    if (f.password.length < 8) local.password = 'Parol ən azı 8 simvol olmalıdır';
+    if (!f.company.trim()) local.company = 'Şirkətin adı tələb olunur';
+    if (!/^\d{10}$/.test(f.voen.trim())) local.voen = 'VÖEN 10 rəqəmdən ibarət olmalıdır';
+    if (!f.fullName.trim()) local.fullName = 'Ad və soyad tələb olunur';
+    if (!f.phone.trim() || phoneIssue(f.phone)) local.phone = 'Telefon nömrəsi düzgün deyil';
+    if (!f.email.trim() || emailIssue(f.email)) local.email = EMAIL_HINT;
+    if (f.password.length < 8 || !/\d/.test(f.password) || !/\p{L}/u.test(f.password)) local.password = PASSWORD_HINT;
     setErrors(local);
-    if (Object.keys(local).length === 0) register.mutate();
+    if (Object.keys(local).length === 0) apply.mutate();
   }
-  void categories;
-  const field = (k: keyof typeof f, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
-    <label>{label}<input value={f[k]} onChange={set(k)} className={errors[k] ? 'invalid' : ''} {...props} />{errors[k] && <span className="form-error">{errors[k]}</span>}</label>
+  const field = (k: keyof typeof f, label: string, icon: LucideIcon, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
+    <JoinField label={label} icon={icon} value={f[k]} onChange={set(k)} error={errors[k]} {...props} />
   );
   return (
-    <main className="shell page-content">
-      <Crumb items={[['Biznes üçün']]} />
-      <div className="extra-hero">
-        <div>
-          <h1>Səyahət biznesini AzTrip ilə böyüt</h1>
-          <p>Təkliflərini təqdim et və müştəri sorğularını bir yerdə idarə et.</p>
-          <a href="#partner-form" className="primary">Şirkət qeydiyyatı</a>
+    <JoinShell
+      tone="navy"
+      image="onboarding-business"
+      title="Şirkətinizi AzTrip-ə qoşun"
+      text="Rezervasiyaları, müştəriləri, təklifləri və maliyyəni bir paneldən idarə edin."
+      numbered
+      points={[[Send, 'Müraciət göndərin'], [SearchCheck, 'Komandamız müraciəti yoxlayır'], [LogIn, 'Panelə daxil olub işə başlayın']]}
+    >
+      {apply.isSuccess ? (
+        <div className="join-done" role="status">
+          
+          <h1>Müraciətiniz göndərildi</h1>
+          <p>Komandamız müraciəti yoxlayacaq. Təsdiqləndikdən sonra {f.email.trim()} və seçdiyiniz parolla şirkət panelinə daxil ola bilərsiniz.</p>
+          <a className="join-submit" href={`${BUSINESS_URL}/login`}>Şirkət girişi</a>
         </div>
-        <img src="/illustrations/onboarding-business.webp" alt="" />
-      </div>
-      <div className="extra-section" id="partner-form">
-        <h2>Şirkət məlumatları</h2>
-        {register.isSuccess ? (
-          <div className="inline-message">
-            <strong>Qeydiyyat tamamlandı</strong>
-            <p>Hesabınız yaradıldı. Business panelinə daxil olub şirkət profilini və sənədləri tamamlayın, sonra şirkətiniz yoxlamaya göndərilir.</p>
-            <a className="primary" href={BUSINESS_URL} style={{ marginTop: 12, display: 'inline-block' }}>Business panelinə keç</a>
-          </div>
-        ) : (
-          <form className="request-form partner-form" onSubmit={submit} noValidate>
-            <div className="form-columns">
-              {field('legalName', 'Rəsmi şirkət adı')}
-              {field('brandName', 'Brend adı')}
-              {field('voen', 'VÖEN', { inputMode: 'numeric' })}
-              <label>
-                Fəaliyyət növü
-                <select value={f.activityType} onChange={set('activityType')}>
-                  <option value="">Seçin</option>
-                  {ACTIVITY.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                </select>
-              </label>
-              {field('fullName', 'Nümayəndənin adı')}
-              {field('email', 'E-poçt', { type: 'email', autoComplete: 'email' })}
-              {field('phone', 'Telefon', { type: 'tel', placeholder: '+994 50 123 45 67' })}
-              {field('password', 'Parol (ən azı 8 simvol)', { type: 'password', autoComplete: 'new-password' })}
+      ) : (
+        <>
+          <h1>Şirkət qeydiyyatı</h1>
+          <p className="join-lead">Qısa müraciət göndərin, qalanını təsdiqdən sonra tamamlayarsınız.</p>
+          <form onSubmit={submit} noValidate>
+            <div className="join-grid">
+              {field('company', 'Şirkətin adı', Building2, { autoComplete: 'organization', placeholder: 'Şirkətinizin adı' })}
+              {field('voen', 'VÖEN', Hash, { inputMode: 'numeric', maxLength: 10, placeholder: '10 rəqəm' })}
+              {field('fullName', 'Ad və soyadınız', UserRound, { autoComplete: 'name', placeholder: 'Əlaqə şəxsi' })}
+              {field('phone', 'Telefon', Phone, { type: 'tel', placeholder: '+994 50 123 45 67', autoComplete: 'tel' })}
+              {field('email', 'E-poçt', Mail, { type: 'email', autoComplete: 'email', placeholder: 'ad@sirket.az' })}
+              {field('password', 'Parol', Lock, { type: 'password', autoComplete: 'new-password', placeholder: '8+ hərf və rəqəm' })}
             </div>
-            {register.isError && !Object.keys(errors).length && <p className="flow-error" role="alert">{errorMessage(register.error)}</p>}
-            <p className="form-disclaimer">Qeydiyyatdan sonra şirkətiniz AzTrip komandası tərəfindən yoxlanılır.</p>
-            <button className="primary" disabled={register.isPending}>{register.isPending ? 'Göndərilir...' : 'Qeydiyyatdan keç'}</button>
+            {apply.isError && !Object.keys(errors).length && <p className="flow-error" role="alert">{errorMessage(apply.error)}</p>}
+            <button className="join-submit" disabled={apply.isPending}>{apply.isPending ? 'Göndərilir...' : 'Müraciət göndər'}</button>
           </form>
-        )}
-      </div>
-    </main>
+          <div className="join-links">
+            <a className="join-company" href={`${BUSINESS_URL}/login`}>Artıq hesabınız var? Daxil olun</a>
+          </div>
+        </>
+      )}
+    </JoinShell>
   );
 }
 

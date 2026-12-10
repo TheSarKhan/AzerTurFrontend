@@ -42,3 +42,6 @@ export const AUTH = '/api/v1/auth';
 
 /** Public URL of an uploaded file (tour photos, logos). */
 export const fileUrl = (id: string | null | undefined): string | null => (id ? `${API_BASE}${P}/files/${id}` : null);
+
+/** The company panel lives on its own address. */
+export const BUSINESS_URL: string = import.meta.env.VITE_BUSINESS_URL ?? 'https://business.aztrip.online';

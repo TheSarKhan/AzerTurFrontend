@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { useFavorites } from '../lib/favorites';
 import { dateLong, duration, money, placeLabel } from '../lib/format';
 import type { TourCardData } from '../lib/types';
+import { Flag } from './Flag';
 import { Photo } from './ui';
 
 export function TourCard({ tour }: { tour: TourCardData }) {
@@ -19,13 +20,13 @@ export function TourCard({ tour }: { tour: TourCardData }) {
         <Heart size={20} fill={saved ? 'currentColor' : 'none'} />
       </button>
       <div className="listing-content">
-        <div className="listing-location">
-          <MapPin size={15} />
-          {placeLabel(tour.city, tour.country)}
-        </div>
         <Link className="listing-title" to={to}>
           {tour.title}
         </Link>
+        <div className="listing-location">
+          <Flag country={tour.country} fallback={<MapPin size={15} />} />
+          {placeLabel(tour.city, tour.country)}
+        </div>
         <div className="listing-meta">
           <span>
             <Clock size={15} />
@@ -43,7 +44,7 @@ export function TourCard({ tour }: { tour: TourCardData }) {
             <span>{tour.priceUnit === 'PERSON' ? 'nəfər üçün' : 'paket üçün'}</span>
             <strong>
               {tour.oldPrice ? <span className="listing-old">{money(tour.oldPrice, tour.currency)}</span> : null}
-              {money(tour.price, tour.currency)} <small>başlayan</small>
+              {money(tour.price, tour.currency)}
             </strong>
           </div>
           <Link to={to} className="card-link" aria-label={`${tour.title} ətraflı bax`}>

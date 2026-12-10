@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, CardHeader, ConfirmDialog, DataTable, DatePicker, DescriptionList, EmptyState, Field, Input, PageHeader, Skeleton, formatDate, formatDateTime, formatMoney, useToast, type Column } from '@aztrip/ui';
+import { Button, Card, CardHeader, ConfirmDialog, DataTable, DatePicker, DescriptionList, EmptyState, Field, Input, PageHeader, Skeleton, formatDate, formatDateTime, formatMoney, useToast, type Column, Facts } from '@aztrip/ui';
 import { errorMessage } from '@aztrip/api';
-import { Ban, Banknote, Send } from 'lucide-react';
+import { Ban, Banknote, Send, Clock, Hash } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { useAuth } from '../../auth/AuthProvider';
@@ -94,7 +94,7 @@ export function SettlementPage() {
             <CardHeader title="Ödənişlər" />
             {d.payments.length === 0 ? <EmptyState compact kind="empty" title="Ödəniş yoxdur" /> : (
               <ul className="divide-y divide-line">
-                {d.payments.map((p) => <li key={p.id} className="flex flex-wrap items-baseline gap-x-3 py-3"><span className="num font-semibold text-fg">{formatMoney(p.amount, s.currency)}</span><span className="type-caption text-muted">{formatDateTime(p.paidAt)}{p.reference ? ` · ${p.reference}` : ''}</span></li>)}
+                {d.payments.map((p) => <li key={p.id} className="flex flex-wrap items-baseline gap-x-3 py-3"><span className="num font-semibold text-fg">{formatMoney(p.amount, s.currency)}</span><span className="type-caption text-muted"><Facts items={[[Clock, formatDateTime(p.paidAt)], [Hash, p.reference]]} /></span></li>)}
               </ul>
             )}
           </Card>

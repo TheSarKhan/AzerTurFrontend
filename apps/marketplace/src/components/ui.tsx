@@ -59,14 +59,18 @@ export function Skeleton({ className = '', style }: { className?: string; style?
   return <div className={`skeleton ${className}`} style={style} aria-hidden="true" />;
 }
 
-const ILLUSTRATION: Record<string, string> = { 'Daxili turlar': 'category-domestic', 'Xarici turlar': 'category-international', 'Ekskursiyalar': 'category-excursion' };
+const ILLUSTRATION: Record<string, string> = { 'Daxili turlar': 'category-domestic', 'Xarici turlar': 'category-international' };
 export const fallbackFor = (category?: string) => `/illustrations/${(category && ILLUSTRATION[category]) || 'category-custom-tour'}.webp`;
 
 /** An uploaded photo; a tour without photos shows the artwork of its category instead of an empty box. */
 export function Photo({ fileId, category, alt = '', className, eager }: { fileId?: string | null; category?: string; alt?: string; className?: string; eager?: boolean }) {
   const [broken, setBroken] = useState(false);
   const src = fileId && !broken ? fileUrl(fileId) : null;
-  return <img className={className} src={src ?? fallbackFor(category)} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setBroken(true)} />;
+  const [tall, setTall] = useState(false);
+  return (
+    <img className={className} src={src ?? fallbackFor(category)} alt={alt} loading={eager ? 'eager' : 'lazy'} decoding="async" onError={() => setBroken(true)}
+      data-tall={tall || undefined} onLoad={(e) => setTall(Boolean(src) && e.currentTarget.naturalHeight > e.currentTarget.naturalWidth)} />
+  );
 }
 
 export function Dialog({ open, onClose, title, children, actions }: { open: boolean; onClose: () => void; title: string; children: ReactNode; actions?: ReactNode }) {

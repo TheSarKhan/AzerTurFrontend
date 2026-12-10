@@ -42,4 +42,5 @@ export const api = new ApiClient({
 });
 
 export const B = '/api/v1/business';
+export const MARKETPLACE_URL: string = import.meta.env.VITE_MARKETPLACE_URL ?? 'https://aztrip.online';
 export const P = '/api/v1/public';

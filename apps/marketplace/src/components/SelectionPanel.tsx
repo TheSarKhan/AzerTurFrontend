@@ -21,7 +21,7 @@ function Count({ label, value, min, max, onChange }: { label: string; value: num
   );
 }
 
-/** Departure, travellers and room: the same fields on the tour page and in step one of the booking. */
+/** Departure and travellers. The hotel or room type is picked from the cards in RoomList. */
 export function SelectionFields({ tour, value, onChange }: { tour: TourDetailData; value: Selection; onChange: (v: Selection) => void }) {
   return (
     <>
@@ -42,18 +42,6 @@ export function SelectionFields({ tour, value, onChange }: { tour: TourDetailDat
         <Count label="Uşaq (2–11 yaş)" value={value.children} min={0} max={MAX_CHILDREN} onChange={(children) => onChange({ ...value, children })} />
         <Count label="Körpə (0–1 yaş)" value={value.infants} min={0} max={Math.min(MAX_INFANTS, value.adults)} onChange={(infants) => onChange({ ...value, infants })} />
       </div>
-      {tour.rooms.length > 0 && (
-        <label className="flow-label">
-          Otaq növü
-          <select value={value.roomId ?? ''} onChange={(e) => onChange({ ...value, roomId: e.target.value || null })}>
-            {tour.rooms.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
     </>
   );
 }

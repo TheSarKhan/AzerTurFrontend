@@ -1,9 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Facts } from '../components/Facts';
 import { EMAIL_HINT, emailIssue, errorMessage, isApiError } from '@aztrip/api';
-import { ArrowRight, BedDouble, Building2, Check, Clock, Download, ShieldCheck } from 'lucide-react';
+import { ArrowRight, BedDouble, Building2, Check, Clock, Download, ShieldCheck, Hash, CircleDot, Users, CalendarDays, Wallet } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
+import { SignInGate } from '../components/AuthDialog';
 import { Crumb, Dialog, Empty, ErrorBox, Notice, Skeleton, useTitle } from '../components/ui';
 import { API_BASE, api, ME, P } from '../lib/api';
 import { fieldErrors, phoneIssue } from '../lib/form';
@@ -13,15 +15,10 @@ import { useCategories } from '../lib/queries';
 import type { RequesterView, TrackingView, TravelRequestCreated } from '../lib/types';
 
 // ------------------------------------------------------------------ travel request form
-/** Requests need an account, like bookings: send guests to sign in and bring them back to the same page. */
-function SignInFirst() {
-  const { pathname, search } = useLocation();
-  return <Navigate to={`/account?next=${encodeURIComponent(pathname + search)}`} replace />;
-}
-
 export function TravelRequestPage() {
   const { status } = useAuth();
-  if (status === 'anonymous') return <SignInFirst />;
+  // requests need an account, like bookings
+  if (status === 'anonymous') return <SignInGate title="Səyahət sorğusu" text="Sorğu göndərmək üçün daxil ol və ya hesab yarat." />;
   if (status === 'loading') return <main className="shell page-content"><Skeleton style={{ height: 320 }} /></main>;
   return <TravelRequestForm />;
 }
@@ -141,7 +138,7 @@ function TravelRequestForm() {
 // ------------------------------------------------------------------ offers of one request (guest link or account)
 export function RequestOffersPage({ account }: { account?: boolean }) {
   const { status } = useAuth();
-  if (status === 'anonymous') return <SignInFirst />;
+  if (status === 'anonymous') return <SignInGate title="Sorğunun təklifləri" text="Təklifləri görmək üçün hesabına daxil ol." />;
   if (status === 'loading') return <main className="shell page-content"><Skeleton style={{ height: 320 }} /></main>;
   return <RequestOffers account={account} />;
 }
@@ -169,9 +166,8 @@ function RequestOffers({ account }: { account?: boolean }) {
       <Crumb items={[['Səyahət sorğusu', '/travel-request'], [r.code]]} />
       <div className="offers-heading">
         <div>
-          <p className="flow-kicker">Sorğu {r.code} / {REQUEST_STATUS[r.status] ?? r.status}</p>
           <h1>{r.destination ? `${r.destination}: ` : ''}{r.category}</h1>
-          <p>{paxText(r.adults, r.children, r.infants)}{r.dateFrom ? ` / ${dateLong(r.dateFrom)}${r.dateTo ? ` – ${dateLong(r.dateTo)}` : ''}` : ''}{r.budgetMax ? ` / büdcə ${money(r.budgetMax, r.currency ?? 'AZN')}` : ''}</p>
+          <p><Facts items={[[Hash, r.code], [CircleDot, REQUEST_STATUS[r.status] ?? r.status], [Users, paxText(r.adults, r.children, r.infants)], [CalendarDays, r.dateFrom ? `${dateLong(r.dateFrom)}${r.dateTo ? ` – ${dateLong(r.dateTo)}` : ''}` : ''], [Wallet, r.budgetMax ? `büdcə ${money(r.budgetMax, r.currency ?? 'AZN')}` : '']]} /></p>
         </div>
         {offers.length > 1 && <button className="outline" onClick={() => setTable(!table)}>{table ? 'Kart görünüşü' : 'Cədvəldə müqayisə et'}</button>}
       </div>
@@ -261,7 +257,7 @@ export function OfferPage() {
   return (
     <main className="shell page-content">
       <Crumb items={[['Səyahət təklifi']]} />
-      <div className="extra-heading"><span className="extra-note">{o.brand.name} / {o.code}</span><h1>{o.title}</h1>{o.customerName && <p>Hörmətli {o.customerName}, sizin üçün hazırlanmış təklif.</p>}</div>
+      <div className="extra-heading"><h1>{o.title}</h1><p><Facts items={[[Building2, o.brand.name], [Hash, o.code]]} /></p>{o.customerName && <p>Hörmətli {o.customerName}, sizin üçün hazırlanmış təklif.</p>}</div>
       <div className="inline-actions" style={{ marginBottom: 20 }}><a className="outline" href={`${API_BASE}${P}/offers/${token}/pdf`} rel="noopener"><Download size={16} />Təklifi PDF kimi yüklə</a></div>
       {o.notes && <p style={{ marginBottom: 14 }}>{o.notes}</p>}
       <div className="offers-grid">
@@ -341,6 +337,13 @@ export function BookingStatus({ b, onCancel }: { b: TrackingView; onCancel?: (re
 }
 
 export function AccountBookingPage() {
+  const { status } = useAuth();
+  if (status === 'anonymous') return <SignInGate title="Rezervasiya" text="Rezervasiyanı görmək üçün hesabına daxil ol." />;
+  if (status === 'loading') return <main className="shell page-content"><Skeleton style={{ height: 240 }} /></main>;
+  return <AccountBooking />;
+}
+
+function AccountBooking() {
   const { id = '' } = useParams();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['me', 'booking', id], queryFn: () => api.get<TrackingView>(`${ME}/bookings/${id}`), retry: false });

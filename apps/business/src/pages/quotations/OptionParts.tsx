@@ -1,5 +1,5 @@
-import { Check, Minus, Plus } from 'lucide-react';
-import { cn } from '@aztrip/ui';
+import { Check, Minus, Plus, Clock, CalendarCheck } from 'lucide-react';
+import { cn, Facts } from '@aztrip/ui';
 
 // ---------------- dates and duration ----------------
 export function addDays(iso: string, n: number): string {
@@ -48,7 +48,7 @@ export function DurationPicker({ days, onChange, endLabel }: { days: number | nu
           <button type="button" aria-label="Bir gün artır" disabled={days !== null && days >= MAX_DAYS} onClick={() => set((days ?? 0) + 1)} className="flex size-10 items-center justify-center text-fg-2 hover:bg-page-alt disabled:opacity-40"><Plus size={16} /></button>
         </div>
       </div>
-      <p className="type-caption mt-1.5 text-muted">{days ? `${durationText(days)}${endLabel ? ` · bitmə: ${endLabel}` : ''}` : 'Gün sayını seçin. Müddət göstərmək məcburi deyil.'}</p>
+      <p className="type-caption mt-1.5 text-muted">{days ? <Facts items={[[Clock, durationText(days)], [CalendarCheck, endLabel ? `bitmə: ${endLabel}` : '']]} /> : 'Gün sayını seçin. Müddət göstərmək məcburi deyil.'}</p>
     </div>
   );
 }

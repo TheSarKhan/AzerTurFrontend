@@ -21,9 +21,9 @@ fi
 
 env="${1:-}"
 case "$env" in
-  test) api="https://testapi.aztrip.online"; business="https://testbusiness.aztrip.online" ;;
+  test) api="https://testapi.aztrip.online"; business="https://testbusiness.aztrip.online"; marketplace="https://test.aztrip.online" ;;
   # Until the cutover api.aztrip.online still belongs to the old product, so each Production site proxies /api on its own domain
-  prod) api=""; business="https://business.aztrip.online" ;;
+  prod) api=""; business="https://business.aztrip.online"; marketplace="https://aztrip.online" ;;
   *) echo "usage: $0 test|prod [app ...]" >&2; exit 2 ;;
 esac
 shift || true
@@ -36,7 +36,7 @@ release="$(date -u +%Y%m%d%H%M%S)-$(git rev-parse --short=7 HEAD)"
 
 for app in "${apps[@]}"; do
   echo "== $app -> $env (API: ${api:-same origin})"
-  VITE_API_URL="$api" VITE_BUSINESS_URL="$business" VITE_APP_ENV="$env" npm run build -w "@aztrip/$app"
+  VITE_API_URL="$api" VITE_BUSINESS_URL="$business" VITE_MARKETPLACE_URL="$marketplace" VITE_APP_ENV="$env" npm run build -w "@aztrip/$app"
   root="/var/www/aztrip/$env/$app"
   ssh_ "mkdir -p $root/releases/$release"
   rsync -a --delete -e "ssh $sshopts" "apps/$app/dist/" "$host:$root/releases/$release/"

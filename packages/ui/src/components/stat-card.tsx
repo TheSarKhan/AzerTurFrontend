@@ -20,7 +20,7 @@ export type StatTone = keyof typeof tints;
  */
 export function StatCard({ label, icon, tone = 'orange', value, format = (n) => String(n), delta, deltaGoodWhen = 'up', caption, spark, extra, loading, className }: {
   label: string; icon: ReactNode; tone?: StatTone; value: number | null; format?: (n: number) => string;
-  delta?: number | null; deltaGoodWhen?: 'up' | 'down'; caption?: string; spark?: number[]; extra?: ReactNode; loading?: boolean; className?: string;
+  delta?: number | null; deltaGoodWhen?: 'up' | 'down'; caption?: ReactNode; spark?: number[]; extra?: ReactNode; loading?: boolean; className?: string;
 }) {
   const t = tints[tone];
   const shown = useCountUp(value ?? 0);

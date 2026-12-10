@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Button, Card, CardHeader, Checkbox, DataTable, Field, Input, PageHeader, Select, useToast, type Column } from '@aztrip/ui';
-import { Pencil, Plus } from 'lucide-react';
+import { Button, Card, CardHeader, Checkbox, DataTable, Field, Input, PageHeader, Select, useToast, type Column, Facts } from '@aztrip/ui';
+import { Pencil, Plus, Languages } from 'lucide-react';
 import { useState } from 'react';
 import { FormDialog, num, useSubmit } from '../../components/FormDialog';
 import { StatusPill } from '../../components/StatusPill';
@@ -87,20 +87,20 @@ export function ReferencePage() {
   const countryName = (id: string) => countries.data?.find((c) => c.id === id)?.nameAz ?? '—';
 
   const catCols: Column<CategoryItem>[] = [
-    { key: 'n', header: 'Kateqoriya', cell: (c) => <div className="py-1.5"><p className="font-semibold text-fg">{c.nameAz}</p><p className="type-caption text-muted">{c.nameEn} · {c.nameRu}</p></div> },
+    { key: 'n', header: 'Kateqoriya', cell: (c) => <div className="py-1.5"><p className="font-semibold text-fg">{c.nameAz}</p><p className="type-caption text-muted"><Facts items={[[Languages, c.nameEn], [Languages, c.nameRu]]} /></p></div> },
     { key: 'mode', header: 'Rejim', hideOnMobile: true, cell: (c) => <span className="text-fg-2">{c.mode === 'CATALOG' ? 'Kataloq' : 'Sorğu əsaslı'}</span> },
     { key: 'st', header: 'Status', cell: (c) => active(c.active) },
     { key: 'a', header: '', align: 'right', cell: (c) => <Button size="sm" variant="secondary" iconStart={<Pencil size={14} />} onClick={() => setCat(c)}>Redaktə</Button> },
   ];
   const countryCols: Column<CountryItem>[] = [
-    { key: 'n', header: 'Ölkə', cell: (c) => <div className="py-1.5"><p className="font-semibold text-fg">{c.nameAz}</p><p className="type-caption text-muted">{c.nameEn} · {c.nameRu}</p></div> },
+    { key: 'n', header: 'Ölkə', cell: (c) => <div className="py-1.5"><p className="font-semibold text-fg">{c.nameAz}</p><p className="type-caption text-muted"><Facts items={[[Languages, c.nameEn], [Languages, c.nameRu]]} /></p></div> },
     { key: 'code', header: 'Kod', hideOnMobile: true, cell: (c) => <span className="num text-fg-2">{c.code}</span> },
     { key: 'st', header: 'Status', cell: (c) => active(c.active) },
     { key: 'a', header: '', align: 'right', cell: (c) => <Button size="sm" variant="secondary" iconStart={<Pencil size={14} />} onClick={() => setCountry(c)}>Redaktə</Button> },
   ];
   const cityRows = cities.data?.filter((c) => !countryFilter || c.countryId === countryFilter);
   const cityCols: Column<CityItem>[] = [
-    { key: 'n', header: 'Şəhər', cell: (c) => <div className="py-1.5"><p className="font-semibold text-fg">{c.nameAz}</p><p className="type-caption text-muted">{c.nameEn} · {c.nameRu}</p></div> },
+    { key: 'n', header: 'Şəhər', cell: (c) => <div className="py-1.5"><p className="font-semibold text-fg">{c.nameAz}</p><p className="type-caption text-muted"><Facts items={[[Languages, c.nameEn], [Languages, c.nameRu]]} /></p></div> },
     { key: 'country', header: 'Ölkə', hideOnMobile: true, cell: (c) => <span className="text-fg-2">{countryName(c.countryId)}</span> },
     { key: 'pop', header: 'Populyar', hideOnMobile: true, cell: (c) => <span className="text-fg-2">{c.popular ? 'Bəli' : 'Xeyr'}</span> },
     { key: 'st', header: 'Status', cell: (c) => active(c.active) },

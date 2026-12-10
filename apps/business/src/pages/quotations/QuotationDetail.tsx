@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, Button, Card, ConfirmDialog, Dialog, EmptyState, IconButton, Input, Menu, Skeleton, formatDate, formatDateTime, formatMoney, useToast, type MenuItem } from '@aztrip/ui';
+import { Alert, Button, Card, ConfirmDialog, Dialog, EmptyState, IconButton, Input, Menu, Skeleton, formatDate, formatDateTime, formatMoney, useToast, type MenuItem, Facts } from '@aztrip/ui';
 import type { QuotationOption, QuotationSendResult, QuotationView } from '@aztrip/api';
 import { errorMessage, isApiError } from '@aztrip/api';
-import { ArrowLeft, Check, Copy, CopyPlus, Download, ExternalLink, FileText, MessageCircle, MoreHorizontal, Pencil, Phone, Mail, Send, Trash2, Undo2, UserRound, Link2 } from 'lucide-react';
+import { ArrowLeft, Check, Copy, CopyPlus, Download, ExternalLink, FileText, MessageCircle, MoreHorizontal, Pencil, Phone, Mail, Send, Trash2, Undo2, UserRound, Link2, Clock, CalendarDays, Users, Hash, CalendarClock } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { StatusPill } from '../../components/StatusPill';
@@ -14,7 +14,7 @@ import { downloadQuotationPdf, offerMessage, previewQuotationPdf, whatsappLink }
 const SENT_STATES = ['SENT', 'VIEWED', 'ACCEPTED', 'REJECTED', 'CONVERTED'];
 
 function OptionCard({ o, currency, chosen }: { o: QuotationOption; currency: string; chosen: boolean }) {
-  const meta = [o.duration, o.startDate ? (o.endDate && o.endDate !== o.startDate ? `${formatDate(o.startDate)} – ${formatDate(o.endDate)}` : formatDate(o.startDate)) : null, o.travelers ? `${o.travelers} nəfər` : null].filter(Boolean);
+  const dates = o.startDate ? (o.endDate && o.endDate !== o.startDate ? `${formatDate(o.startDate)} – ${formatDate(o.endDate)}` : formatDate(o.startDate)) : null;
   return (
     <Card padded={false} className={`overflow-hidden ${chosen ? 'ring-2 ring-success' : ''}`}>
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line bg-[#FFF7ED] px-5 py-4">
@@ -24,7 +24,7 @@ function OptionCard({ o, currency, chosen }: { o: QuotationOption; currency: str
             {o.recommended && <StatusPill size="sm" tone="warning">Tövsiyə olunur</StatusPill>}
             {chosen && <StatusPill size="sm" tone="success">Müştəri bunu seçib</StatusPill>}
           </div>
-          {meta.length > 0 && <p className="type-caption mt-1 text-fg-2">{meta.join(' · ')}</p>}
+          {(o.duration || dates || o.travelers) && <p className="type-caption mt-1 text-fg-2"><Facts items={[[Clock, o.duration], [CalendarDays, dates], [Users, o.travelers ? `${o.travelers} nəfər` : '']]} /></p>}
         </div>
         <p className="num text-lg font-bold text-primary">{formatMoney(o.total, currency)}</p>
       </div>
@@ -159,7 +159,7 @@ function Detail({ q }: { q: QuotationView }) {
             <h1 className="type-p-title truncate text-fg">{q.title}</h1>
             <StatusPill tone={status?.tone}>{status?.label ?? q.status}</StatusPill>
           </div>
-          <p className="type-p-body mt-0.5 text-fg-2"><span className="num font-semibold">{q.code}</span> · {q.customerName}{q.validUntil ? ` · ${formatDate(q.validUntil)} tarixinədək etibarlıdır` : ''}</p>
+          <p className="type-p-body mt-0.5 text-fg-2"><Facts items={[[Hash, <span className="num font-semibold">{q.code}</span>], [UserRound, q.customerName], [CalendarClock, q.validUntil ? `${formatDate(q.validUntil)} tarixinədək etibarlıdır` : '']]} /></p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="secondary" iconStart={<FileText size={18} />} loading={preview.isPending} onClick={() => preview.mutate()}>PDF-ə bax</Button>

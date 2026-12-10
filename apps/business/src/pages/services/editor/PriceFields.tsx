@@ -39,7 +39,7 @@ export function PriceFields({ tour, prices, setPrices, error }: { tour: TourEdit
   return (
     <div className="border-t border-line pt-5">
             <h3 className="type-p-card mb-1 text-fg">Qiymətlər</h3>
-            <p className="type-p-body mb-4 text-fg-2">{perPackage ? 'Paket qiyməti seçilmiş otaq növü üçün də eyni olur.' : 'Böyük qiyməti məcburidir. Boş buraxılan uşaq qiyməti əlavə edilmir, körpə qiyməti boşdursa pulsuz sayılır.'}</p>
+            <p className="type-p-body mb-4 text-fg-2">{perPackage ? 'Paket qiyməti seçilmiş otaq növü üçün də eyni olur.' : 'Böyük qiyməti məcburidir. Uşaq və körpə qiymətini boş buraxsanız, turdakı faizlə hesablanır.'}</p>
             {error && <p role="alert" className="type-caption mb-3 text-danger">{error}</p>}
             <div className="grid gap-5 sm:grid-cols-3">
               {perPackage ? money('pkg', 'Paket', true) : <>{money('adult', 'Böyük', true)}{money('child', 'Uşaq (2–11 yaş)')}{money('infant', 'Körpə (0–1 yaş)')}</>}

@@ -195,6 +195,8 @@ export interface TourBase {
   currency: string;
   priceMode: 'PER_PERSON' | 'PER_PACKAGE' | null;
   discountPercent: number | null;
+  childPercent: number | null;
+  infantPercent: number | null;
   hotelName: string | null;
   hotelStars: number | null;
   mealPlan: string | null;
@@ -204,6 +206,27 @@ export interface TourBase {
   transferInfo: string | null;
   paymentTerms: string | null;
   cancellationTerms: string | null;
+  hotelId: string | null;
+}
+
+/** An entry of the shared hotel directory. */
+export interface Hotel {
+  id: string;
+  name: string;
+  cityId: string;
+  city: string;
+  stars: number | null;
+  address: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  photoFileIds: string[];
+  editable: boolean;
+}
+export interface HotelPlace {
+  name: string;
+  address: string;
+  latitude: number;
+  longitude: number;
 }
 
 export interface PriceRow {
@@ -236,6 +259,8 @@ export interface RoomView {
   name: string;
   capacity: number;
   description: string | null;
+  stars: number | null;
+  hotelId: string | null;
 }
 export interface ItineraryView {
   dayNumber: number;
@@ -279,6 +304,8 @@ export interface City {
   countryId: string;
   slug: string;
   nameAz: string;
+  latitude: number | null;
+  longitude: number | null;
 }
 export interface Currency {
   code: string;

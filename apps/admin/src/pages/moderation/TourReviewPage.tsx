@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, Button, Card, CardHeader, ConfirmDialog, DescriptionList, EmptyState, Field, PageHeader, Skeleton, Textarea, formatDate, formatMoney, useToast } from '@aztrip/ui';
+import { Alert, Button, Card, CardHeader, ConfirmDialog, DescriptionList, EmptyState, Field, PageHeader, Skeleton, Textarea, formatDate, formatMoney, useToast, Facts } from '@aztrip/ui';
 import type { Page } from '@aztrip/api';
 import { errorMessage } from '@aztrip/api';
-import { Ban, Check, Undo2, X } from 'lucide-react';
+import { Ban, Check, Undo2, X, PlaneTakeoff, MapPin, CalendarDays, Users } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useAuth } from '../../auth/AuthProvider';
@@ -94,7 +94,7 @@ export function TourReviewPage() {
           <DescriptionList items={[
             { label: 'Kateqoriya', value: dash(t.category) },
             { label: 'İstiqamət', value: dash([t.city, t.country].filter(Boolean).join(', ')) },
-            { label: 'Çıxış', value: dash([t.origin, t.departurePoint].filter(Boolean).join(' · ')) },
+            { label: 'Çıxış', value: t.origin || t.departurePoint ? <Facts items={[[PlaneTakeoff, t.origin], [MapPin, t.departurePoint]]} /> : dash(null) },
             { label: 'Müddət', value: t.durationDays ? `${t.durationDays} gün${t.durationNights ? ` / ${t.durationNights} gecə` : ''}` : dash(null) },
             { label: 'Qiymət', value: t.price !== null ? <span className="num">{formatMoney(t.price, t.currency)}{t.discountPercent ? ` (−${t.discountPercent}%)` : ''}</span> : dash(null) },
             { label: 'Otel', value: dash(t.hotelName ? `${t.hotelName}${t.hotelStars ? `, ${t.hotelStars}★` : ''}` : null) },
@@ -127,7 +127,7 @@ export function TourReviewPage() {
             <div><p className="type-label mb-2 text-fg-2">Daxil deyil</p>{t.excluded.length ? <ul className="list-disc pl-5 type-p-body text-fg">{t.excluded.map((x) => <li key={x}>{x}</li>)}</ul> : <p className="text-muted">Göstərilməyib</p>}</div>
           </div>
           <p className="type-label mb-2 mt-5 text-fg-2">Çıxış tarixləri</p>
-          {t.departures.length === 0 ? <p className="text-muted">Tarix əlavə edilməyib</p> : <ul className="type-p-body text-fg">{t.departures.slice(0, 8).map((d) => <li key={d.id}>{formatDate(d.departureDate)}{d.returnDate ? ` – ${formatDate(d.returnDate)}` : ''} · {d.available} yer</li>)}</ul>}
+          {t.departures.length === 0 ? <p className="text-muted">Tarix əlavə edilməyib</p> : <ul className="type-p-body text-fg">{t.departures.slice(0, 8).map((d) => <li key={d.id}><Facts items={[[CalendarDays, `${formatDate(d.departureDate)}${d.returnDate ? ` – ${formatDate(d.returnDate)}` : ''}`], [Users, `${d.available} yer`]]} /></li>)}</ul>}
         </Card>
       </div>
 

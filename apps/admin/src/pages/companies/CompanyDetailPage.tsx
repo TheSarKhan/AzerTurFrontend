@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, Button, Card, CardHeader, ConfirmDialog, DescriptionList, EmptyState, Field, PageHeader, Skeleton, Textarea, formatDateTime, useToast } from '@aztrip/ui';
+import { Alert, Button, Card, CardHeader, ConfirmDialog, DescriptionList, EmptyState, Field, PageHeader, Skeleton, Textarea, formatDateTime, useToast, Facts } from '@aztrip/ui';
 import type { BankAccount, CompanyDocument, CompanyHistoryItem } from '@aztrip/api';
 import { errorMessage } from '@aztrip/api';
-import { Ban, Check, FileText, MailCheck, Play, RotateCcw, Undo2, X } from 'lucide-react';
+import { Ban, Check, FileText, MailCheck, Play, RotateCcw, Undo2, X, Paperclip, Clock, UserRound, Coins, CreditCard, Globe } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { useParams } from 'react-router';
 import { useAuth } from '../../auth/AuthProvider';
@@ -155,7 +155,7 @@ export function CompanyDetailPage() {
                     <FileText size={20} className="shrink-0 text-muted" aria-hidden="true" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold text-fg">{documentKinds[x.kind] ?? x.kind}</p>
-                      <p className="type-caption truncate text-muted">{x.fileName} · {formatDateTime(x.createdAt)}</p>
+                      <p className="type-caption text-muted"><Facts items={[[Paperclip, x.fileName], [Clock, formatDateTime(x.createdAt)]]} /></p>
                       {x.reviewNote && <p className="type-caption text-fg-2">Qeyd: {x.reviewNote}</p>}
                     </div>
                     <StatusPill tone={st.tone} size="sm">{st.label}</StatusPill>
@@ -178,8 +178,8 @@ export function CompanyDetailPage() {
               {d.bankAccounts.map((b: BankAccount) => (
                 <li key={b.id} className="py-3">
                   <p className="font-semibold text-fg">{b.bankName}{b.primary && <span className="type-caption ml-2 text-primary">Əsas</span>}</p>
-                  <p className="type-p-body text-fg-2">{b.accountHolder} · {b.currency}</p>
-                  <p className="num type-p-body break-all text-fg">{b.iban}{b.swift ? ` · ${b.swift}` : ''}</p>
+                  <p className="type-p-body text-fg-2"><Facts items={[[UserRound, b.accountHolder], [Coins, b.currency]]} /></p>
+                  <p className="num type-p-body break-all text-fg"><Facts items={[[CreditCard, b.iban], [Globe, b.swift]]} /></p>
                 </li>
               ))}
             </ul>
@@ -194,7 +194,7 @@ export function CompanyDetailPage() {
             {d.history.map((h: CompanyHistoryItem, i) => (
               <li key={i} className="flex flex-wrap items-baseline gap-x-3 gap-y-1 py-3">
                 <span className="type-p-body font-semibold text-fg">{h.fromStatus ? `${companyStatusLabels[h.fromStatus] ?? h.fromStatus} → ` : ''}{companyStatusLabels[h.toStatus] ?? h.toStatus}</span>
-                <span className="type-caption text-muted">{formatDateTime(h.createdAt)}{h.actorName ? ` · ${h.actorName}` : ''}</span>
+                <span className="type-caption text-muted"><Facts items={[[Clock, formatDateTime(h.createdAt)], [UserRound, h.actorName]]} /></span>
                 {h.reason && <span className="type-p-body w-full text-fg-2">{h.reason}</span>}
               </li>
             ))}

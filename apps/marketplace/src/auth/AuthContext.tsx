@@ -1,7 +1,7 @@
 import { isApiError, revokeSession } from '@aztrip/api';
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { api, AUTH, setSessionExpiredHandler, tokenStore } from '../lib/api';
+import { api, AUTH, BUSINESS_URL, setSessionExpiredHandler, tokenStore } from '../lib/api';
 import { clearFavorites, syncFavoritesAfterLogin } from '../lib/favorites';
 import type { AuthResponse, Me } from '../lib/types';
 
@@ -10,7 +10,10 @@ interface AuthState {
   status: Status;
   me: Me | null;
   login: (email: string, password: string) => Promise<void>;
-  register: (input: { email: string; password: string; fullName: string; phone?: string }) => Promise<void>;
+  /** The sign-in window. Resolves true for a company account, when the browser is leaving for the company panel. */
+  signIn: (email: string, password: string, mfaCode?: string) => Promise<boolean>;
+  register: (input: { email: string; password: string }) => Promise<void>;
+  loginWithGoogle: (credential: string) => Promise<void>;
   logout: () => Promise<void>;
   reload: () => Promise<void>;
 }
@@ -69,7 +72,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       status,
       me,
       login: async (email, password) => apply(await api.post<AuthResponse>(`${AUTH}/login`, { email, password })),
+      signIn: async (email, password, mfaCode) => {
+        const r = await api.post<{ session: AuthResponse | null; handoff: string | null }>(`${AUTH}/login/any`, { email, password, mfaCode });
+        if (r.session) {
+          apply(r.session);
+          return false;
+        }
+        // the code works once and goes in the fragment, which is never sent to a server or written to its logs
+        window.location.assign(`${BUSINESS_URL}/auth/handoff#code=${encodeURIComponent(r.handoff ?? '')}`);
+        return true;
+      },
       register: async (input) => apply(await api.post<AuthResponse>(`${AUTH}/register`, input)),
+      loginWithGoogle: async (credential) => apply(await api.post<AuthResponse>(`${AUTH}/google`, { credential })),
       logout: async () => {
         // throws when the server cannot be reached: the session stays and the caller says so
         if (tokenStore.get()) await revokeSession(async () => {

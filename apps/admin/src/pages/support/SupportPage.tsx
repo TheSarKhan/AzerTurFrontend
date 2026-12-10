@@ -1,5 +1,6 @@
+import { UserRound, Tag, Building2 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
-import { Card, DataTable, PageHeader, Pagination, SearchInput, Select, Toolbar, formatDateTime, useDebounced, type Column } from '@aztrip/ui';
+import { Card, DataTable, PageHeader, Pagination, SearchInput, Select, Toolbar, formatDateTime, useDebounced, type Column, Facts } from '@aztrip/ui';
 import type { Page } from '@aztrip/api';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -19,7 +20,7 @@ export function SupportPage() {
 
   const columns: Column<TicketRow>[] = [
     { key: 'code', header: 'Kod', className: 'whitespace-nowrap', cell: (r) => <span className="num font-semibold text-fg">{r.code}</span> },
-    { key: 'subject', header: 'Mövzu', cell: (r) => <div className="min-w-0 py-1.5"><p className="truncate font-semibold text-fg">{r.subject}</p><p className="type-caption truncate text-muted">{r.name} · {requesterTypeLabels[r.requesterType] ?? r.requesterType}{r.companyName ? ` · ${r.companyName}` : ''}</p></div> },
+    { key: 'subject', header: 'Mövzu', cell: (r) => <div className="min-w-0 py-1.5"><p className="truncate font-semibold text-fg">{r.subject}</p><p className="type-caption text-muted"><Facts items={[[UserRound, r.name], [Tag, requesterTypeLabels[r.requesterType] ?? r.requesterType], [Building2, r.companyName]]} /></p></div> },
     { key: 'category', header: 'Kateqoriya', hideOnMobile: true, className: 'whitespace-nowrap', cell: (r) => <span className="text-fg-2">{ticketCategoryLabels[r.category] ?? r.category}</span> },
     { key: 'status', header: 'Status', className: 'whitespace-nowrap', cell: (r) => <StatusPill tone={ticketStatusTone[r.status] ?? 'neutral'} size="sm">{ticketStatusLabels[r.status] ?? r.status}</StatusPill> },
     { key: 'assignee', header: 'Məsul', hideOnMobile: true, className: 'whitespace-nowrap', cell: (r) => (r.assignedName ? <span className="text-fg-2">{r.assignedName}</span> : <span className="text-muted">Təyin edilməyib</span>) },

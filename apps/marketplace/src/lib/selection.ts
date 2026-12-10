@@ -14,6 +14,14 @@ function firstOpen(tour: TourDetailData) {
   return (tour.departures.find((d) => d.available > 0) ?? tour.departures[0])?.id ?? '';
 }
 
+/** What one adult (or one package) pays for this room on this date, after the tour's discount. */
+export function roomPrice(tour: TourDetailData, departureId: string, roomId: string): number | null {
+  const prices = (tour.departures.find((d) => d.id === departureId) ?? tour.departures[0])?.prices ?? [];
+  const type = tour.priceMode === 'PER_PACKAGE' ? 'PACKAGE' : 'ADULT';
+  const found = prices.find((p) => p.roomOptionId === roomId && p.passengerType === type) ?? prices.find((p) => !p.roomOptionId && p.passengerType === type);
+  return found ? Math.round(found.amount * (100 - tour.discountPercent)) / 100 : null;
+}
+
 /** Choices made on the tour page follow the visitor into the booking flow (kept for the browser session). */
 export function readSelection(tour: TourDetailData): Selection {
   const fallback: Selection = { departureId: firstOpen(tour), adults: 2, children: 0, infants: 0, roomId: tour.rooms[0]?.id ?? null };

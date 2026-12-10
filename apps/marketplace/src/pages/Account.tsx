@@ -1,149 +1,208 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { EMAIL_HINT, LOGOUT_FAILED, emailIssue, errorMessage, isApiError } from '@aztrip/api';
-import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useSearchParams } from 'react-router';
+import { useQuery } from '@tanstack/react-query';
+import { Facts } from '../components/Facts';
+import { LOGOUT_FAILED } from '@aztrip/api';
+import { Building2, CalendarCheck, CalendarDays, ChevronRight, Headset, Heart, LogOut, Ticket, UserRound } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
-import { Crumb, Empty, Skeleton, useTitle } from '../components/ui';
-import { api, AUTH, ME } from '../lib/api';
-import { fieldErrors, phoneIssue } from '../lib/form';
-import { BOOKING_STATUS, REQUEST_STATUS, dateLong, money } from '../lib/format';
-import type { MyBooking, MyRequest, Page } from '../lib/types';
+import { SignInGate } from '../components/AuthDialog';
+import { AccountProfile, Avatar } from '../components/AccountProfile';
+import { TourGrid } from '../components/TourCard';
+import { Skeleton, useTitle } from '../components/ui';
+import { api, ME, P } from '../lib/api';
+import { useFavorites } from '../lib/favorites';
+import { BOOKING_STATUS, dateLong, money } from '../lib/format';
+import type { MyBooking, Page, TourCardData } from '../lib/types';
+import '../styles/account.css';
 
-function AuthForms() {
-  const { login, register } = useAuth();
-  const [sp, setSp] = useSearchParams();
-  const signup = sp.get('mode') === 'register';
-  const [f, setF] = useState({ fullName: '', email: '', phone: '', password: '' });
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [failure, setFailure] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
+type View = 'bookings' | 'saved' | 'profile';
 
-  async function submit(e: FormEvent) {
-    e.preventDefault();
-    const local: Record<string, string> = {};
-    if (!f.email.trim()) local.email = 'E-poçt tələb olunur';
-    else if (emailIssue(f.email)) local.email = EMAIL_HINT;
-    if (!f.password) local.password = 'Parol tələb olunur';
-    if (signup) {
-      if (!f.fullName.trim()) local.fullName = 'Ad tələb olunur';
-      if (f.password && f.password.length < 8) local.password = 'Parol ən azı 8 simvol olmalıdır';
-      if (f.phone && phoneIssue(f.phone)) local.phone = 'Telefon nömrəsi düzgün deyil';
-    }
-    setErrors(local);
-    setFailure(null);
-    if (Object.keys(local).length) return;
-    setBusy(true);
+const FILTERS: { key: string; label: string; statuses?: string[] }[] = [
+  { key: '', label: 'Hamısı' },
+  { key: 'waiting', label: 'Təsdiq gözləyən', statuses: ['NEW', 'PENDING_CONFIRMATION'] },
+  { key: 'upcoming', label: 'Qarşıdakı', statuses: ['CONFIRMED', 'IN_PROGRESS'] },
+  { key: 'past', label: 'Tarixçə', statuses: ['COMPLETED', 'CANCELLED', 'REJECTED', 'EXPIRED'] },
+];
+const TONE: Record<string, string> = {
+  NEW: 'warn', PENDING_CONFIRMATION: 'warn', CONFIRMED: 'good', IN_PROGRESS: 'good', COMPLETED: 'good', CANCELLED: 'bad', REJECTED: 'bad', EXPIRED: 'bad',
+};
+const MONTHS = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avq', 'sen', 'okt', 'noy', 'dek'];
+
+const link = (view: View, filter = '') => (view === 'bookings' ? `/account${filter ? `?filter=${filter}` : ''}` : `/account?view=${view}`);
+
+function Signed() {
+  const { me, logout } = useAuth();
+  const nav = useNavigate();
+  const [sp] = useSearchParams();
+  const asked = sp.get('view');
+  const view: View = asked === 'saved' || asked === 'profile' ? asked : 'bookings';
+  const filter = FILTERS.find((f) => f.key === (sp.get('filter') ?? '')) ?? FILTERS[0]!;
+  const { saved } = useFavorites();
+  const favorites = Object.values(saved);
+  const bookings = useQuery({ queryKey: ['me', 'bookings'], queryFn: () => api.get<Page<MyBooking>>(`${ME}/bookings`, { size: 100 }) });
+  const [leaving, setLeaving] = useState(false);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
+
+  const name = me?.user.fullName ?? '';
+  const all = bookings.data?.items ?? [];
+  const inFilter = (f: (typeof FILTERS)[number]) => all.filter((b) => !f.statuses || f.statuses.includes(b.status));
+
+  async function leave() {
+    setLeaving(true);
+    setLogoutError(null);
     try {
-      if (signup) await register({ email: f.email.trim(), password: f.password, fullName: f.fullName.trim(), phone: f.phone.trim() || undefined });
-      else await login(f.email.trim(), f.password);
-    } catch (err) {
-      const fe = fieldErrors(err);
-      setErrors(fe);
-      setFailure(Object.keys(fe).length ? null : isApiError(err) && err.status === 401 ? 'E-poçt və ya parol düzgün deyil' : errorMessage(err));
-    } finally {
-      setBusy(false);
+      await logout();
+      nav('/');
+    } catch {
+      setLogoutError(LOGOUT_FAILED);
+      setLeaving(false);
     }
   }
-  const err = (k: string) => errors[k] && <span className="form-error">{errors[k]}</span>;
+  const top = (to: string, icon: ReactNode, label: string, state = '', count?: number) => (
+    <Link className={'me-item ' + state} to={to} aria-current={state === 'active' ? 'page' : undefined}>
+      {icon}
+      <span>{label}</span>
+      {!!count && <b>{count}</b>}
+    </Link>
+  );
+
   return (
-    <div className="auth-card">
-      <h1>{signup ? 'Qeydiyyat' : 'Giriş'}</h1>
-      <p>{signup ? 'Hesab açaraq rezervasiya et, rezervasiyalarını və sorğularını bir yerdə izlə.' : 'Rezervasiya etmək və izləmək üçün daxil ol.'}</p>
-      <form onSubmit={submit} noValidate>
-        {signup && <label>Ad və soyad<input value={f.fullName} onChange={set('fullName')} autoComplete="name" />{err('fullName')}</label>}
-        <label>E-poçt<input type="email" value={f.email} onChange={set('email')} autoComplete="email" />{err('email')}</label>
-        {signup && <label>Telefon (istəyə görə)<input type="tel" value={f.phone} onChange={set('phone')} placeholder="+994 50 123 45 67" autoComplete="tel" />{err('phone')}</label>}
-        <label>Parol<input type="password" value={f.password} onChange={set('password')} autoComplete={signup ? 'new-password' : 'current-password'} />{err('password')}</label>
-        {failure && <p className="flow-error" role="alert">{failure}</p>}
-        <button className="primary" disabled={busy}>{busy ? 'Gözləyin...' : signup ? 'Qeydiyyatdan keç' : 'Daxil ol'}</button>
-      </form>
-      {!signup && <p className="auth-switch"><Link to="/forgot-password" style={{ color: '#c2410c', fontWeight: 700 }}>Şifrəni unutdum</Link></p>}
-      <p className="auth-switch">
-        {signup ? 'Artıq hesabın var? ' : 'Hesabın yoxdur? '}
-        <button onClick={() => { const n = new URLSearchParams(sp); if (signup) n.delete('mode'); else n.set('mode', 'register'); setSp(n, { replace: true }); }}>{signup ? 'Daxil ol' : 'Qeydiyyatdan keç'}</button>
-      </p>
-      {sp.get('next') && <p className="help-line" style={{ marginTop: 10 }}>Rezervasiya sorğusu göndərmək üçün daxil olun və ya hesab yaradın. Seçimləriniz saxlanılıb.</p>}
+    <div className="me-wrap">
+      <aside className="me-side">
+        <div className="me-card me-who">
+          <Avatar />
+          <strong>{name || me?.user.email}</strong>
+        </div>
+        <nav className="me-card me-nav" aria-label="Hesab menyusu">
+          {top(link('bookings'), <CalendarCheck size={19} />, 'Rezervasiyalarım', view === 'bookings' ? 'current' : '', all.length)}
+          <div className="me-sub me-filters">
+            {FILTERS.map((f) => (
+              <Link key={f.key} to={link('bookings', f.key)} className={view === 'bookings' && filter === f ? 'active' : ''}>{f.label}</Link>
+            ))}
+          </div>
+          {top(link('saved'), <Heart size={19} />, 'Seçilmişlər', view === 'saved' ? 'active' : '', favorites.length)}
+          <p className="me-item me-label"><UserRound size={19} /><span>Hesab</span></p>
+          <div className="me-sub">
+            <Link to={link('profile')} className={view === 'profile' ? 'active' : ''} aria-current={view === 'profile' ? 'page' : undefined}><UserRound size={19} aria-hidden="true" />Profil</Link>
+          </div>
+          {top('/contact', <Headset size={19} />, 'Müştəri dəstəyi')}
+          <button type="button" className="me-item me-out" disabled={leaving} onClick={leave}><LogOut size={19} /><span>{leaving ? 'Çıxılır...' : 'Çıxış'}</span></button>
+          {logoutError && <p className="flow-error" role="alert">{logoutError}</p>}
+        </nav>
+      </aside>
+
+      <div className="me-main">
+        {view === 'bookings' && (
+          <>
+            {!name && (
+              <Link className="me-card me-complete" to={link('profile')}>
+                <span><strong>Profilini tamamla</strong>Adını və telefonunu əlavə et, rezervasiya zamanı özü doldurulsun.</span>
+                <ChevronRight size={20} />
+              </Link>
+            )}
+            <div className="me-head">
+              <h2>Rezervasiyalarım</h2>
+              <select aria-label="Rezervasiyaları süz" value={filter.key} onChange={(e) => nav(link('bookings', e.target.value))}>
+                {FILTERS.map((f) => <option key={f.key} value={f.key}>{f.label}</option>)}
+              </select>
+            </div>
+            <Loading query={bookings}>
+              {inFilter(filter).length > 0 ? (
+                <ul className="me-list">
+                  {inFilter(filter).map((b) => <Booking key={b.id} b={b} />)}
+                </ul>
+              ) : filter.key ? (
+                <Nothing image="empty-search" title="Bu bölmədə rezervasiya yoxdur" text="Digər rezervasiyalarına “Hamısı” bölməsindən baxa bilərsən." to={link('bookings')} action="Hamısını göstər" />
+              ) : (
+                <Nothing image="empty-bookings" title="Çamadan hazırdır, bəs istiqamət?" text="Hələ rezervasiyan yoxdur. Bəyəndiyin turu seç, rezervasiyan burada görünəcək." to="/tours" action="Tur tap" />
+              )}
+            </Loading>
+            <Recommended />
+          </>
+        )}
+
+        {view === 'saved' && (
+          <>
+            <div className="me-head"><h2>Seçilmişlər</h2></div>
+            {favorites.length > 0 ? <TourGrid items={favorites} /> : <Nothing image="empty-favorites" title="Ürəyindən keçənləri saxla" text="Turun üstündəki ürək işarəsinə toxun, o burada yığılsın." to="/tours" action="Turlara bax" />}
+          </>
+        )}
+
+        {view === 'profile' && <AccountProfile />}
+      </div>
     </div>
   );
 }
 
-function Signed() {
-  const { me, logout, reload } = useAuth();
-  const [leaving, setLeaving] = useState(false);
-  const [logoutError, setLogoutError] = useState<string | null>(null);
-  const bookings = useQuery({ queryKey: ['me', 'bookings'], queryFn: () => api.get<Page<MyBooking>>(`${ME}/bookings`, { size: 20 }) });
-  const requests = useQuery({ queryKey: ['me', 'requests'], queryFn: () => api.get<Page<MyRequest>>(`${ME}/travel-requests`, { size: 20 }) });
-  const [p, setP] = useState({ fullName: me?.user.fullName ?? '', phone: me?.user.phone ?? '' });
-  const [pErr, setPErr] = useState<Record<string, string>>({});
-  const save = useMutation({
-    mutationFn: () => api.put(`${AUTH}/profile`, { fullName: p.fullName.trim(), phone: p.phone.trim() || undefined }),
-    onSuccess: () => reload(),
-    onError: (e) => setPErr(fieldErrors(e)),
-  });
+function Booking({ b }: { b: MyBooking }) {
+  const [, month, day] = (b.serviceDate ?? '').split('-');
   return (
-    <>
-      <div className="extra-heading"><h1>Hesabım</h1><p>{me?.user.fullName}, {me?.user.email}</p></div>
+    <li>
+      <Link className="me-card me-trip" to={`/account/bookings/${b.id}`}>
+        <span className="me-date">
+          {day ? <><b>{Number(day)}</b>{MONTHS[Number(month) - 1]}</> : <CalendarCheck size={24} />}
+        </span>
+        <span className="me-trip-info">
+          <strong>{b.serviceTitle}</strong>
+          <small><Facts items={[[Building2, b.companyName], [CalendarDays, b.serviceDate ? dateLong(b.serviceDate) : ''], [Ticket, b.code]]} /></small>
+          <span className={`pill ${TONE[b.status] ?? ''}`}>{BOOKING_STATUS[b.status] ?? b.status}</span>
+        </span>
+        <strong className="me-trip-side">{money(b.total, b.currency)}</strong>
+        <ChevronRight className="me-chevron" size={20} />
+      </Link>
+    </li>
+  );
+}
 
-      <section className="account-section">
-        <h2>Rezervasiyalarım</h2>
-        {bookings.isLoading ? <Skeleton style={{ height: 70 }} /> : bookings.data && bookings.data.items.length > 0 ? (
-          <div className="account-list">
-            {bookings.data.items.map((b) => (
-              <div className="account-row" key={b.id}>
-                <div><strong>{b.serviceTitle}</strong><span>{b.code} / {b.companyName}{b.serviceDate ? ` / ${dateLong(b.serviceDate)}` : ''}</span></div>
-                <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><span className="pill">{BOOKING_STATUS[b.status] ?? b.status}</span><strong>{money(b.total, b.currency)}</strong><Link className="outline" to={`/account/bookings/${b.id}`}>Bax</Link></div>
-              </div>
-            ))}
-          </div>
-        ) : <Empty image="empty-bookings" title="Hələ rezervasiya yoxdur" copy="Rezervasiya etdikdə burada görünəcək." to="/tours" action="Turları kəşf et" />}
-      </section>
+function Loading({ query, children }: { query: { isLoading: boolean; isError: boolean; refetch: () => unknown }; children: ReactNode }) {
+  if (query.isLoading) return <Skeleton style={{ height: 110 }} />;
+  if (query.isError)
+    return (
+      <div className="me-card me-error">
+        Məlumat yüklənmədi. <button type="button" onClick={() => void query.refetch()}>Yenidən cəhd et</button>
+      </div>
+    );
+  return <>{children}</>;
+}
 
-      <section className="account-section">
-        <h2>Səyahət sorğularım</h2>
-        {requests.isLoading ? <Skeleton style={{ height: 70 }} /> : requests.data && requests.data.items.length > 0 ? (
-          <div className="account-list">
-            {requests.data.items.map((r) => (
-              <div className="account-row" key={r.id}>
-                <div><strong>{r.category}{r.destination ? `: ${r.destination}` : ''}</strong><span>{r.code} / {r.offers} təklif / {dateLong(r.createdAt)}</span></div>
-                <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}><span className="pill">{REQUEST_STATUS[r.status] ?? r.status}</span><Link className="outline" to={`/account/requests/${r.id}`}>Təkliflərə bax</Link></div>
-              </div>
-            ))}
-          </div>
-        ) : <Empty image="empty-search" title="Hələ sorğu yoxdur" copy="Uyğun tur tapmadıqda səyahət sorğusu yarat." to="/travel-request" action="Sorğu yarat" />}
-      </section>
+function Nothing({ image, title, text, to, action }: { image: string; title: string; text: string; to: string; action: string }) {
+  return (
+    <div className="me-card me-nothing">
+      <img src={`/illustrations/${image}.webp`} alt="" />
+      <div>
+        <h3>{title}</h3>
+        <p>{text}</p>
+        <Link className="me-button" to={to}>{action}</Link>
+      </div>
+    </div>
+  );
+}
 
-      <section className="account-section">
-        <h2>Profil</h2>
-        <form className="request-form" onSubmit={(e) => { e.preventDefault(); setPErr({}); save.mutate(); }}>
-          <div className="form-columns">
-            <label>Ad və soyad<input value={p.fullName} onChange={(e) => setP({ ...p, fullName: e.target.value })} required />{pErr.fullName && <span className="form-error">{pErr.fullName}</span>}</label>
-            <label>Telefon<input type="tel" value={p.phone} onChange={(e) => setP({ ...p, phone: e.target.value })} />{pErr.phone && <span className="form-error">{pErr.phone}</span>}</label>
-          </div>
-          {save.isSuccess && <p className="help-line">Dəyişikliklər saxlanıldı.</p>}
-          {logoutError && <p className="flow-error" role="alert">{logoutError}</p>}
-          <div className="inline-actions">
-            <button className="primary" disabled={save.isPending}>Saxla</button>
-            <Link className="outline" to="/favorites">Seçilmişlərə bax</Link>
-            <button type="button" className="text-button" disabled={leaving} onClick={async () => { setLeaving(true); setLogoutError(null); try { await logout(); } catch { setLogoutError(LOGOUT_FAILED); setLeaving(false); } }}>{leaving ? 'Çıxılır...' : 'Çıxış'}</button>
-          </div>
-        </form>
-      </section>
-    </>
+function Recommended() {
+  const tours = useQuery({ queryKey: ['account', 'tours'], queryFn: () => api.get<Page<TourCardData>>(`${P}/tours`, { size: 4 }) });
+  if (!tours.data?.items.length) return null;
+  return (
+    <section>
+      <div className="me-head">
+        <h2>Bəlkə bunlar xoşuna gələr</h2>
+        <Link className="me-more" to="/tours">Hamısı <ChevronRight size={16} /></Link>
+      </div>
+      <TourGrid items={tours.data.items} />
+    </section>
   );
 }
 
 export function AccountPage() {
-  useTitle('Hesabım');
   const { status } = useAuth();
   const [sp] = useSearchParams();
+  useTitle('Hesabım');
   // only same-site paths: "next" must never send someone to another website
   const next = sp.get('next');
   if (status === 'authenticated' && next && next.startsWith('/') && !next.startsWith('//')) return <Navigate to={next} replace />;
+  if (status === 'anonymous') return <SignInGate title="Hesabım" text="Rezervasiyalarını görmək üçün daxil ol." mode={sp.get('mode') === 'register' ? 'register' : 'login'} />;
   return (
-    <main className="shell page-content">
-      <Crumb items={[['Hesabım']]} />
-      {status === 'loading' ? <Skeleton style={{ height: 240 }} /> : status === 'authenticated' ? <Signed /> : <AuthForms />}
+    <main className="me-page">
+      {status === 'loading' ? <div className="me-wrap me-wait"><Skeleton style={{ height: 320 }} /></div> : <Signed />}
     </main>
   );
 }

@@ -1,15 +1,14 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { errorMessage, isApiError } from '@aztrip/api';
-import { ArrowRight, Building2, Check, MapPin, Plus, ShieldCheck } from 'lucide-react';
-import { useState } from 'react';
+import { ArrowRight, Building2, ShieldCheck } from 'lucide-react';
 import { Link, useParams } from 'react-router';
 import { TourGrid, TourGridSkeleton } from '../components/TourCard';
 import { Crumb, Empty, ErrorBox, Photo, Skeleton, useTitle } from '../components/ui';
 import { api, fileUrl, P } from '../lib/api';
-import { MAX_COMPARE, useCompare } from '../lib/compare';
-import { dateLong, duration, mealLabel, money, placeLabel } from '../lib/format';
+import { Flag } from '../components/Flag';
+import { money } from '../lib/format';
 import { SERVICES, useCityCovers } from '../lib/queries';
-import type { CompanyCard, CompanyProfile, Destination, Page, TourCardData, TourDetailData } from '../lib/types';
+import type { CompanyCard, CompanyProfile, Destination, Page, TourCardData } from '../lib/types';
 
 export function DestinationsPage() {
   useTitle('İstiqamətlər');
@@ -25,8 +24,8 @@ export function DestinationsPage() {
             <Link to={`/destinations/${d.slug}`} className="extra-card destination-card" key={d.id}>
               <div className="destination-placeholder"><Photo fileId={covers?.[d.name]} category={d.country === 'Azərbaycan' ? 'Daxili turlar' : 'Xarici turlar'} /></div>
               <div>
-                <span className="extra-note">{d.country}</span>
                 <h2>{d.name}</h2>
+                <span className="place-line"><Flag country={d.country} />{d.country}</span>
                 <p>{d.tours} tur{d.fromPriceAzn ? `, ${money(Math.round(d.fromPriceAzn))} başlayan qiymətlə` : ''}</p>
                 <span className="extra-link">İstiqamətə bax <ArrowRight size={16} /></span>
               </div>
@@ -52,8 +51,8 @@ export function DestinationPage() {
         <>
           <div className="extra-hero">
             <div>
-              <span className="extra-note">{d.country}</span>
               <h1>{d.name} səyahətləri</h1>
+              <span className="place-line"><Flag country={d.country} />{d.country}</span>
               <p>{d.tours} tur{d.fromPriceAzn ? `, ${money(Math.round(d.fromPriceAzn))} başlayan qiymətlə` : ''}.</p>
               <Link className="primary" to={`/tours?q=${encodeURIComponent(d.name)}`}>Turlara bax</Link>
             </div>
@@ -121,7 +120,6 @@ export function CompanyPage() {
                 {c.email && <span className="help-line">E-poçt: {c.email}</span>}
                 {c.website && <span className="help-line">{c.website}</span>}
               </div>
-              <Link className="outline" to="/travel-request">Sorğu yarat</Link>
             </div>
           </div>
           <div className="extra-section">
@@ -144,7 +142,6 @@ export function ServicePage() {
       <Crumb items={[['Xidmətlər'], [s.title]]} />
       <div className="extra-hero">
         <div>
-          <span className="extra-note">Sorğu əsasında xidmət</span>
           <h1>{s.title}</h1>
           <p>{s.copy}</p>
           <Link to={`/travel-request?category=${s.code}`} className="primary">Sorğu yarat <ArrowRight size={18} /></Link>
@@ -159,50 +156,6 @@ export function ServicePage() {
           <div><strong>Sənin üçün uyğunu seç</strong><p>Seçdiyin şirkətlə detalları dəqiqləşdir.</p></div>
         </div>
       </div>
-    </main>
-  );
-}
-
-export function ComparePage() {
-  useTitle('Müqayisə');
-  const compare = useCompare();
-  const [name, setName] = useState('');
-  const choices = useInfiniteQuery({
-    queryKey: ['compare-choices'], initialPageParam: 1,
-    queryFn: ({ pageParam }) => api.get<Page<TourCardData>>(`${P}/tours`, { page: pageParam, size: 50 }),
-    getNextPageParam: (l) => (l.hasNext ? l.page + 1 : undefined),
-  });
-  const all = choices.data?.pages.flatMap((p) => p.items) ?? [];
-  const slugs = compare.slugs;
-  const detail = useQuery({ queryKey: ['compare', slugs.join(',')], enabled: slugs.length >= 2, queryFn: () => api.get<TourDetailData[]>(`${P}/tours/compare`, { slugs }) });
-  const shown = all.filter((t) => !name || `${t.title} ${t.city ?? ''} ${t.country}`.toLocaleLowerCase('az').includes(name.toLocaleLowerCase('az')));
-  const rows: [string, (t: TourDetailData) => string][] = [
-    ['İstiqamət', (t) => placeLabel(t.city, t.country)], ['Müddət', (t) => duration(t.durationDays, t.durationNights)], ['Növ', (t) => t.category],
-    ['Ən yaxın tarix', (t) => dateLong(t.departures.find((d) => d.available > 0)?.departureDate)], ['Otel', (t) => (t.hotelName ? `${t.hotelName}${t.hotelStars ? `, ${t.hotelStars}★` : ''}` : 'Göstərilməyib')],
-    ['Qidalanma', (t) => mealLabel(t.mealPlan)], ['Transfer', (t) => (t.transferIncluded ? 'Daxildir' : 'Daxil deyil')], ['Şirkət', (t) => t.company.name], ['Qiymət', (t) => `${money(t.price, t.currency)} başlayan`],
-  ];
-  return (
-    <main className="shell page-content">
-      <Crumb items={[['Müqayisə']]} />
-      <div className="extra-heading"><h1>Turları müqayisə et</h1><p>Ən çox {MAX_COMPARE} tur seç və əsas xüsusiyyətləri müqayisə et.</p></div>
-      <div className="result-search" style={{ maxWidth: 420, marginBottom: 14 }}><input value={name} onChange={(e) => setName(e.target.value)} placeholder="Tur axtar" aria-label="Tur axtar" /></div>
-      <div className="compare-pick">
-        {shown.map((t) => (
-          <button className={compare.has(t.slug) ? 'compare-choice chosen' : 'compare-choice'} aria-pressed={compare.has(t.slug)} key={t.id} onClick={() => compare.toggle(t.slug)} disabled={!compare.has(t.slug) && slugs.length >= MAX_COMPARE}>
-            <span>{t.title}</span>{compare.has(t.slug) ? <Check size={17} /> : <Plus size={17} />}
-          </button>
-        ))}
-      </div>
-      {slugs.length < 2 ? <Empty image="empty-search" title="Müqayisə üçün tur seçin" copy="Yuxarıdakı siyahıdan iki və ya daha çox tur seçin." /> : detail.isError ? <ErrorBox message={errorMessage(detail.error)} onRetry={() => void detail.refetch()} /> : (
-        <div className="compare-scroll" style={{ marginTop: 20 }}>
-          <table className="compare-table">
-            <thead><tr><th>Tur</th>{detail.data?.map((t) => <th key={t.id}><Link to={`/tours/${t.slug}`}>{t.title}</Link></th>)}</tr></thead>
-            <tbody>{rows.map(([label, fn]) => <tr key={label}><th>{label}</th>{detail.data?.map((t) => <td key={t.id}>{fn(t)}</td>)}</tr>)}</tbody>
-          </table>
-        </div>
-      )}
-      {slugs.length > 0 && <div className="inline-actions"><button className="text-button" onClick={compare.clear}>Seçimi təmizlə</button></div>}
-      <p className="help-line" style={{ marginTop: 14 }}><MapPin size={12} /> Tur səhifəsindən də "Müqayisə et" düyməsi ilə əlavə edə bilərsiniz.</p>
     </main>
   );
 }

@@ -165,25 +165,23 @@ function Hub({ initial }: { initial: TourEditor }) {
   const duplicate = useMutation({ mutationFn: () => api.post<TourEditor>(`${B}/tours/${tour.id}/duplicate`), onSuccess: (t) => { void qc.invalidateQueries({ queryKey: ['tours'] }); nav(`/services/${t.id}`); } });
 
   // ---- readiness ----
-  const catCode = cats.data?.find((c) => c.id === base.categoryId)?.code;
-  const isExcursion = catCode === 'EXCURSION';
   const today = new Date().toISOString().slice(0, 10);
   const upcoming = tour.departures.filter((d) => d.status === 'OPEN' && d.departureDate >= today).sort((a, b) => a.departureDate.localeCompare(b.departureDate));
   const departureOk = upcoming.some((d) => d.capacity > 0 && d.prices.some((p) => p.roomOptionId === null));
   const descOk = (base.description ?? '').length >= 50;
   const placeOk = Boolean(base.countryId && base.cityId && base.durationDays);
   const basicOk = Boolean(base.title.trim() && base.categoryId) && placeOk;
-  const progOk = isExcursion || days.length > 0;
+  const progOk = days.length > 0;
   const termsOk = Boolean(base.paymentTerms && base.cancellationTerms);
   const photosOk = tour.media.length > 0;
   const checks = useMemo(() => [
     { label: 'Əsas məlumat, ölkə, şəhər və müddət', ok: basicOk, s: 'basic' as Section },
     { label: 'Ətraflı təsvir (ən azı 50 simvol)', ok: descOk, s: 'description' as Section },
-    { label: isExcursion ? 'Gün-gün proqram (ekskursiya üçün məcburi deyil)' : 'Gün-gün proqram', ok: progOk, s: 'program' as Section },
+    { label: 'Gün-gün proqram', ok: progOk, s: 'program' as Section },
     { label: 'Qiymətli və boş yerli gələcək tarix', ok: departureOk, s: 'pricing' as Section },
     { label: 'Ən azı 1 şəkil', ok: photosOk, s: 'photos' as Section },
     { label: 'Ödəniş və ləğv şərtləri', ok: termsOk, s: 'terms' as Section },
-  ], [basicOk, descOk, progOk, departureOk, photosOk, termsOk, isExcursion]);
+  ], [basicOk, descOk, progOk, departureOk, photosOk, termsOk]);
   const doneCount = checks.filter((c) => c.ok).length;
   const percent = Math.round((doneCount / checks.length) * 100);
   const ready = doneCount === checks.length;
@@ -273,7 +271,7 @@ function Hub({ initial }: { initial: TourEditor }) {
               {shortText ? <p className="line-clamp-2 text-fg-2">{shortText}</p> : <Empty />}
             </Row>
             <Row icon={Route} title="Proqram" hint="Gün-gün səyahət planı." done={days.length > 0} onEdit={edit('program')} readOnly={locked}>
-              {days.length > 0 ? <Facts items={[`${days.length} gün`, ...days.slice(0, 2).map((d) => d.title || 'Başlıqsız'), days.length > 2 ? `+${days.length - 2}` : null]} /> : <Empty optional={isExcursion} />}
+              {days.length > 0 ? <Facts items={[`${days.length} gün`, ...days.slice(0, 2).map((d) => d.title || 'Başlıqsız'), days.length > 2 ? `+${days.length - 2}` : null]} /> : <Empty  />}
             </Row>
             <Row icon={Plane} title="Otel, uçuş və transfer" hint="Könüllü, amma müştəri qərarına kömək edir." done={Boolean(base.hotelName || base.flightInfo)} onEdit={edit('offer')} readOnly={locked}>
               {base.hotelName || base.flightInfo || base.transferIncluded ? <Facts items={[base.hotelName ? `Otel: ${base.hotelName}${base.hotelStars ? `, ${base.hotelStars} ulduz` : ''}` : null, mealName, base.flightInfo ? `Uçuş: ${base.flightInfo.split('\n')[0]}` : null, base.transferIncluded ? 'Transfer daxildir' : null]} /> : <Empty optional />}
@@ -372,7 +370,7 @@ function Hub({ initial }: { initial: TourEditor }) {
         <fieldset disabled={locked} className="m-0 min-w-0 border-0 p-0">
           {section === 'basic' && <StepBasic {...stepProps} />}
           {section === 'description' && <StepDescription {...stepProps} />}
-          {section === 'program' && <StepProgram days={days} setDays={setDays} optional={isExcursion} />}
+          {section === 'program' && <StepProgram days={days} setDays={setDays} />}
           {section === 'offer' && <StepOffer {...stepProps} />}
           {section === 'pricing' && <StepPricing {...stepProps} tour={tour} onTour={apply} locked={locked} />}
           {section === 'inclusions' && <StepInclusions incl={incl} setIncl={setIncl} />}

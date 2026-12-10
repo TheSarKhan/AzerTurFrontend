@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, BedDouble, CalendarDays, ChevronDown, ChevronRight, Compass, LayoutGrid, MapPin, Plane, Search, Users } from 'lucide-react';
+import { ArrowRight, CalendarDays, ChevronDown, ChevronRight, MapPin, Search, Users } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { DateField, dayFromToday } from '../components/DateField';
+import { Flag } from '../components/Flag';
 import { Empty, Photo } from '../components/ui';
 import { TourGrid, TourGridSkeleton } from '../components/TourCard';
 import { ErrorBox, useTitle } from '../components/ui';
@@ -9,24 +11,14 @@ import { api, P } from '../lib/api';
 import { HOME_CATEGORIES, useCityCovers } from '../lib/queries';
 import type { HomeData } from '../lib/types';
 
-const TABS = [
-  { label: 'Turlar', Icon: Compass },
-  { label: 'Otellər', Icon: BedDouble },
-  { label: 'Aviabiletlər', Icon: Plane },
-  { label: 'Digər xidmətlər', Icon: LayoutGrid },
-] as const;
-const TAB_LINK: Record<string, string> = { Otellər: '/services/hotel', Aviabiletlər: '/services/flight', 'Digər xidmətlər': '/travel-request' };
-
 const FAQ = [
   ['Rezervasiya necə işləyir?', 'Hesabınıza daxil olub sorğu göndərdikdən sonra şirkət məlumatları yoxlayır və təsdiq üçün sizinlə əlaqə saxlayır.'],
   ['Onlayn ödəniş mümkündür?', 'İlkin mərhələdə ödəniş birbaşa səyahət şirkətinə edilir.'],
-  ['Fərdi səyahət üçün təklif ala bilərəm?', 'Bəli, səyahət sorğusu yaradaraq seçimlərinizi paylaşa bilərsiniz.'],
 ];
 
 export function HomePage() {
   useTitle();
   const nav = useNavigate();
-  const [tab, setTab] = useState<(typeof TABS)[number]['label']>('Turlar');
   const [query, setQuery] = useState('');
   const [date, setDate] = useState('');
   const [travelers, setTravelers] = useState('2');
@@ -52,69 +44,52 @@ export function HomePage() {
           <div className="shell hero-inner">
             <div className="hero-copy">
               <h1>Növbəti səyahətini burada tap</h1>
-              <p>İstiqamətləri kəşf et, təklifləri müqayisə et və sənə uyğun səyahəti seç.</p>
+              <p>Tur şirkətlərinin təkliflərini bir yerdə gör, müqayisə et və sənə uyğun turu seç.</p>
             </div>
           </div>
         </section>
         <div className="shell search-wrap">
           <div className="search-box">
-            <div className="search-tabs">
-              {TABS.map(({ label, Icon }) => (
-                <button key={label} className={tab === label ? 'active' : ''} onClick={() => setTab(label)}>
-                  <Icon size={22} />
-                  {label}
-                </button>
-              ))}
-            </div>
-            {tab === 'Turlar' ? (
-              <form className="search-form" onSubmit={search}>
-                <label className="search-field">
-                  <MapPin size={21} />
-                  <span>
-                    <strong>Hara getmək istəyirsən?</strong>
-                    <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Ölkə, şəhər və ya tur" />
-                  </span>
-                </label>
-                <label className="search-field">
-                  <CalendarDays size={21} />
-                  <span>
-                    <strong>Tarix</strong>
-                    <input type="date" aria-label="Səyahət tarixi" min={new Date().toISOString().slice(0, 10)} value={date} onChange={(e) => setDate(e.target.value)} />
-                  </span>
-                </label>
-                <label className="search-field">
-                  <Users size={21} />
-                  <span>
-                    <strong>Səyahətçilər</strong>
-                    <select aria-label="Səyahətçi sayı" value={travelers} onChange={(e) => setTravelers(e.target.value)}>
-                      {[2, 1, 3, 4, 5, 6].map((n) => (
-                        <option key={n} value={n}>
-                          {n} nəfər
-                        </option>
-                      ))}
-                    </select>
-                  </span>
-                </label>
-                <button className="primary search-submit">
-                  <Search size={19} /> Axtar
-                </button>
-              </form>
-            ) : (
-              <div className="request-inline">
-                <span>{tab} üçün sənə uyğun təkliflər al.</span>
-                <Link to={TAB_LINK[tab] ?? '/travel-request'} className="primary">
-                  Sorğu yarat
-                </Link>
+            <form className="search-form" onSubmit={search}>
+              <label className="search-field">
+                <MapPin size={21} />
+                <span>
+                  <strong>Hara getmək istəyirsən?</strong>
+                  <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Ölkə, şəhər və ya tur" />
+                </span>
+              </label>
+              <div className="search-field">
+                <CalendarDays size={21} />
+                <span>
+                  <strong>Tarix</strong>
+                  <DateField label="Səyahət tarixi" button={false} placeholder="Tarixi seç" min={dayFromToday()} value={date} onChange={setDate} />
+                </span>
               </div>
-            )}
+              <label className="search-field">
+                <Users size={21} />
+                <span>
+                  <strong>Səyahətçilər</strong>
+                  <select aria-label="Səyahətçi sayı" value={travelers} onChange={(e) => setTravelers(e.target.value)}>
+                    {[2, 1, 3, 4, 5, 6].map((n) => (
+                      <option key={n} value={n}>
+                        {n} nəfər
+                      </option>
+                    ))}
+                  </select>
+                </span>
+              </label>
+              <button className="primary search-submit">
+                <Search size={19} /> Axtar
+              </button>
+            </form>
           </div>
         </div>
 
         <section className="section shell categories">
           <div className="section-heading">
             <div>
-              <h2>Səyahət üçün bütün xidmətlər</h2>
-              <p>Sənə uyğun xidməti seç və təklifləri kəşf et.</p>
+              <h2>Tur növləri</h2>
+              <p>Hansı səyahəti axtarırsan?</p>
             </div>
           </div>
           <div className="category-grid">
@@ -134,7 +109,7 @@ export function HomePage() {
           </section>
         ) : d && d.featured.length === 0 ? (
           <section className="section shell">
-            <Empty image="empty-search" title="Turlar tezliklə burada olacaq" copy="Şirkətlər təkliflərini əlavə etdikcə burada görünəcək. İndidən səyahət sorğusu göndərə bilərsiniz." to="/travel-request" action="Səyahət sorğusu yarat" />
+            <Empty image="empty-search" title="Turlar tezliklə burada olacaq" copy="Şirkətlər təkliflərini əlavə etdikcə burada görünəcək." />
           </section>
         ) : (
           <>
@@ -167,7 +142,7 @@ export function HomePage() {
                     <Link to={`/destinations/${x.slug}`} className="destination" key={x.id}>
                       <Photo fileId={covers?.[x.name]} category={x.country === 'Azərbaycan' ? 'Daxili turlar' : 'Xarici turlar'} />
                       <div>
-                        <span>İstiqaməti kəşf et</span>
+                        <Flag country={x.country} alt={x.country} />
                         <strong>{x.name}</strong>
                       </div>
                     </Link>
@@ -175,19 +150,6 @@ export function HomePage() {
                 </div>
               </section>
             )}
-
-            <section className="section shell">
-              <div className="request-banner">
-                <div>
-                  <h2>Planın var, amma uyğun tur tapa bilmirsən?</h2>
-                  <p>İstəklərini bizimlə paylaş, sənə uyğun səyahət təklifləri al.</p>
-                  <Link to="/travel-request" className="primary">
-                    Səyahət sorğusu yarat <ArrowRight size={18} />
-                  </Link>
-                </div>
-                <img src="/illustrations/travel-request.webp" alt="" />
-              </div>
-            </section>
 
             {d && d.domestic.length > 0 && (
               <section className="section shell">

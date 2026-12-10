@@ -1,5 +1,6 @@
+import { Hotel, Moon, Check, CalendarClock } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
-import { Card, CardHeader, DescriptionList, EmptyState, PageHeader, Skeleton, formatDate, formatDateTime, formatMoney } from '@aztrip/ui';
+import { Card, CardHeader, DescriptionList, EmptyState, PageHeader, Skeleton, formatDate, formatDateTime, formatMoney, Facts } from '@aztrip/ui';
 import { errorMessage } from '@aztrip/api';
 import { useParams } from 'react-router';
 import { StatusPill } from '../../components/StatusPill';
@@ -56,7 +57,7 @@ export function RequestDetailPage() {
                 </div>
                 <p className="type-p-body mt-1 text-fg">{o.title}</p>
                 {o.description && <p className="type-p-body text-fg-2">{o.description}</p>}
-                <p className="type-caption mt-1 text-muted">{[o.hotelName, o.nights ? `${o.nights} gecə` : '', o.inclusions, o.validUntil ? `${formatDate(o.validUntil)} tarixinə qədər` : ''].filter(Boolean).join(' · ')}</p>
+                <p className="type-caption mt-1 text-muted"><Facts items={[[Hotel, o.hotelName], [Moon, o.nights ? `${o.nights} gecə` : ''], [Check, o.inclusions], [CalendarClock, o.validUntil ? `${formatDate(o.validUntil)} tarixinə qədər` : '']]} /></p>
               </li>
             ))}
           </ul>

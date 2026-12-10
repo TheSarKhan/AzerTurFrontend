@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Alert, Button, Card, ConfirmDialog, Dialog, Drawer, Field, FormStack, Input, ProgressRing, Select, Skeleton, Textarea, categorical, formatDate, statusColors, useToast } from '@aztrip/ui';
 import type { BankAccount, CompanyDocument, CompanyForm, CompanyHistoryItem, CompanyView, UploadedFile } from '@aztrip/api';
 import { errorMessage, isApiError } from '@aztrip/api';
-import { BookOpen, Building2, Camera, Check, ChevronRight, CircleCheck, CircleDot, CreditCard, Eye, FileText, History, Layers, Mail, Mountain, Pencil, Plane, Send, Timer, TriangleAlert, Trash2, User, Bus, Shield, Car, MapPinned, BedDouble, type LucideIcon } from 'lucide-react';
+import { BookOpen, Building2, Check, ChevronRight, CircleCheck, CircleDot, CreditCard, Eye, FileText, History, Layers, Mail, Mountain, Pencil, Plane, Send, Timer, TriangleAlert, Trash2, User, Bus, Shield, Car, MapPinned, BedDouble, type LucideIcon } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router';
 import { useAuth } from '../../auth/AuthProvider';
@@ -23,7 +23,7 @@ const formOf = (c: CompanyView): CompanyForm => ({
 const txt = (v: string): string | null => (v.trim() === '' ? null : v);
 
 const categoryIcon: Record<string, LucideIcon> = {
-  INTERNATIONAL_TOUR: Plane, DOMESTIC_TOUR: Mountain, EXCURSION: Camera, FLIGHT: Plane, HOTEL: BedDouble, VISA: FileText, INSURANCE: Shield, TRANSFER: Bus, CAR_RENTAL: Car, CUSTOM_TOUR: MapPinned,
+  INTERNATIONAL_TOUR: Plane, DOMESTIC_TOUR: Mountain, FLIGHT: Plane, HOTEL: BedDouble, VISA: FileText, INSURANCE: Shield, TRANSFER: Bus, CAR_RENTAL: Car, CUSTOM_TOUR: MapPinned,
 };
 
 /** Status as a soft tinted label with an icon, as in the approved design. */

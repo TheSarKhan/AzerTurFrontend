@@ -1,7 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 import { RedirectIfAuthed, RequireAuth, RequirePermission } from './auth/guards';
 import { BusinessShell } from './layout/BusinessShell';
-import { AcceptInvitePage, ForgotPasswordPage, LoginPage, RegisterPage, ResetPasswordPage, VerifyEmailPage } from './pages/AuthPages';
+import { AcceptInvitePage, ForgotPasswordPage, HandoffPage, LoginPage, RegisterPage, ResetPasswordPage, VerifyEmailPage } from './pages/AuthPages';
 import { Root } from './Root';
 
 export const router = createBrowserRouter([
@@ -16,6 +16,7 @@ export const router = createBrowserRouter([
           { path: '/forgot-password', element: <ForgotPasswordPage /> },
         ],
       },
+      { path: '/auth/handoff', element: <HandoffPage /> },
       { path: '/auth/reset-password', element: <ResetPasswordPage /> },
       { path: '/auth/accept-invite', element: <AcceptInvitePage /> },
       { path: '/auth/verify-email', element: <VerifyEmailPage /> },

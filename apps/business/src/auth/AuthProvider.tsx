@@ -1,16 +1,16 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { AuthResponse, LoginRequest, Me, PartnerRegistration } from '@aztrip/api';
+import type { AuthResponse, Me } from '@aztrip/api';
 import { isApiError, revokeSession, LOGOUT_FAILED } from '@aztrip/api';
-import { api, B, P, setSessionExpiredHandler, tokenStore } from '../lib/api';
+import { api, B, setSessionExpiredHandler, tokenStore } from '../lib/api';
 
 type Status = 'loading' | 'anonymous' | 'authenticated';
 
 interface AuthState {
   status: Status;
   me: Me | null;
-  login: (r: LoginRequest) => Promise<void>;
-  register: (r: PartnerRegistration) => Promise<void>;
+  /** Opens the session for someone who signed in on the marketplace. */
+  handoff: (code: string) => Promise<void>;
   acceptInvite: (token: string, password: string, fullName?: string) => Promise<void>;
   switchCompany: (companyId: string) => Promise<void>;
   logout: () => Promise<void>;
@@ -73,8 +73,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       status,
       me,
-      login: async (r) => apply(await api.post<AuthResponse>(`${B}/auth/login`, r)),
-      register: async (r) => apply(await api.post<AuthResponse>(`${P}/partners/register`, r)),
+      handoff: async (code) => {
+        const r = await api.post<AuthResponse>(`${B}/auth/handoff`, { token: code });
+        qc.clear(); // whoever was signed in here before leaves nothing behind
+        apply(r);
+      },
       acceptInvite: async (token, password, fullName) => apply(await api.post<AuthResponse>(`${B}/auth/accept-invite`, { token, password, fullName })),
       switchCompany: async (companyId) => {
         apply(await api.post<AuthResponse>(`${B}/auth/switch-company`, { companyId }));

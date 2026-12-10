@@ -10,7 +10,8 @@ export interface TourCardData {
 
 export interface DeparturePrice { roomOptionId: string | null; passengerType: string; amount: number }
 export interface Departure { id: string; departureDate: string; returnDate: string | null; available: number; prices: DeparturePrice[] }
-export interface Room { id: string; name: string; capacity: number; description: string | null }
+export interface Room { id: string; name: string; capacity: number; description: string | null; stars: number | null; hotelId: string | null }
+export interface Hotel { id: string; name: string; city: string; stars: number | null; address: string | null; latitude: number | null; longitude: number | null; photoFileIds: string[] }
 export interface Media { id: string; fileId: string; alt: string | null; position: number }
 
 export interface TourDetailData {
@@ -20,7 +21,7 @@ export interface TourDetailData {
   hotelName: string | null; hotelStars: number | null; mealPlan: string | null; flightInfo: string | null; baggageInfo: string | null;
   transferIncluded: boolean; transferInfo: string | null; paymentTerms: string | null; cancellationTerms: string | null;
   price: number; oldPrice: number | null; seatsAvailable: number; coverFileId: string | null;
-  media: Media[]; rooms: Room[]; itinerary: { dayNumber: number; title: string; description: string | null; meals: string | null }[];
+  hotels: Hotel[]; media: Media[]; rooms: Room[]; itinerary: { dayNumber: number; title: string; description: string | null; meals: string | null }[];
   included: string[]; excluded: string[]; departures: Departure[];
   company: { id: string; name: string; slug: string; logoFileId: string | null; verified: boolean }; sponsored: boolean;
 }
@@ -61,7 +62,8 @@ export interface RequesterView {
   contactName: string; offers: TravelOffer[]; selectedOfferId: string | null; bookingId: string | null;
 }
 
-export interface Me { user: { id: string; email: string; fullName: string; phone: string | null; emailVerified?: boolean } }
+export interface Me { user: { id: string; email: string; fullName: string; phone: string | null; emailVerified?: boolean; avatarFileId?: string | null;
+  birthDate?: string | null; gender?: 'MALE' | 'FEMALE' | null; country?: string | null; city?: string | null; hasPassword?: boolean; googleLinked?: boolean } }
 export interface AuthResponse { accessToken: string; refreshToken: string; me: Me }
 export interface MyBooking { id: string; code: string; serviceTitle: string; status: string; paymentStatus: string; currency: string; total: number; serviceDate: string | null; companyName: string; tourId: string; createdAt: string }
 export interface MyRequest { id: string; code: string; category: string; destination: string | null; status: string; offers: number; createdAt: string }

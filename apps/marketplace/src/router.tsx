@@ -19,7 +19,6 @@ export const router = createBrowserRouter([
       { path: 'companies', ...page(() => import('./pages/Discover'), 'CompaniesPage') },
       { path: 'companies/:slug', ...page(() => import('./pages/Discover'), 'CompanyPage') },
       { path: 'services/:slug', ...page(() => import('./pages/Discover'), 'ServicePage') },
-      { path: 'compare', ...page(() => import('./pages/Discover'), 'ComparePage') },
       { path: 'travel-request', ...page(() => import('./pages/Requests'), 'TravelRequestPage') },
       { path: 'requests/:token', ...page(() => import('./pages/Requests'), 'RequestOffersPage') },
       { path: 'offers/:token', ...page(() => import('./pages/Requests'), 'OfferPage') },

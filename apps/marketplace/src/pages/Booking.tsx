@@ -2,11 +2,14 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { EMAIL_HINT, emailIssue, errorMessage, isApiError } from '@aztrip/api';
 import { ArrowLeft, ArrowRight, BedDouble, CalendarDays, Check, MapPin, Users } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { Link, Navigate, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
+import { SignInGate } from '../components/AuthDialog';
+import { Stars } from '../components/HotelInfo';
+import { RoomList } from '../components/RoomList';
 import { PriceBreakdown, SelectionFields } from '../components/SelectionPanel';
 import { Crumb, Empty, ErrorBox, Notice, Skeleton, useTitle } from '../components/ui';
-import { api, P } from '../lib/api';
+import { api, fileUrl, P } from '../lib/api';
 import { fieldErrors, phoneIssue } from '../lib/form';
 import { dateLong, dateTime, money, paxText } from '../lib/format';
 import { useQuote, useSelection } from '../lib/selection';
@@ -32,6 +35,9 @@ function Flow({ tour }: { tour: TourDetailData }) {
   const paxLabel = (i: number) => (i < sel.adults ? '' : i < sel.adults + sel.children ? '(uşaq)' : '(körpə)');
   const departure = tour.departures.find((d) => d.id === sel.departureId);
   const room = tour.rooms.find((r) => r.id === sel.roomId);
+  // the chosen room's hotel, or the tour's own hotel when the rooms are only room types
+  const hotel = room?.hotelId ? tour.hotels.find((h) => h.id === room.hotelId) : tour.hotels.find((h) => !tour.rooms.some((r) => r.hotelId === h.id));
+  const photo = hotel?.photoFileIds[0] ?? tour.coverFileId;
 
   const send = useMutation({
     mutationFn: () =>
@@ -89,8 +95,10 @@ function Flow({ tour }: { tour: TourDetailData }) {
           {step === 0 && (
             <>
               <h2>Səyahətini seç</h2>
-              <p>Gediş tarixi və iştirakçı sayını müəyyənləşdir.</p>
-              <SelectionFields tour={tour} value={sel} onChange={setSel} />
+              <div className="trip-fields">
+                <SelectionFields tour={tour} value={sel} onChange={setSel} />
+              </div>
+              {tour.rooms.length > 1 && <RoomList tour={tour} value={sel} onChange={setSel} />}
               <div className="flow-actions">
                 <button className="primary" disabled={!sel.departureId || Boolean(quoteError)} onClick={() => setStep(1)}>
                   Davam et <ArrowRight size={17} />
@@ -148,7 +156,7 @@ function Flow({ tour }: { tour: TourDetailData }) {
               <div className="review-list">
                 <div><span>Gediş tarixi</span><strong>{dateLong(departure?.departureDate)}</strong></div>
                 <div><span>Səyahətçilər</span><strong>{paxText(sel.adults, sel.children, sel.infants)}</strong></div>
-                {room && <div><span>Otaq</span><strong>{room.name}</strong></div>}
+                {room && <div><span>{room.stars ? 'Otel' : 'Otaq'}</span><strong>{room.name}</strong></div>}
                 <div><span>Əlaqə</span><strong>{name}<br />{phone}{email ? <><br />{email}</> : null}</strong></div>
                 <div><span>Səyahətçilərin adları</span><strong>{Array.from({ length: count }, (_, i) => (people[i] ?? (i === 0 ? name : '')) || `${i + 1}. səyahətçi`).join(', ')}</strong></div>
               </div>
@@ -169,14 +177,13 @@ function Flow({ tour }: { tour: TourDetailData }) {
         </div>
 
         <aside className="booking-summary">
-          <span className="price-caption">Rezervasiya xülasəsi</span>
+          {photo && <img className="summary-photo" src={fileUrl(photo) ?? ''} alt="" />}
           <h2>{tour.title}</h2>
           <p><MapPin size={16} />{tour.city ? `${tour.city}, ${tour.country}` : tour.country}</p>
           <p><CalendarDays size={16} />{dateLong(departure?.departureDate)}</p>
           <p><Users size={16} />{paxText(sel.adults, sel.children, sel.infants)}</p>
-          {room && <p><BedDouble size={16} />{room.name}</p>}
+          {room && <p><BedDouble size={16} />{room.name}{room.stars ? <Stars count={room.stars} /> : null}</p>}
           <PriceBreakdown quote={quote} loading={loading} error={quoteError} />
-          <div className="summary-note">Qiymət seçimlərinizə görə hesablanıb. Ödəniş birbaşa şirkətə edilir.</div>
         </aside>
       </div>
     </main>
@@ -188,8 +195,8 @@ export function BookingPage() {
   useTitle('Rezervasiya sorğusu');
   const { status } = useAuth();
   const tour = useQuery({ queryKey: ['tour', slug], queryFn: () => api.get<TourDetailData>(`${P}/tours/${slug}`) });
-  // no guest checkout: sign in first and come back to the same tour with the same choices (kept in the session)
-  if (status === 'anonymous') return <Navigate to={`/account?next=${encodeURIComponent(`/booking/${slug}`)}`} replace />;
+  // no guest checkout: sign in first, the tour and the choices (kept in the session) stay as they are
+  if (status === 'anonymous') return <SignInGate title="Rezervasiya sorğusu" text="Rezervasiya üçün daxil ol və ya hesab yarat. Seçimlərin saxlanılıb." />;
   if (status === 'loading') return <main className="shell page-content flow-page"><Skeleton style={{ height: 320 }} /></main>;
   if (tour.isLoading) return <main className="shell page-content flow-page"><Skeleton style={{ height: 320 }} /></main>;
   if (isApiError(tour.error) && tour.error.status === 404) return <main className="shell page-content"><Empty image="error-404" title="Tur tapılmadı" copy="Rezervasiya üçün turlardan birini seçin." to="/tours" action="Turlara bax" /></main>;

@@ -17,18 +17,10 @@ export const SERVICES: Record<string, { title: string; code: string; copy: strin
   'custom-tour': { title: 'Fərdi turlar', code: 'CUSTOM_TOUR', copy: 'Öz planına uyğun fərdi səyahət təklifləri al.' },
 };
 
-/** The ten service categories of the home page. Catalog ones open the tour list, the others a request page. */
+/** The kinds of tours shown on the home page. */
 export const HOME_CATEGORIES: { name: string; image: string; to: string }[] = [
   { name: 'Xarici turlar', image: 'international', to: '/tours?category=INTERNATIONAL_TOUR' },
   { name: 'Daxili turlar', image: 'domestic', to: '/tours?category=DOMESTIC_TOUR' },
-  { name: 'Aviabiletlər', image: 'flight', to: '/services/flight' },
-  { name: 'Otellər', image: 'hotel', to: '/services/hotel' },
-  { name: 'Viza', image: 'visa', to: '/services/visa' },
-  { name: 'Sığorta', image: 'insurance', to: '/services/insurance' },
-  { name: 'Transfer', image: 'transfer', to: '/services/transfer' },
-  { name: 'Avtomobil icarəsi', image: 'car-rental', to: '/services/car-rental' },
-  { name: 'Ekskursiyalar', image: 'excursion', to: '/tours?category=EXCURSION' },
-  { name: 'Fərdi turlar', image: 'custom-tour', to: '/services/custom-tour' },
 ];
 
 /** A photo for every destination: the cover of the first tour that goes there (tours carry the photos, destinations do not). */

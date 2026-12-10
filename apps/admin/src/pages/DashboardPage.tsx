@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Card, CardHeader, Donut, EmptyState, PageHeader, Skeleton, StatCard, TrendChart, categorical, formatDate, formatMoney, formatNumber, statusColors } from '@aztrip/ui';
+import { Alert, Card, CardHeader, Donut, EmptyState, PageHeader, Skeleton, StatCard, TrendChart, categorical, formatDate, formatMoney, formatNumber, statusColors, Facts } from '@aztrip/ui';
 import type { Money } from '@aztrip/api';
 import { errorMessage } from '@aztrip/api';
-import { Building2, CalendarCheck, HandCoins, LifeBuoy, MapPinned, MessageSquareQuote, Users, Wallet } from 'lucide-react';
+import { Building2, CalendarCheck, HandCoins, LifeBuoy, MapPinned, MessageSquareQuote, Users, Wallet, Hourglass, type LucideIcon } from 'lucide-react';
 import { Link } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { api, A } from '../lib/api';
@@ -19,9 +19,12 @@ function isoDaysAgo(n: number) {
 function lead(m: Money[] | undefined): Money | null {
   return m?.find((x) => x.currency === 'AZN') ?? m?.[0] ?? null;
 }
-function rest(m: Money[] | undefined): string {
+function rest(m: Money[] | undefined): [LucideIcon, string][] {
   const first = lead(m);
-  return (m ?? []).filter((x) => x !== first).map((x) => formatMoney(x.amount, x.currency)).join(' · ');
+  return (m ?? []).filter((x) => x !== first).map((x) => [Wallet, formatMoney(x.amount, x.currency)]);
+}
+function owed(m: Money[]): [LucideIcon, string][] {
+  return m.map((x) => [Hourglass, `Qalıq: ${formatMoney(x.amount, x.currency)}`]);
 }
 
 const sliceColor: Record<string, string> = {
@@ -69,8 +72,8 @@ export function DashboardPage() {
       </div>
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard loading={!d} tone="orange" icon={<Wallet />} label="Satış (GMV)" value={d ? lead(d.gmv)?.amount ?? 0 : null} format={(n) => formatMoney(n, lead(d?.gmv)?.currency ?? 'AZN')} caption={d ? rest(d.gmv) || 'Marketplace və şirkət satışı' : undefined} />
-        <StatCard loading={!d} tone="teal" icon={<HandCoins />} label="Hesablanan komissiya" value={d ? lead(d.commissionAccrued)?.amount ?? 0 : null} format={(n) => formatMoney(n, lead(d?.commissionAccrued)?.currency ?? 'AZN')} caption={d ? [rest(d.commissionAccrued), d.commissionOutstanding.length ? `Qalıq: ${d.commissionOutstanding.map((x) => formatMoney(x.amount, x.currency)).join(' · ')}` : ''].filter(Boolean).join(' | ') || undefined : undefined} />
+        <StatCard loading={!d} tone="orange" icon={<Wallet />} label="Satış (GMV)" value={d ? lead(d.gmv)?.amount ?? 0 : null} format={(n) => formatMoney(n, lead(d?.gmv)?.currency ?? 'AZN')} caption={d ? (rest(d.gmv).length ? <Facts items={rest(d.gmv)} /> : 'Marketplace və şirkət satışı') : undefined} />
+        <StatCard loading={!d} tone="teal" icon={<HandCoins />} label="Hesablanan komissiya" value={d ? lead(d.commissionAccrued)?.amount ?? 0 : null} format={(n) => formatMoney(n, lead(d?.commissionAccrued)?.currency ?? 'AZN')} caption={d && (d.commissionOutstanding.length || rest(d.commissionAccrued).length) ? <Facts items={[...rest(d.commissionAccrued), ...owed(d.commissionOutstanding)]} /> : undefined} />
         <StatCard loading={!d} tone="blue" icon={<CalendarCheck />} label="Rezervasiyalar" value={d?.bookings ?? null} format={formatNumber} caption={d ? `Marketplace: ${formatNumber(d.bookingsMarketplace)}` : undefined} />
         <StatCard loading={!d} tone="pink" icon={<Users />} label="Müştərilər" value={d?.customers ?? null} format={formatNumber} caption={d ? `${formatNumber(d.companiesApproved)} təsdiqli şirkət, ${formatNumber(d.toursPublished)} yayımlanmış tur` : undefined} />
       </div>
