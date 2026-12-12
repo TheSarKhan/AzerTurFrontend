@@ -2,7 +2,7 @@ import { Card, DateRangePicker, PageHeader, toIsoDate, type DateRange } from '@a
 import { Outlet, useOutletContext } from 'react-router';
 import { useState, type ReactNode } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
-import { CommissionTab, ExpensesTab, OverviewTab, PaymentsTab } from './FinanceTabs';
+import { ExpensesTab, OverviewTab, PaymentsTab } from './FinanceTabs';
 
 /** Last 30 days: a month-to-date default would look empty on the 1st of every month. */
 function last30Days(): DateRange {
@@ -35,7 +35,7 @@ function Page({ title, description, withPeriod, actions, children }: { title: st
 
 export function FinanceOverviewPage() {
   const { period } = useOutletContext<PeriodCtx>();
-  return <Page title="Maliyyə icmalı" description="Gəlir, xərclər və AzTrip ilə hesablaşmalar." withPeriod><OverviewTab period={period} /></Page>;
+  return <Page title="Maliyyə icmalı" description="Gəlir, qaytarmalar, xərclər və mənfəət." withPeriod><OverviewTab period={period} /></Page>;
 }
 
 export function FinancePaymentsPage() {
@@ -47,9 +47,4 @@ export function FinanceExpensesPage() {
   const { can } = useAuth();
   const { period } = useOutletContext<PeriodCtx>();
   return <Page title="Xərclər" description="Seçilən dövrdəki xərclər." withPeriod><Card><ExpensesTab period={period} canManage={can('finance.manage')} canExport={can('finance.export')} /></Card></Page>;
-}
-
-export function FinanceCommissionPage() {
-  const { can } = useAuth();
-  return <Page title="Komissiya və hesablaşma" description="AzTrip komissiyası və dövr üzrə hesablar."><Card><CommissionTab canManage={can('finance.manage')} /></Card></Page>;
 }

@@ -5,6 +5,7 @@ import { Link, Outlet, useLocation, useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { openAuth } from '../lib/authDialog';
 import { useFavorites } from '../lib/favorites';
+import { NotificationBell } from './AccountNotifications';
 import { AuthDialog, AuthLink } from './AuthDialog';
 import { UserMenu } from './UserMenu';
 
@@ -36,6 +37,7 @@ function Header() {
             <Heart size={21} />
             {ids.length > 0 && <span>{ids.length}</span>}
           </Link>
+          {me && <NotificationBell />}
           {me ? (
             <UserMenu />
           ) : (

@@ -12,6 +12,7 @@ import { fieldErrors, phoneIssue } from '../lib/form';
 import { BOOKING_STATUS, PAYMENT_STATUS, REQUEST_STATUS, dateLong, dateTime, money, paxText } from '../lib/format';
 import { MEAL_OPTIONS } from '../lib/format';
 import { useCategories } from '../lib/queries';
+import { MAX_PARTY } from '../lib/selection';
 import type { RequesterView, TrackingView, TravelRequestCreated } from '../lib/types';
 
 // ------------------------------------------------------------------ travel request form
@@ -43,7 +44,7 @@ function TravelRequestForm() {
     mutationFn: () =>
       api.post<TravelRequestCreated>(`${P}/travel-requests`, {
         categoryId, destinationText: f.destinationText.trim(), originText: f.originText.trim() || undefined, dateFrom: f.dateFrom || undefined, dateTo: f.dateTo || undefined,
-        flexibleDays: Number(f.flexibleDays) || undefined, adults: Number(f.adults) || 1, children: Number(f.children) || 0, infants: Number(f.infants) || 0, budgetMax: f.budgetMax ? Number(f.budgetMax) : undefined, currency: 'AZN',
+        flexibleDays: Number(f.flexibleDays) || undefined, adults: Number(f.adults), children: Number(f.children || 0), infants: Number(f.infants || 0), budgetMax: f.budgetMax ? Number(f.budgetMax) : undefined, currency: 'AZN',
         hotelStarsMin: f.hotelStarsMin ? Number(f.hotelStarsMin) : undefined, mealPlan: f.mealPlan || undefined, notes: f.notes.trim() || undefined,
         contactName: f.contactName.trim(), contactPhone: f.contactPhone.trim(), contactEmail: f.contactEmail.trim() || undefined, consentShare: consent,
       }),
@@ -61,6 +62,15 @@ function TravelRequestForm() {
     else if (phoneIssue(f.contactPhone)) local.contactPhone = 'Telefon nömrəsi düzgün deyil';
     if (emailIssue(f.contactEmail)) local.contactEmail = EMAIL_HINT;
     if (f.dateFrom && f.dateTo && f.dateTo < f.dateFrom) local.dateTo = 'Qayıdış gediş tarixindən əvvəl ola bilməz';
+    const count = (v: string) => (/^\d+$/.test(v.trim()) ? Number(v) : NaN);
+    const adults = count(f.adults);
+    const children = count(f.children || '0');
+    const infants = count(f.infants || '0');
+    if (!(adults >= 1)) local.adults = 'Ən azı 1 böyük olmalıdır';
+    if (Number.isNaN(children)) local.children = 'Tam ədəd yazın';
+    if (Number.isNaN(infants)) local.infants = 'Tam ədəd yazın';
+    else if (infants > adults) local.infants = 'Körpə sayı böyüklərin sayından çox ola bilməz';
+    if (adults + children + infants > MAX_PARTY) local.adults = `Bir sorğuda ən çox ${MAX_PARTY} nəfər ola bilər`;
     if (!consent) local.consentShare = 'Davam etmək üçün razılığı təsdiqləyin';
     setErrors(local);
     if (Object.keys(local).length === 0) create.mutate();
@@ -98,9 +108,9 @@ function TravelRequestForm() {
                 <option value="0">Dəqiq tarixlər</option><option value="3">1–3 gün çevik</option><option value="7">Tam çevik</option>
               </select>
             </label>
-            <label>Böyük sayı<input type="number" min="1" max="20" value={f.adults} onChange={set('adults')} /></label>
-            <label>Uşaq sayı (2–11 yaş)<input type="number" min="0" max="20" value={f.children} onChange={set('children')} /></label>
-            <label>Körpə sayı (0–1 yaş)<input type="number" min="0" max="10" value={f.infants} onChange={set('infants')} /></label>
+            <label>Böyük sayı<input type="number" min="1" max={MAX_PARTY} step="1" value={f.adults} onChange={set('adults')} />{err('adults')}</label>
+            <label>Uşaq sayı (2–11 yaş)<input type="number" min="0" max={MAX_PARTY - 1} step="1" value={f.children} onChange={set('children')} />{err('children')}</label>
+            <label>Körpə sayı (0–1 yaş)<input type="number" min="0" max={MAX_PARTY - 1} step="1" value={f.infants} onChange={set('infants')} />{err('infants')}</label>
             <label>Təxmini büdcə (₼)<input type="number" min="0" placeholder="Məbləğ" value={f.budgetMax} onChange={set('budgetMax')} /></label>
             <label>Otel kateqoriyası
               <select value={f.hotelStarsMin} onChange={set('hotelStarsMin')}><option value="">Fərqi yoxdur</option>{[3, 4, 5].map((n) => <option key={n} value={n}>{n} ulduz və yuxarı</option>)}</select>
@@ -307,6 +317,7 @@ export function BookingStatus({ b, onCancel }: { b: TrackingView; onCancel?: (re
       <span className={`pill ${tone}`}>{BOOKING_STATUS[b.status] ?? b.status}</span>{' '}
       <span className="pill">{PAYMENT_STATUS[b.paymentStatus] ?? b.paymentStatus}</span>
       {b.cancellationRequested && <span className="pill warn" style={{ marginLeft: 6 }}>Ləğv sorğusu göndərilib</span>}
+      {b.reason && <p className="flow-reason"><strong>Səbəb:</strong> {b.reason}</p>}
       {b.message && <p style={{ marginTop: 10 }}>{b.message}</p>}
       <div className="review-list" style={{ marginTop: 16 }}>
         {b.serviceDate && <div><span>Tarix</span><strong>{dateLong(b.serviceDate)}{b.serviceEndDate && b.serviceEndDate !== b.serviceDate ? ` – ${dateLong(b.serviceEndDate)}` : ''}</strong></div>}

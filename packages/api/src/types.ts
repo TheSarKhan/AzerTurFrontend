@@ -119,6 +119,7 @@ export interface Dashboard {
   overdueTasks: number;
   sales: Money[];
   revenue: Money[];
+  refunds: Money[];
   expenses: Money[];
   receivables: Money[];
   series: SeriesPoint[];

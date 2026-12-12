@@ -4,9 +4,8 @@ import { api, P } from './api';
 import type { Quote, TourDetailData } from './types';
 
 export interface Selection { departureId: string; adults: number; children: number; infants: number; roomId: string | null }
-export const MAX_ADULTS = 8;
-export const MAX_CHILDREN = 6;
-export const MAX_INFANTS = 4;
+/** Everybody on one request, infants included. The server enforces the same limit. */
+export const MAX_PARTY = 9;
 
 const key = (slug: string) => `aztrip-selection-${slug}`;
 
@@ -27,8 +26,8 @@ export function readSelection(tour: TourDetailData): Selection {
   const fallback: Selection = { departureId: firstOpen(tour), adults: 2, children: 0, infants: 0, roomId: tour.rooms[0]?.id ?? null };
   try {
     const v = JSON.parse(sessionStorage.getItem(key(tour.slug)) ?? 'null') as Selection | null;
-    if (v && tour.departures.some((d) => d.id === v.departureId) && Number.isInteger(v.adults) && v.adults >= 1 && v.adults <= MAX_ADULTS && Number.isInteger(v.children) && v.children >= 0 && v.children <= MAX_CHILDREN)
-      return { ...v, infants: Number.isInteger(v.infants) ? Math.min(v.infants, v.adults, MAX_INFANTS) : 0, roomId: tour.rooms.some((r) => r.id === v.roomId) ? v.roomId : fallback.roomId };
+    if (v && tour.departures.some((d) => d.id === v.departureId) && Number.isInteger(v.adults) && v.adults >= 1 && Number.isInteger(v.children) && v.children >= 0 && v.adults + v.children <= MAX_PARTY)
+      return { ...v, infants: Number.isInteger(v.infants) ? Math.max(0, Math.min(v.infants, v.adults, MAX_PARTY - v.adults - v.children)) : 0, roomId: tour.rooms.some((r) => r.id === v.roomId) ? v.roomId : fallback.roomId };
   } catch {
     /* ignore a stale or blocked entry */
   }

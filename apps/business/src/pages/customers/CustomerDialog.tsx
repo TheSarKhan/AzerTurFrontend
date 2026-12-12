@@ -18,6 +18,8 @@ const txt = (v: string): string | null => (v.trim() === '' ? null : v);
 /** Create (no `customer`) or edit a customer. */
 export function CustomerDialog({ customer, onClose, onSaved }: { customer?: CustomerOverview; onClose: () => void; onSaved: (c: CustomerOverview) => void }) {
   const { can } = useAuth();
+  // an existing customer's contacts stay as they are for a role that may not see them
+  const hidden = Boolean(customer) && !can('customers.contact');
   const qc = useQueryClient();
   const toast = useToast();
   const canAssign = can('employees.view');
@@ -62,7 +64,7 @@ export function CustomerDialog({ customer, onClose, onSaved }: { customer?: Cust
     if (badEmail) local.email = badEmail;
     const badBirth = birthDateIssue(f.birthDate, CUSTOMER_MIN_AGE);
     if (badBirth) local.birthDate = badBirth;
-    if (!f.phone?.trim() && !f.email?.trim()) local.phone = 'Telefon və ya e-poçt göstərilməlidir';
+    if (!hidden && !f.phone?.trim() && !f.email?.trim()) local.phone = 'Telefon və ya e-poçt göstərilməlidir';
     setErrors(local);
     if (Object.keys(local).length === 0) save.mutate(false);
   }
@@ -80,8 +82,10 @@ export function CustomerDialog({ customer, onClose, onSaved }: { customer?: Cust
           )}
           <Field label="Ad və soyad" error={errors.fullName} required><Input value={f.fullName} maxLength={160} onChange={(e) => set('fullName', e.target.value)} autoFocus /></Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Telefon" error={errors.phone}><Input type="tel" value={f.phone ?? ''} onChange={(e) => set('phone', txt(e.target.value))} placeholder="+994 50 123 45 67" /></Field>
-            <EmailField value={f.email ?? ''} onChange={(v) => set('email', txt(v))} error={errors.email} />
+            {!hidden && <>
+              <Field label="Telefon" error={errors.phone}><Input type="tel" value={f.phone ?? ''} onChange={(e) => set('phone', txt(e.target.value))} placeholder="+994 50 123 45 67" /></Field>
+              <EmailField value={f.email ?? ''} onChange={(v) => set('email', txt(v))} error={errors.email} />
+            </>}
             <Field label="Doğum tarixi" error={birthDateIssue(f.birthDate, CUSTOMER_MIN_AGE) ?? errors.birthDate}><DatePicker value={f.birthDate} {...birthLimits(CUSTOMER_MIN_AGE)} yearPicker onChange={(v) => { set('birthDate', v); setErrors(({ birthDate: _old, ...rest }) => rest); }} /></Field>
             <Field label="Mənbə"><Select value={f.source} onChange={(e) => set('source', e.target.value)}>{customerSources.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</Select></Field>
           </div>

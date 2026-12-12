@@ -245,7 +245,7 @@ function Form({ open, onClose, onCreated, customerId: presetId }: { open: boolea
             <h3 className="type-p-card text-fg">Şərtlər və qeydlər</h3>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label={`Əlavə endirim, ${currency}`} error={errors.discount}><Input type="number" min={0} step="0.01" value={discount} onChange={(e) => setDiscount(e.target.value)} /></Field>
-              <Field label="Başlanğıc status" helper={initialStatus === 'NEW' ? 'Yer saxlanılır, müddət bitəndə rezerv avtomatik buraxılır' : 'Rezervasiya dərhal təsdiqlənir'}>
+              <Field label="Başlanğıc status" helper={initialStatus === 'NEW' ? 'Yer təsdiqə qədər ayrılmır, cavab müddəti bitəndə sorğu bağlanır' : 'Rezervasiya dərhal təsdiqlənir'}>
                 <Select value={initialStatus} onChange={(e) => setInitialStatus(e.target.value as 'CONFIRMED' | 'NEW')}><option value="CONFIRMED">Təsdiqlənib</option><option value="NEW">Yeni: təsdiq gözləyir</option></Select>
               </Field>
             </div>

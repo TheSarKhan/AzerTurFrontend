@@ -7,20 +7,19 @@ import { useMemo, useState } from 'react';
 import { useAuth } from '../../auth/AuthProvider';
 import { api, B } from '../../lib/api';
 import { saveBlob } from '../../lib/download';
-import { bookingStatusLabels, commissionStatus, expenseLabel, sourceLabel } from '../../lib/labels';
+import { bookingStatusLabels, expenseLabel, sourceLabel } from '../../lib/labels';
 
-type Kind = 'sales' | 'bookings' | 'commission' | 'expenses' | 'customers';
-const KINDS: [Kind, string][] = [['sales', 'Satış'], ['bookings', 'Rezervasiyalar'], ['commission', 'Komissiya'], ['expenses', 'Xərclər'], ['customers', 'Yeni müştərilər']];
+type Kind = 'sales' | 'bookings' | 'expenses' | 'customers';
+const KINDS: [Kind, string][] = [['sales', 'Satış'], ['bookings', 'Rezervasiyalar'], ['expenses', 'Xərclər'], ['customers', 'Yeni müştərilər']];
 const GROUPS: [string, string][] = [['month', 'Aylar üzrə'], ['tour', 'Xidmət üzrə'], ['category', 'Kateqoriya üzrə'], ['source', 'Mənbə üzrə'], ['customer', 'Müştəri üzrə']];
 const BLURB: Record<Kind, string> = {
   sales: 'Ləğv və rədd edilməyən rezervasiyaların məbləği, yaradılma tarixinə görə.',
   bookings: 'Rezervasiyalar status üzrə: say və cəmi məbləğ.',
-  commission: 'AzTrip komissiyası aylar və statuslar üzrə.',
   expenses: 'Seçilən dövrdəki xərclər kateqoriya üzrə.',
   customers: 'Hər ay müştəri bazasına əlavə olunanların sayı.',
 };
 
-const COUNT_LABEL: Record<Kind, string> = { sales: 'Rezervasiya sayı', bookings: 'Rezervasiya sayı', commission: 'Qeyd sayı', expenses: 'Xərc sayı', customers: 'Müştəri sayı' };
+const COUNT_LABEL: Record<Kind, string> = { sales: 'Rezervasiya sayı', bookings: 'Rezervasiya sayı', expenses: 'Xərc sayı', customers: 'Müştəri sayı' };
 
 /** 13 500 -> 13,5K, so axis ticks fit the narrow Y axis on one line. */
 const compact = (n: number) => (n >= 1_000_000 ? `${String(Math.round(n / 100_000) / 10).replace('.', ',')}M` : n >= 1000 ? `${String(Math.round(n / 100) / 10).replace('.', ',')}K` : formatNumber(n));
@@ -51,13 +50,12 @@ export function ReportsPage() {
   });
 
   const countOnly = kind === 'customers';
-  const timeBased = (kind === 'sales' && groupBy === 'month') || kind === 'customers' || kind === 'commission';
+  const timeBased = (kind === 'sales' && groupBy === 'month') || kind === 'customers';
   const labelOf = (r: ReportRow) => {
     if (kind === 'bookings') return bookingStatusLabels[r.key] ?? r.label;
     if (kind === 'expenses') return expenseLabel(r.key);
     if (kind === 'customers' || (kind === 'sales' && groupBy === 'month')) return monthName(r.key);
     if (kind === 'sales' && groupBy === 'source') return sourceLabel(r.key);
-    if (kind === 'commission') return `${monthName(r.key)}, ${commissionStatus[r.label]?.label ?? r.label}`;
     return r.label || r.key;
   };
 
@@ -94,7 +92,7 @@ export function ReportsPage() {
     <>
       <PageHeader
         title="Hesabatlar"
-        description="Satış, rezervasiya, komissiya və xərclər üzrə hesabatlar."
+        description="Satış, rezervasiya və xərclər üzrə hesabatlar."
         breadcrumbs={[{ label: 'İdarə paneli', to: '/' }, { label: 'Hesabatlar' }]}
         actions={
           <>

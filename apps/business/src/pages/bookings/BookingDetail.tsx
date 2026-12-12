@@ -96,8 +96,9 @@ function Detail({ b }: { b: BookingDetail }) {
       </header>
 
       <div className="mb-6 flex flex-col gap-3 empty:hidden">
-        {hold && <Alert tone={hold.expired ? 'danger' : 'warning'} title={hold.expired ? 'Yer rezervinin müddəti bitib' : `Yer rezervi: ${hold.text}`}>{hold.expired ? 'Təsdiq üçün yeni rezervasiya yaratmaq lazım ola bilər. Sistem rezervi avtomatik buraxır.' : `Təsdiq etməsəniz, ${formatDateTime(b.holdExpiresAt)} tarixində yer avtomatik buraxılacaq.`}</Alert>}
+        {hold && <Alert tone={hold.expired ? 'danger' : 'warning'} title={hold.expired ? 'Cavab müddəti bitib' : `Cavab müddəti: ${hold.text}`}>{hold.expired ? 'Sistem sorğunun müddətini avtomatik bitirəcək.' : `Yer hələ ayrılmayıb, təsdiq etdikdə ayrılacaq. ${formatDateTime(b.holdExpiresAt)} tarixinədək cavab verməsəniz, sorğunun müddəti bitəcək.`}</Alert>}
         {(b.status === 'CANCELLED' || b.status === 'REJECTED') && b.cancelReason && <Alert tone="info" title={b.status === 'REJECTED' ? 'Rədd səbəbi' : 'Ləğv səbəbi'}>{b.cancelReason}</Alert>}
+        {can('bookings.confirm') && (b.status === 'CONFIRMED' || b.status === 'IN_PROGRESS') && b.outstanding > 0 && <Alert tone="info" title="Tamamlamaq üçün tam ödəniş lazımdır">Qalıq {money(b.outstanding)} qeyd edildikdən sonra "Tamamla" düyməsi görünəcək.</Alert>}
         {pendingRefund && <Alert tone="warning" title="Qaytarma gözləyir">Pulu müştəriyə qaytardıqdan sonra "Qaytarma tamamlandı" düyməsini basın.</Alert>}
       </div>
 
@@ -170,7 +171,7 @@ function Detail({ b }: { b: BookingDetail }) {
                   <tbody>
                     {b.travelers.map((t) => (
                       <tr key={t.id} className="border-b border-line">
-                        <td className="py-2.5 pr-3 font-medium text-fg">{t.fullName}{t.lead && <span className="type-caption ml-2 font-normal text-muted">əlaqə şəxsi</span>}</td>
+                        <td className="py-2.5 pr-3 font-medium text-fg">{t.fullName}{t.lead && <>{' '}<span className="type-caption ml-2 inline-block whitespace-nowrap rounded-full bg-page-alt px-2 py-0.5 font-medium text-fg-2">əlaqə şəxsi</span></>}</td>
                         <td className="px-3 py-2.5 text-fg-2">{passengerLabel[t.passengerType ?? ''] ?? 'Göstərilməyib'}</td>
                         <td className="px-3 py-2.5 text-fg-2">{t.birthDate ? formatDate(t.birthDate) : 'Göstərilməyib'}</td>
                         <td className="num py-2.5 pl-3 text-fg-2">{t.passportMasked ?? 'Göstərilməyib'}{t.passportExpiry ? `, ${formatDate(t.passportExpiry)}` : ''}</td>
@@ -202,14 +203,15 @@ function Detail({ b }: { b: BookingDetail }) {
           <Section icon={<Users />} title="Müştəri" action={canUpdate && <IconButton label="Əlaqə məlumatlarını və qeydləri redaktə et" variant="bordered" onClick={() => setDlg({ t: 'edit' })}><Pencil size={18} /></IconButton>}>
             {b.customerId && can('customers.view') ? <Link to={`/customers/${b.customerId}`} className="type-p-card text-fg hover:text-primary hover:underline">{b.contactName}</Link> : <p className="type-p-card text-fg">{b.contactName}</p>}
             <ul className="mt-2 flex flex-col gap-2 text-sm">
+              {!can('customers.contact') ? <li className="text-fg-2">Telefon və e-poçt sizin rol üçün gizlidir</li> : <>
               {b.contactPhone ? <li><a href={`tel:${b.contactPhone}`} className="num inline-flex items-center gap-2 text-fg hover:text-primary"><Phone size={15} className="text-muted" aria-hidden="true" />{b.contactPhone}</a></li> : <li className="text-fg-2">Telefon göstərilməyib</li>}
               {b.contactEmail ? <li><a href={`mailto:${b.contactEmail}`} className="inline-flex items-center gap-2 break-all text-fg hover:text-primary"><Mail size={15} className="shrink-0 text-muted" aria-hidden="true" />{b.contactEmail}</a></li> : <li className="text-fg-2">E-poçt göstərilməyib</li>}
+              </>}
             </ul>
             <dl className="mt-4 grid gap-2 border-t border-line pt-4 text-sm">
               <div className="flex justify-between gap-4"><dt className="text-fg-2">Məsul əməkdaş</dt><dd className="text-right font-medium text-fg">{b.assignedName ?? 'Təyin edilməyib'}</dd></div>
               <div className="flex justify-between gap-4"><dt className="text-fg-2">Mənbə</dt><dd className="font-medium text-fg">{sourceLabel(b.source)}</dd></div>
               {b.confirmedAt && <div className="flex justify-between gap-4"><dt className="text-fg-2">Təsdiq tarixi</dt><dd className="text-fg">{formatDate(b.confirmedAt)}</dd></div>}
-              {b.commission && <div className="flex justify-between gap-4"><dt className="text-fg-2">AzTrip komissiyası</dt><dd className="num text-fg">{b.commission.percent}%, {money(b.commission.amount)}</dd></div>}
             </dl>
           </Section>
 

@@ -205,7 +205,7 @@ export function HoldPanel({ company, canEdit, onSaved }: { company: CompanyView;
   return (
     <div>
       <p className="type-p-body mb-4 text-fg-2">Müddət bitəndə təsdiqlənməmiş sorğu avtomatik bağlanır və yerlər azad olunur.</p>
-      <Field label="Saxlanma müddəti" error={ok ? undefined : '1 ilə 720 arasında tam ədəd'} helper="Standart: 24 saat"><Input type="number" min={1} max={720} value={hours} disabled={!canEdit} onChange={(e) => setHours(e.target.value)} suffix="saat" /></Field>
+      <Field label="Cavab müddəti" error={ok ? undefined : '1 ilə 720 arasında tam ədəd'} helper="Standart: 24 saat"><Input type="number" min={1} max={720} value={hours} disabled={!canEdit} onChange={(e) => setHours(e.target.value)} suffix="saat" /></Field>
       {canEdit && <Button className="mt-6" onClick={() => save.mutate({ holdHours: Number(hours), categoryIds: company.categoryIds })} loading={save.isPending} disabled={!ok || Number(hours) === company.holdHours}>Saxla</Button>}
     </div>
   );

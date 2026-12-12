@@ -29,6 +29,7 @@ export const router = createBrowserRouter([
               { element: <RequirePermission permission="dashboard.view" />, children: [{ index: true, lazy: () => import('./pages/DashboardPage').then((m) => ({ Component: m.DashboardPage })) }] },
               { element: <RequirePermission permission="bookings.view" />, children: [{ path: 'bookings', lazy: () => import('./pages/bookings/BookingsPage').then((m) => ({ Component: m.BookingsPage })) }, { path: 'bookings/:id', lazy: () => import('./pages/bookings/BookingDetail').then((m) => ({ Component: m.BookingDetailPage })) }] },
               { element: <RequirePermission permission="customers.view" />, children: [{ path: 'customers', lazy: () => import('./pages/customers/CustomersPage').then((m) => ({ Component: m.CustomersPage })) }, { path: 'customers/:id', lazy: () => import('./pages/customers/CustomerDetail').then((m) => ({ Component: m.CustomerDetailPage })) }] },
+              { element: <RequirePermission permission="requests.view" />, children: [{ path: 'requests', lazy: () => import('./pages/requests/RequestsPage').then((m) => ({ Component: m.RequestsPage })) }, { path: 'requests/:id', lazy: () => import('./pages/requests/RequestDetail').then((m) => ({ Component: m.RequestDetailPage })) }] },
               {
                 element: <RequirePermission permission="quotations.view" />,
                 children: [
@@ -54,7 +55,6 @@ export const router = createBrowserRouter([
                       { index: true, lazy: () => import('./pages/finance/FinancePage').then((m) => ({ Component: m.FinanceOverviewPage })) },
                       { path: 'payments', lazy: () => import('./pages/finance/FinancePage').then((m) => ({ Component: m.FinancePaymentsPage })) },
                       { path: 'expenses', lazy: () => import('./pages/finance/FinancePage').then((m) => ({ Component: m.FinanceExpensesPage })) },
-                      { path: 'commission', lazy: () => import('./pages/finance/FinancePage').then((m) => ({ Component: m.FinanceCommissionPage })) },
                     ],
                   },
                 ],

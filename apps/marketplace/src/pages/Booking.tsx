@@ -228,7 +228,7 @@ export function BookingSuccessPage() {
           <div><span>Şirkət</span><strong>{c.company.name}{c.company.phone ? <><br />{c.company.phone}</> : null}</strong></div>
           {c.holdExpiresAt && <div><span>Şirkət cavab verməlidir</span><strong>{dateTime(c.holdExpiresAt)}</strong></div>}
         </div>
-        <Notice>Ödəniş baş verməyib. Şirkət təsdiqi avtomatik deyil, yer müvəqqəti saxlanılır. Vəziyyəti hesabınızda izləyə bilərsiniz.</Notice>
+        <Notice>Ödəniş baş verməyib. Yer yalnız şirkət sorğunu təsdiqlədikdən sonra sizə ayrılır. Vəziyyəti hesabınızda izləyə bilərsiniz.</Notice>
         <div className="flow-actions">
           <Link to="/tours" className="primary">Turlara qayıt</Link>
           <Link to="/account" className="outline">Rezervasiyalarım</Link>

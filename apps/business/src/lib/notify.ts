@@ -1,7 +1,7 @@
-import { Bell, Building2, CalendarCheck, Users, Wallet, type LucideIcon } from 'lucide-react';
+import { Bell, Building2, CalendarCheck, Send, Users, Wallet, type LucideIcon } from 'lucide-react';
 
 /** Routes this app already has; links to modules that are not built yet are marked read but not followed. */
-const KNOWN = ['/bookings', '/customers', '/services', '/company', '/finance', '/team', '/reports'];
+const KNOWN = ['/bookings', '/requests', '/customers', '/services', '/company', '/finance', '/team', '/reports'];
 
 /** Hosts whose absolute links point at this very app (the API sends full URLs for some events). */
 function ownHosts(): string[] {
@@ -28,6 +28,7 @@ export function notificationTarget(link: string | null | undefined): string | nu
 
 export function notificationIcon(type: string): LucideIcon {
   if (type.startsWith('booking')) return CalendarCheck;
+  if (type.startsWith('request')) return Send;
   if (type.startsWith('lead') || type.startsWith('customer')) return Users;
   if (type.startsWith('company')) return Building2;
   if (type.startsWith('payment') || type.startsWith('settlement') || type.startsWith('commission')) return Wallet;

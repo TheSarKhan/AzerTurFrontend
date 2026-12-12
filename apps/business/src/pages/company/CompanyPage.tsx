@@ -227,8 +227,8 @@ function Page({ initial }: { initial: CompanyView }) {
                 </span>
               )}
             </Row>
-            <Row icon={Timer} title="Rezervasiya ayarları" subtitle="Sorğuların saxlanma müddəti və standartlar." onClick={() => open('hold')}>
-              <span className="inline-flex items-center rounded-full border border-line bg-page-alt px-3 py-1 text-sm font-semibold text-fg">Saxlanma müddəti: {company.holdHours} saat</span>
+            <Row icon={Timer} title="Rezervasiya ayarları" subtitle="Sorğulara cavab müddəti və standartlar." onClick={() => open('hold')}>
+              <span className="inline-flex items-center rounded-full border border-line bg-page-alt px-3 py-1 text-sm font-semibold text-fg">Cavab müddəti: {company.holdHours} saat</span>
             </Row>
             <Row icon={CreditCard} title="Bank hesabları" subtitle="Ödəniş və hesablaşma üçün bank rekvizitləri." onClick={() => open('banks')}>
               {primaryBank ? <><p className="font-semibold text-fg">{primaryBank.bankName}{bankCount > 1 ? ` və daha ${bankCount - 1}` : ''}</p><p className="num truncate text-fg-2">{primaryBank.iban.slice(0, 4)} … {primaryBank.iban.slice(-4)}, {primaryBank.currency}</p></> : muted('Hesab əlavə edilməyib')}

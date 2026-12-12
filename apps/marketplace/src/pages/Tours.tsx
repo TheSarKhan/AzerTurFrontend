@@ -12,13 +12,22 @@ import type { Page, TourCardData } from '../lib/types';
 
 const SORTS: [string, string][] = [['', 'Tövsiyə edilən'], ['price_asc', 'Qiymət: artan'], ['price_desc', 'Qiymət: azalan'], ['departure', 'Ən yaxın tarix'], ['newest', 'Ən yeni']];
 const PAGE = 12;
+const RULES: Record<string, RegExp> = {
+  min: /^\d{1,9}$/, max: /^\d{1,9}$/, date: /^\d{4}-\d{2}-\d{2}$/, duration: /^[1-9]\d?$/, stars: /^[1-5]$/, travelers: /^[1-9]$/,
+};
+const NO_FILTERS = { category: '', min: '', max: '', date: '', duration: '', stars: '', meal: '' };
 
 interface Draft { category: string; min: string; max: string; date: string; duration: string; stars: string; meal: string; discount: boolean }
 
 export function ToursPage() {
   const [sp, setSp] = useSearchParams();
   const categories = useCategories();
-  const g = (k: string) => sp.get(k) ?? '';
+  // a hand-edited address must not break the list: anything that is not a valid value is ignored
+  const g = (k: string) => {
+    const v = sp.get(k) ?? '';
+    const rule = RULES[k];
+    return rule && !rule.test(v) ? '' : v;
+  };
   const [text, setText] = useState(g('q'));
   const [filter, setFilter] = useState(false);
   const [view, setView] = useState<'grid' | 'list'>('grid');
@@ -107,7 +116,7 @@ export function ToursPage() {
         title="Filtrlər"
         actions={
           <>
-            <button className="text-button" onClick={() => setDraft({ category: '', min: '', max: '', date: '', duration: '', stars: '', meal: '', discount: false })}>Təmizlə</button>
+            <button className="text-button" onClick={() => { setDraft({ ...NO_FILTERS, discount: false }); patch({ ...NO_FILTERS, discount: '' }); }}>Təmizlə</button>
             <button className="primary" onClick={() => { patch({ category: draft.category, min: draft.min, max: draft.max, date: draft.date, duration: draft.duration, stars: draft.stars, meal: draft.meal, discount: draft.discount ? '1' : '' }); setFilter(false); }}>
               Nəticələri göstər
             </button>

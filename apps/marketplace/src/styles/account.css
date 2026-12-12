@@ -136,3 +136,25 @@ a.me-item:hover,button.me-item:hover{background:#f8f9fb}
   .me-trip-side{margin-left:64px}
   .me-chevron{display:none}
 }
+
+.me-note{display:flex;align-items:flex-start;gap:12px;width:100%;padding:14px 16px;font:inherit;color:#18212f;text-align:left;cursor:pointer}
+.me-note svg{flex:none;margin-top:2px;color:#9ca3af}
+.me-note span{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.me-note strong{font-size:14px}
+.me-note small{font-size:13px;line-height:1.55;color:#4b5563}
+.me-note em{font-style:normal;font-size:12px;color:#6b7280}
+.me-note.unread{border-color:#fdba74;background:#fff7ed}
+.me-note.unread svg{color:#c2410c}
+.me-google{display:grid;gap:6px;justify-items:end;min-width:0;max-width:220px}
+.me-google .auth-google{width:220px;max-width:100%}
+.me-google em{font-style:normal;font-size:12px;color:#b91c1c}
+
+@media(max-width:400px){
+  /* a 320px phone: one column, nothing may push the page wider than the screen */
+  .me-nav{grid-template-columns:minmax(0,1fr)}
+  .me-item,.me-sub a{min-width:0}
+  .me-item span{min-width:0;overflow-wrap:anywhere}
+  .me-wrap{padding:0 10px}
+  .me-tile{flex-wrap:wrap}
+  .me-tile strong{overflow-wrap:anywhere}
+}

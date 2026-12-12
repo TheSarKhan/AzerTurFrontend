@@ -6,7 +6,8 @@ import { useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router';
 import { JoinField, JoinShell } from '../components/Join';
 import { Crumb, Empty, useTitle } from '../components/ui';
-import { api, BUSINESS_URL, P } from '../lib/api';
+import { api, P } from '../lib/api';
+import { openAuth } from '../lib/authDialog';
 import { fieldErrors, phoneIssue } from '../lib/form';
 
 const FAQ: [string, string][] = [
@@ -209,7 +210,7 @@ export function PartnersPage() {
           
           <h1>Müraciətiniz göndərildi</h1>
           <p>Komandamız müraciəti yoxlayacaq. Təsdiqləndikdən sonra {f.email.trim()} və seçdiyiniz parolla şirkət panelinə daxil ola bilərsiniz.</p>
-          <a className="join-submit" href={`${BUSINESS_URL}/login`}>Şirkət girişi</a>
+          <button type="button" className="join-submit" onClick={() => openAuth({ switching: true })}>Şirkət girişi</button>
         </div>
       ) : (
         <>
@@ -228,7 +229,7 @@ export function PartnersPage() {
             <button className="join-submit" disabled={apply.isPending}>{apply.isPending ? 'Göndərilir...' : 'Müraciət göndər'}</button>
           </form>
           <div className="join-links">
-            <a className="join-company" href={`${BUSINESS_URL}/login`}>Artıq hesabınız var? Daxil olun</a>
+            <button type="button" className="join-company" onClick={() => openAuth({ switching: true })}>Artıq hesabınız var? Daxil olun</button>
           </div>
         </>
       )}

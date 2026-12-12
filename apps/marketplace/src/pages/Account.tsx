@@ -1,12 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { Facts } from '../components/Facts';
 import { LOGOUT_FAILED } from '@aztrip/api';
-import { Building2, CalendarCheck, CalendarDays, ChevronRight, Headset, Heart, LogOut, Ticket, UserRound } from 'lucide-react';
+import { Bell, Building2, CalendarCheck, CalendarDays, ChevronRight, Headset, Heart, LogOut, Send, Ticket, UserRound } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { SignInGate } from '../components/AuthDialog';
+import { Notifications, useUnread } from '../components/AccountNotifications';
 import { AccountProfile, Avatar } from '../components/AccountProfile';
+import { MyRequests } from '../components/AccountRequests';
 import { TourGrid } from '../components/TourCard';
 import { Skeleton, useTitle } from '../components/ui';
 import { api, ME, P } from '../lib/api';
@@ -15,7 +17,7 @@ import { BOOKING_STATUS, dateLong, money } from '../lib/format';
 import type { MyBooking, Page, TourCardData } from '../lib/types';
 import '../styles/account.css';
 
-type View = 'bookings' | 'saved' | 'profile';
+type View = 'bookings' | 'saved' | 'requests' | 'notifications' | 'profile';
 
 const FILTERS: { key: string; label: string; statuses?: string[] }[] = [
   { key: '', label: 'Hamısı' },
@@ -35,11 +37,12 @@ function Signed() {
   const nav = useNavigate();
   const [sp] = useSearchParams();
   const asked = sp.get('view');
-  const view: View = asked === 'saved' || asked === 'profile' ? asked : 'bookings';
+  const view: View = asked === 'saved' || asked === 'requests' || asked === 'notifications' || asked === 'profile' ? asked : 'bookings';
   const filter = FILTERS.find((f) => f.key === (sp.get('filter') ?? '')) ?? FILTERS[0]!;
   const { saved } = useFavorites();
   const favorites = Object.values(saved);
   const bookings = useQuery({ queryKey: ['me', 'bookings'], queryFn: () => api.get<Page<MyBooking>>(`${ME}/bookings`, { size: 100 }) });
+  const unread = useUnread();
   const [leaving, setLeaving] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
 
@@ -81,6 +84,8 @@ function Signed() {
             ))}
           </div>
           {top(link('saved'), <Heart size={19} />, 'Seçilmişlər', view === 'saved' ? 'active' : '', favorites.length)}
+          {top(link('requests'), <Send size={19} />, 'Sorğularım', view === 'requests' ? 'active' : '')}
+          {top(link('notifications'), <Bell size={19} />, 'Bildirişlər', view === 'notifications' ? 'active' : '', unread)}
           <p className="me-item me-label"><UserRound size={19} /><span>Hesab</span></p>
           <div className="me-sub">
             <Link to={link('profile')} className={view === 'profile' ? 'active' : ''} aria-current={view === 'profile' ? 'page' : undefined}><UserRound size={19} aria-hidden="true" />Profil</Link>
@@ -128,6 +133,10 @@ function Signed() {
           </>
         )}
 
+        {view === 'requests' && <MyRequests />}
+
+        {view === 'notifications' && <Notifications />}
+
         {view === 'profile' && <AccountProfile />}
       </div>
     </div>
@@ -154,7 +163,7 @@ function Booking({ b }: { b: MyBooking }) {
   );
 }
 
-function Loading({ query, children }: { query: { isLoading: boolean; isError: boolean; refetch: () => unknown }; children: ReactNode }) {
+export function Loading({ query, children }: { query: { isLoading: boolean; isError: boolean; refetch: () => unknown }; children: ReactNode }) {
   if (query.isLoading) return <Skeleton style={{ height: 110 }} />;
   if (query.isError)
     return (
@@ -165,7 +174,7 @@ function Loading({ query, children }: { query: { isLoading: boolean; isError: bo
   return <>{children}</>;
 }
 
-function Nothing({ image, title, text, to, action }: { image: string; title: string; text: string; to: string; action: string }) {
+export function Nothing({ image, title, text, to, action }: { image: string; title: string; text: string; to: string; action: string }) {
   return (
     <div className="me-card me-nothing">
       <img src={`/illustrations/${image}.webp`} alt="" />

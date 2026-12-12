@@ -1,14 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Alert, Button, Card, Checkbox, ConfirmDialog, DataTable, Dialog, Donut, EmptyState, Field, FormStack, IconButton, Pagination, SearchInput, SegmentedControl, Select, Skeleton, Textarea, Toolbar, categorical, formatDate, formatDateTime, formatMoney, formatNumber, useDebounced, useToast, type Column, type DateRange } from '@aztrip/ui';
-import type { CommissionRow, CurrencySummary, ExpenseView, FinanceSummary, Page, PaymentRow, ReportRow, SettlementRow } from '@aztrip/api';
+import { Alert, Button, Card, Checkbox, ConfirmDialog, DataTable, Donut, IconButton, Pagination, SearchInput, SegmentedControl, Select, Skeleton, Toolbar, categorical, formatDate, formatDateTime, formatMoney, formatNumber, useDebounced, useToast, type Column, type DateRange } from '@aztrip/ui';
+import type { CurrencySummary, ExpenseView, FinanceSummary, Page, PaymentRow, ReportRow } from '@aztrip/api';
 import { errorMessage } from '@aztrip/api';
-import { Banknote, Download, HandCoins, Landmark, Pencil, Plus, ReceiptText, Trash2, TrendingUp, Undo2, Wallet } from 'lucide-react';
+import { Banknote, Download, Pencil, Plus, ReceiptText, Trash2, TrendingUp, Undo2, Wallet } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { StatusPill } from '../../components/StatusPill';
 import { api, B } from '../../lib/api';
 import { saveBlob } from '../../lib/download';
-import { commissionStatus, expenseCategories, expenseLabel, methodLabel, paymentMethods, settlementStatus } from '../../lib/labels';
+import { expenseCategories, expenseLabel, methodLabel, paymentMethods } from '../../lib/labels';
 import { ExpenseDialog } from './ExpenseDialog';
 
 const range = (r: DateRange) => ({ from: r.from ?? undefined, to: r.to ?? undefined });
@@ -43,29 +43,18 @@ export function OverviewTab({ period }: { period: DateRange }) {
   return (
     <div className="flex flex-col gap-6">
       {list.length > 1 && <SegmentedControl label="Valyuta" value={s.currency} onChange={setCur} options={list.map((x) => ({ value: x.currency, label: x.currency }))} />}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Tile icon={<Banknote />} label="Gəlir" value={m(s.revenue)} caption="seçilən dövrdə qəbul edilən ödənişlər" />
+        <Tile icon={<Undo2 />} label="Qaytarmalar" value={m(s.refunds)} />
         <Tile icon={<ReceiptText />} label="Xərclər" value={m(s.expenses)} />
-        <Tile icon={<TrendingUp />} label="Mənfəət" value={m(s.profit)} tone={s.profit < 0 ? 'danger' : 'success'} caption="gəlir, qaytarma və xərclər arasında fərq" />
+        <Tile icon={<TrendingUp />} label="Mənfəət" value={m(s.profit)} tone={s.profit < 0 ? 'danger' : 'success'} caption="gəlirdən qaytarmalar və xərclər çıxılıb" />
         <Tile icon={<Wallet />} label="Debitor borcu" value={m(s.receivables)} tone={s.receivables > 0 ? 'primary' : undefined} caption="müştərilərdən alınacaq" />
       </div>
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-        <Card>
-          <h2 className="type-p-section mb-1 text-fg">AzTrip ilə hesablaşma</h2>
-          <p className="type-p-body mb-4 text-fg-2">Marketplace rezervasiyalarından hesablanan komissiya.</p>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-control bg-page-alt/70 px-4 py-3"><p className="type-caption text-muted">Ödənilməli komissiya</p><p className="num text-lg font-bold text-fg">{m(s.commissionDue)}</p></div>
-            <div className="rounded-control bg-page-alt/70 px-4 py-3"><p className="type-caption text-muted">Gözləyən komissiya</p><p className="num text-lg font-bold text-fg">{m(s.commissionPending)}</p></div>
-            <div className="rounded-control bg-page-alt/70 px-4 py-3"><p className="type-caption text-muted">Qaytarmalar</p><p className="num text-lg font-bold text-fg">{m(s.refunds)}</p></div>
-          </div>
-          <Link to="/finance/commission" className="type-p-body mt-4 inline-block font-semibold text-primary hover:underline">Komissiya və hesablaşma siyahısına bax</Link>
-        </Card>
-        <Card>
-          <h2 className="type-p-section mb-1 text-fg">Xərclər kateqoriya üzrə</h2>
-          <p className="type-p-body mb-4 text-fg-2">Seçilən dövr, {s.currency}.</p>
-          {byCat.isLoading ? <Skeleton className="h-40" /> : slices.length === 0 ? <p className="type-p-body text-fg-2">Bu dövrdə xərc yoxdur.</p> : <Donut label="Xərclər kateqoriya üzrə" slices={slices} centerLabel={`${s.currency} xərc`} centerValue={formatNumber(Math.round(s.expenses))} formatValue={(n) => formatMoney(n, s.currency)} size={150} />}
-        </Card>
-      </div>
+      <Card>
+        <h2 className="type-p-section mb-1 text-fg">Xərclər kateqoriya üzrə</h2>
+        <p className="type-p-body mb-4 text-fg-2">Seçilən dövr, {s.currency}.</p>
+        {byCat.isLoading ? <Skeleton className="h-40" /> : slices.length === 0 ? <p className="type-p-body text-fg-2">Bu dövrdə xərc yoxdur.</p> : <Donut label="Xərclər kateqoriya üzrə" slices={slices} centerLabel={`${s.currency} xərc`} centerValue={formatNumber(Math.round(s.expenses))} formatValue={(n) => formatMoney(n, s.currency)} size={150} />}
+      </Card>
     </div>
   );
 }
@@ -160,74 +149,5 @@ export function ExpensesTab({ period, canManage, canExport }: { period: DateRang
       {edit && <ExpenseDialog expense={edit === 'new' ? undefined : edit} onClose={() => setEdit(null)} />}
       <ConfirmDialog open={del !== null} onClose={() => setDel(null)} onConfirm={() => del && remove.mutate(del.id)} loading={remove.isPending} destructive title="Xərc silinsin?" description={del ? `${expenseLabel(del.category)}, ${formatMoney(del.amount, del.currency)} xərci silinəcək.` : undefined} confirmLabel="Sil" cancelLabel="Geri" />
     </>
-  );
-}
-
-// ------------------------------------------------------------------ commissions + settlements
-function DisputeDialog({ row, onClose }: { row: CommissionRow; onClose: () => void }) {
-  const qc = useQueryClient();
-  const toast = useToast();
-  const [note, setNote] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const send = useMutation({
-    mutationFn: () => api.post(`${B}/finance/commissions/${row.id}/dispute`, { note: note.trim() }),
-    onSuccess: () => { void qc.invalidateQueries({ queryKey: ['finance'] }); toast.show({ tone: 'success', title: 'Etiraz göndərildi' }); onClose(); },
-    onError: (e) => setError(errorMessage(e)),
-  });
-  return (
-    <Dialog open onClose={onClose} title="Komissiyaya etiraz et" description={`${row.bookingCode}: ${formatMoney(row.amount, row.currency)}`}
-      footer={<><Button variant="secondary" onClick={onClose}>Ləğv et</Button><Button loading={send.isPending} disabled={!note.trim()} onClick={() => send.mutate()}>Göndər</Button></>}>
-      <FormStack>
-        {error && <Alert tone="danger">{error}</Alert>}
-        <Field label="Etirazın səbəbi" required helper="AzTrip komandası baxıb cavab verəcək"><Textarea rows={4} maxLength={500} value={note} onChange={(e) => setNote(e.target.value)} autoFocus /></Field>
-      </FormStack>
-    </Dialog>
-  );
-}
-
-export function CommissionTab({ canManage }: { canManage: boolean }) {
-  const [status, setStatus] = useState('');
-  const [page, setPage] = useState(1);
-  const [sPage, setSPage] = useState(1);
-  const [dispute, setDispute] = useState<CommissionRow | null>(null);
-  const list = useQuery({ queryKey: ['finance', 'commissions', status, page], queryFn: () => api.get<Page<CommissionRow>>(`${B}/finance/commissions`, { status, page, size: 10 }), placeholderData: (p) => p });
-  const settlements = useQuery({ queryKey: ['finance', 'settlements', sPage], queryFn: () => api.get<Page<SettlementRow>>(`${B}/finance/settlements`, { page: sPage, size: 10 }), placeholderData: (p) => p });
-
-  const columns: Column<CommissionRow>[] = [
-    { key: 'booking', header: 'Rezervasiya', className: 'whitespace-nowrap', cell: (r) => <Link to={`/bookings/${r.bookingId}`} className="num font-semibold text-fg hover:text-primary" onClick={(e) => e.stopPropagation()}>{r.bookingCode}</Link> },
-    { key: 'service', header: 'Xidmət', hideOnMobile: true, cell: (r) => <span className="block max-w-[240px] truncate text-fg">{r.serviceTitle}</span> },
-    { key: 'base', header: 'Baza', align: 'right', hideOnMobile: true, className: 'whitespace-nowrap', cell: (r) => <span className="num text-fg-2">{formatMoney(r.baseAmount, r.currency)}</span> },
-    { key: 'pct', header: 'Faiz', align: 'right', hideOnMobile: true, cell: (r) => <span className="num text-fg-2">{r.percent}%</span> },
-    { key: 'amount', header: 'Komissiya', align: 'right', className: 'whitespace-nowrap', cell: (r) => <div className="py-1"><span className="num font-semibold text-fg">{formatMoney(r.amount, r.currency)}</span>{r.paidAmount > 0 && <p className="type-caption text-muted">Ödənilib: {formatMoney(r.paidAmount, r.currency)}</p>}</div> },
-    { key: 'status', header: 'Status', className: 'whitespace-nowrap', cell: (r) => <div className="py-1"><StatusPill size="sm" tone={commissionStatus[r.status]?.tone}>{commissionStatus[r.status]?.label ?? r.status}</StatusPill>{r.disputeNote && <p className="type-caption mt-1 max-w-[180px] truncate text-muted" title={r.disputeNote}>{r.disputeNote}</p>}</div> },
-    ...(canManage ? [{ key: 'dispute', header: <span className="sr-only">Etiraz</span>, align: 'right' as const, width: '56px', cell: (r: CommissionRow) => (['ACCRUED', 'OVERDUE', 'PARTIALLY_PAID'].includes(r.status) ? <IconButton label="Etiraz et" onClick={() => setDispute(r)}><Undo2 size={16} /></IconButton> : null) }] : []),
-  ];
-  const sColumns: Column<SettlementRow>[] = [
-    { key: 'code', header: 'Hesablaşma', className: 'whitespace-nowrap', cell: (r) => <span className="num font-semibold text-fg">{r.code}</span> },
-    { key: 'period', header: 'Dövr', className: 'whitespace-nowrap', cell: (r) => <span className="text-fg-2">{formatDate(r.periodStart)} – {formatDate(r.periodEnd)}</span> },
-    { key: 'due', header: 'Son ödəniş tarixi', hideOnMobile: true, className: 'whitespace-nowrap', cell: (r) => (r.dueDate ? <span className="text-fg-2">{formatDate(r.dueDate)}</span> : <span className="text-muted">Göstərilməyib</span>) },
-    { key: 'total', header: 'Cəmi', align: 'right', className: 'whitespace-nowrap', cell: (r) => <span className="num font-semibold text-fg">{formatMoney(r.total, r.currency)}</span> },
-    { key: 'paid', header: 'Ödənilib', align: 'right', hideOnMobile: true, className: 'whitespace-nowrap', cell: (r) => <span className="num text-fg-2">{formatMoney(r.paid, r.currency)}</span> },
-    { key: 'status', header: 'Status', className: 'whitespace-nowrap', cell: (r) => <StatusPill size="sm" tone={settlementStatus[r.status]?.tone}>{settlementStatus[r.status]?.label ?? r.status}</StatusPill> },
-  ];
-  const d = list.data;
-  const sd = settlements.data;
-  return (
-    <div className="flex flex-col gap-8">
-      <section>
-        <div className="mb-3 flex items-center gap-3"><span className="flex size-10 items-center justify-center rounded-control bg-[#FFEDD5] text-[#C2410C]" aria-hidden="true"><HandCoins size={20} /></span><div><h2 className="type-p-section text-fg">Komissiyalar</h2><p className="type-p-body text-fg-2">Marketplace rezervasiyaları üzrə AzTrip komissiyası.</p></div></div>
-        <Toolbar>
-          <Select className="w-52" aria-label="Komissiya statusu" value={status} onChange={(e) => { setStatus(e.target.value); setPage(1); }}><option value="">Bütün statuslar</option>{Object.entries(commissionStatus).map(([v, l]) => <option key={v} value={v}>{l.label}</option>)}</Select>
-        </Toolbar>
-        <DataTable caption="Komissiyalar" columns={columns} rows={d?.items} rowKey={(r) => r.id} loading={list.isLoading} error={list.isError && !d} onRetry={() => void list.refetch()} filtered={Boolean(status)} />
-        {d && <Pagination page={d.page} totalPages={d.totalPages} total={d.totalElements} size={d.size} onPageChange={setPage} />}
-      </section>
-      <section>
-        <div className="mb-3 flex items-center gap-3"><span className="flex size-10 items-center justify-center rounded-control bg-[#FFEDD5] text-[#C2410C]" aria-hidden="true"><Landmark size={20} /></span><div><h2 className="type-p-section text-fg">Hesablaşmalar</h2><p className="type-p-body text-fg-2">AzTrip tərəfindən dövr üzrə təqdim edilən hesablar.</p></div></div>
-        <DataTable caption="Hesablaşmalar" columns={sColumns} rows={sd?.items} rowKey={(r) => r.id} loading={settlements.isLoading} error={settlements.isError && !sd} onRetry={() => void settlements.refetch()} emptyState={<EmptyState compact title="Hesablaşma hələ təqdim edilməyib" description="AzTrip komissiya hesabını dövr bitəndən sonra göndərir." />} />
-        {sd && <Pagination page={sd.page} totalPages={sd.totalPages} total={sd.totalElements} size={sd.size} onPageChange={setSPage} />}
-      </section>
-      {dispute && <DisputeDialog row={dispute} onClose={() => setDispute(null)} />}
-    </div>
   );
 }

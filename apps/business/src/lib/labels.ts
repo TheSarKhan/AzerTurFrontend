@@ -145,26 +145,6 @@ export const expenseCategories: [string, string][] = [
 ];
 export const expenseLabel = (v: string) => expenseCategories.find(([k]) => k === v)?.[1] ?? v;
 
-export const commissionStatus: Record<string, { label: string; tone: Tone }> = {
-  PENDING: { label: 'Gözləyir', tone: 'neutral' },
-  ACCRUED: { label: 'Hesablanıb', tone: 'info' },
-  PARTIALLY_PAID: { label: 'Qismən ödənilib', tone: 'info' },
-  PAID: { label: 'Ödənilib', tone: 'success' },
-  OVERDUE: { label: 'Gecikib', tone: 'danger' },
-  DISPUTED: { label: 'Mübahisəlidir', tone: 'warning' },
-  REVERSED: { label: 'Ləğv edilib', tone: 'neutral' },
-};
-
-export const settlementStatus: Record<string, { label: string; tone: Tone }> = {
-  DRAFT: { label: 'Qaralama', tone: 'neutral' },
-  ISSUED: { label: 'Təqdim edilib', tone: 'info' },
-  PARTIALLY_PAID: { label: 'Qismən ödənilib', tone: 'info' },
-  PAID: { label: 'Ödənilib', tone: 'success' },
-  OVERDUE: { label: 'Gecikib', tone: 'danger' },
-  DISPUTED: { label: 'Mübahisəlidir', tone: 'warning' },
-  CANCELLED: { label: 'Ləğv edilib', tone: 'neutral' },
-};
-
 export const memberStatus: Record<string, { label: string; tone: Tone }> = {
   ACTIVE: { label: 'Aktiv', tone: 'success' },
   INVITED: { label: 'Dəvət edilib', tone: 'warning' },

@@ -10,10 +10,11 @@ import { dateLong } from '../lib/format';
 import type { Me } from '../lib/types';
 import { DateField, dayFromToday } from './DateField';
 import { Flag } from './Flag';
+import { GoogleButton } from './GoogleButton';
 import { PhotoEditor } from './PhotoEditor';
 import { Picker } from './Picker';
 
-type Editing = 'details' | 'phone' | 'password' | 'devices' | null;
+type Editing = 'details' | 'phone' | 'password' | 'devices' | 'unlink' | null;
 const GENDERS = { MALE: 'Kişi', FEMALE: 'Qadın' };
 
 /** The profile page: sign-in settings first, then what the customer tells about themselves. */
@@ -52,7 +53,7 @@ export function AccountProfile() {
           <Tile icon={MonitorSmartphone} label="Cihazlar" value="Bütün cihazlarda hesabdan çıx">
             <button type="button" className="me-link" onClick={() => open('devices')}>Çıxış et</button>
           </Tile>
-          <Tile icon={Link2} label="Google hesabı" value={u.googleLinked ? 'Bağlıdır' : 'Bağlı deyil'} />
+          <GoogleTile linked={!!u.googleLinked} onConnected={() => done('Google hesabı bağlandı.')} onUnlink={() => open('unlink')} />
         </div>
       </section>
 
@@ -86,6 +87,7 @@ export function AccountProfile() {
       {editing === 'phone' && <PhoneDialog user={u} onClose={close} onDone={() => done('Telefon nömrəsi saxlanıldı.')} />}
       {editing === 'password' && <PasswordDialog email={u.email} onClose={close} onDone={() => done('Parol dəyişdirildi.')} />}
       {editing === 'devices' && <DevicesDialog onClose={close} />}
+      {editing === 'unlink' && <UnlinkDialog hasPassword={!!u.hasPassword} onClose={close} onDone={() => done('Google hesabı ayrıldı.')} />}
     </>
   );
 }
@@ -99,6 +101,46 @@ function Tile({ icon: Icon, label, value, children }: { icon: LucideIcon; label:
       </div>
       {children}
     </div>
+  );
+}
+
+function GoogleTile({ linked, onConnected, onUnlink }: { linked: boolean; onConnected: () => void; onUnlink: () => void }) {
+  const { reload } = useAuth();
+  const connect = useMutation({
+    mutationFn: (credential: string) => api.post(`${AUTH}/google/link`, { credential }),
+    onSuccess: async () => {
+      await reload();
+      onConnected();
+    },
+  });
+  return (
+    <Tile icon={Link2} label="Google hesabı" value={linked ? 'Bağlıdır' : 'Bağlı deyil'}>
+      {linked ? (
+        <button type="button" className="me-link" onClick={onUnlink}>Ayır</button>
+      ) : (
+        <div className="me-google">
+          {/* Google's own button: it appears only when the server has a client id */}
+          <GoogleButton compact onCredential={(credential) => connect.mutate(credential)} />
+          {connect.error && <em role="alert">{errorMessage(connect.error)}</em>}
+        </div>
+      )}
+    </Tile>
+  );
+}
+
+function UnlinkDialog({ hasPassword, onClose, onDone }: { hasPassword: boolean; onClose: () => void; onDone: () => void }) {
+  const { reload } = useAuth();
+  const unlink = useMutation({
+    mutationFn: () => api.delete(`${AUTH}/google/link`),
+    onSuccess: async () => {
+      await reload();
+      onDone();
+    },
+  });
+  return (
+    <Dialog title="Google hesabını ayır" action="Ayır" busy={unlink.isPending} error={unlink.error ? errorMessage(unlink.error) : null} onClose={onClose} onSubmit={() => unlink.mutate()}>
+      <p>{hasPassword ? 'Bundan sonra hesaba yalnız e-poçt və parolla daxil olacaqsan.' : 'Əvvəlcə parol təyin edilməlidir, əks halda hesaba daxil ola bilməzsən.'}</p>
+    </Dialog>
   );
 }
 
@@ -359,7 +401,8 @@ function PasswordDialog({ email, onClose, onDone }: { email: string; onClose: ()
   const { login } = useAuth();
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
-  const [short, setShort] = useState(false);
+  const [weak, setWeak] = useState(false);
+  const [noCurrent, setNoCurrent] = useState(false);
   const save = useMutation({
     mutationFn: async () => {
       await api.post(`${AUTH}/change-password`, { currentPassword: current, newPassword: next });
@@ -376,14 +419,16 @@ function PasswordDialog({ email, onClose, onDone }: { email: string; onClose: ()
       error={save.error && !Object.keys(errors).length ? errorMessage(save.error) : null}
       onClose={onClose}
       onSubmit={() => {
-        setShort(next.length < 8);
-        if (next.length >= 8) save.mutate();
+        const ok = next.length >= 8 && /\p{L}/u.test(next) && /\d/.test(next);
+        setWeak(!ok);
+        setNoCurrent(!current);
+        if (ok && current) save.mutate();
       }}
     >
-      <Field label="Cari parol" error={errors.currentPassword}>
+      <Field label="Cari parol" error={noCurrent ? 'Cari parol tələb olunur' : errors.currentPassword}>
         <input type="password" value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" />
       </Field>
-      <Field label="Yeni parol" error={short ? 'Ən azı 8 simvol olmalıdır' : errors.newPassword}>
+      <Field label="Yeni parol" error={weak ? 'Parol ən azı 8 simvol olmalı, hərf və rəqəm ehtiva etməlidir' : errors.newPassword}>
         <input type="password" value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" />
       </Field>
     </Dialog>

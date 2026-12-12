@@ -31,7 +31,7 @@ function loadGoogle() {
 }
 
 /** "Continue with Google". Renders nothing until the server has a Google client id. */
-export function GoogleButton({ onCredential }: { onCredential: (credential: string) => void }) {
+export function GoogleButton({ onCredential, compact }: { onCredential: (credential: string) => void; compact?: boolean }) {
   const config = useQuery({ queryKey: ['auth', 'google'], queryFn: () => api.get<{ clientId: string }>(`${AUTH}/google`), staleTime: Infinity, retry: false });
   const clientId = config.data?.clientId;
   const box = useRef<HTMLDivElement>(null);
@@ -57,6 +57,8 @@ export function GoogleButton({ onCredential }: { onCredential: (credential: stri
   }, [clientId]);
 
   if (!clientId || failed) return null;
+  // the profile page wants the button alone, without the "or" divider of the sign-in window
+  if (compact) return <div className="auth-google" ref={box} />;
   return (
     <div className="auth-social">
       <div className="auth-or"><span>və ya</span></div>

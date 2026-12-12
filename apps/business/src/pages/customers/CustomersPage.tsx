@@ -52,7 +52,7 @@ export function CustomersPage() {
         </div>
       ),
     },
-    { key: 'phone', header: 'Telefon', hideOnMobile: true, className: 'whitespace-nowrap', cell: (r) => (r.phone ? <span className="num text-fg">{r.phone}</span> : <span className="text-muted">Göstərilməyib</span>) },
+    ...(can('customers.contact') ? [{ key: 'phone', header: 'Telefon', hideOnMobile: true, className: 'whitespace-nowrap', cell: (r: CustomerRow) => (r.phone ? <span className="num text-fg">{r.phone}</span> : <span className="text-muted">Göstərilməyib</span>) }] : []),
     { key: 'source', header: 'Mənbə', hideOnMobile: true, className: 'whitespace-nowrap', cell: (r) => <span className="text-fg-2">{customerSources.find(([v]) => v === r.source)?.[1] ?? r.source}</span> },
     { key: 'bookings', header: 'Rezervasiya', align: 'right', sortKey: 'bookings', cell: (r) => formatNumber(r.bookings) },
     { key: 'assignee', header: 'Məsul əməkdaş', hideOnMobile: true, className: 'whitespace-nowrap', cell: (r) => (r.assignedName ? <span className="text-fg-2">{r.assignedName}</span> : <span className="text-muted">Təyin edilməyib</span>) },

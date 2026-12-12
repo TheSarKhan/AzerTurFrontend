@@ -6,7 +6,6 @@ import { TourGrid, TourGridSkeleton } from '../components/TourCard';
 import { Crumb, Empty, ErrorBox, Photo, Skeleton, useTitle } from '../components/ui';
 import { api, fileUrl, P } from '../lib/api';
 import { Flag } from '../components/Flag';
-import { money } from '../lib/format';
 import { SERVICES, useCityCovers } from '../lib/queries';
 import type { CompanyCard, CompanyProfile, Destination, Page, TourCardData } from '../lib/types';
 
@@ -26,7 +25,7 @@ export function DestinationsPage() {
               <div>
                 <h2>{d.name}</h2>
                 <span className="place-line"><Flag country={d.country} />{d.country}</span>
-                <p>{d.tours} tur{d.fromPriceAzn ? `, ${money(Math.round(d.fromPriceAzn))} başlayan qiymətlə` : ''}</p>
+                <p>{d.tours} tur</p>
                 <span className="extra-link">İstiqamətə bax <ArrowRight size={16} /></span>
               </div>
             </Link>
@@ -53,7 +52,7 @@ export function DestinationPage() {
             <div>
               <h1>{d.name} səyahətləri</h1>
               <span className="place-line"><Flag country={d.country} />{d.country}</span>
-              <p>{d.tours} tur{d.fromPriceAzn ? `, ${money(Math.round(d.fromPriceAzn))} başlayan qiymətlə` : ''}.</p>
+              <p>{d.tours} tur.</p>
               <Link className="primary" to={`/tours?q=${encodeURIComponent(d.name)}`}>Turlara bax</Link>
             </div>
             <img src={`/illustrations/category-${d.country === 'Azərbaycan' ? 'domestic' : 'international'}.webp`} alt="" />

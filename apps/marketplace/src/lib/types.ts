@@ -47,7 +47,7 @@ export interface BookingConfirmation {
 export interface TrackingView {
   code: string; status: string; paymentStatus: string; serviceTitle: string; serviceDate: string | null; serviceEndDate: string | null; currency: string;
   total: number; paid: number; outstanding: number; adults: number; children: number; infants: number; holdExpiresAt: string | null; createdAt: string;
-  company: { name: string; phone: string | null; email: string | null }; cancellationRequested: boolean; message: string | null;
+  company: { name: string; phone: string | null; email: string | null }; cancellationRequested: boolean; message: string | null; reason: string | null;
   timeline: { id: string; kind: string; fromStatus: string | null; toStatus: string | null; body: string | null; actorLabel: string | null; createdAt: string }[];
   payments: { id: string; amount: number; currency: string; method: string; paidAt: string; voided: boolean }[];
 }

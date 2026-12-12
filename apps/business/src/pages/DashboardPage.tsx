@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Alert, Button, Card, CardHeader, Donut, EmptyState, PageHeader, ProgressRing, SegmentedControl, Skeleton, StatCard, TrendChart, categorical, formatDate, formatDateTime, formatMoney, formatNumber, statusColors, buttonClass, useToast } from '@aztrip/ui';
-import type { Dashboard, FinanceSummary, Money, ReportRow } from '@aztrip/api';
+import type { Dashboard, Money, ReportRow } from '@aztrip/api';
 import { errorMessage } from '@aztrip/api';
 import { AlertCircle, ArrowRight, Bell, CalendarCheck, CalendarClock, CircleDollarSign, RefreshCcw, Receipt, Route, TrendingUp, UserPlus, Wallet } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
@@ -103,8 +103,6 @@ export function DashboardPage() {
     return statusSlices.map((s) => ({ label: s.label, color: s.color, value: rows.filter((r) => s.keys.includes(r.key)).reduce((a, r) => a + r.count, 0) }));
   }, [statuses.data]);
   const sourceData = (d?.bySource ?? []).slice().sort((a, b) => b.count - a.count).map((s) => ({ label: sourceLabels[s.key] ?? s.key, value: s.count }));
-  const fin = useQuery({ queryKey: ['dashboard', 'finance', days], queryFn: () => api.get<FinanceSummary>(`${B}/finance/summary`, range), enabled: can('finance.view') });
-  const fs = fin.data?.byCurrency.find((c) => c.currency === mainCurrency);
   const unread = useQuery({ queryKey: ['notifications', 'unread'], queryFn: () => api.get<{ unread: number }>(`${B}/notifications/unread-count`), refetchInterval: 60_000 });
   const owed = sumIn(d?.receivables, mainCurrency);
   const attention = [
@@ -120,7 +118,7 @@ export function DashboardPage() {
     can('finance.manage') && { to: '/finance/expenses?new=1', label: 'Xərc əlavə et', icon: <Receipt size={18} /> },
   ].filter(Boolean) as { to: string; label: string; icon: ReactNode }[];
 
-  const profit = sumIn(d?.revenue, mainCurrency) - sumIn(d?.expenses, mainCurrency);
+  const profit = sumIn(d?.revenue, mainCurrency) - sumIn(d?.refunds, mainCurrency) - sumIn(d?.expenses, mainCurrency);
 
   const company = me?.company;
   const first = me?.user.fullName.split(' ')[0] ?? '';
@@ -225,6 +223,7 @@ export function DashboardPage() {
                   <div className="flex flex-1 flex-col gap-5">
                     <dl className="grid gap-3">
                       <div className="flex items-center justify-between gap-4 rounded-control bg-page-alt/70 px-4 py-3"><dt className="type-p-body text-fg-2">Gəlir</dt><dd className="num text-lg font-bold text-fg">{money(revenueNow)}</dd></div>
+                      <div className="flex items-center justify-between gap-4 rounded-control bg-page-alt/70 px-4 py-3"><dt className="type-p-body text-fg-2">Qaytarmalar</dt><dd className="num text-lg font-bold text-fg">{money(sumIn(d.refunds, mainCurrency))}</dd></div>
                       <div className="flex items-center justify-between gap-4 rounded-control bg-page-alt/70 px-4 py-3"><dt className="type-p-body text-fg-2">Xərclər</dt><dd className="num text-lg font-bold text-fg">{money(sumIn(d.expenses, mainCurrency))}</dd></div>
                       <div className="flex items-center justify-between gap-4 rounded-control bg-[#DCFCE7]/60 px-4 py-3"><dt className="type-p-body flex items-center gap-2 text-fg-2"><TrendingUp size={16} aria-hidden="true" />Mənfəət</dt><dd className={`num text-lg font-bold ${profit < 0 ? 'text-danger' : 'text-success'}`}>{money(profit)}</dd></div>
                     </dl>
@@ -232,11 +231,7 @@ export function DashboardPage() {
                       <div className="mb-1.5 flex items-baseline justify-between text-sm"><span className="text-fg-2">Xərclərin gəlirə nisbəti</span><span className="num font-bold text-fg">{revenueNow > 0 ? Math.min(100, Math.round((sumIn(d.expenses, mainCurrency) / revenueNow) * 100)) : 0}%</span></div>
                       <div className="h-2 rounded-full bg-page-alt" role="presentation"><div className="h-2 rounded-full transition-[width] duration-700" style={{ width: `${revenueNow > 0 ? Math.min(100, (sumIn(d.expenses, mainCurrency) / revenueNow) * 100) : 0}%`, background: categorical[0] }} /></div>
                     </div>
-                    <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-5">
-                      {([['Debitor borcu', owed], ['Qaytarmalar', fs?.refunds ?? 0], ['Ödənilməli komissiya', fs?.commissionDue ?? 0], ['Gözləyən komissiya', fs?.commissionPending ?? 0]] as const).map(([label, v]) => (
-                        <div key={label}><dt className="type-caption text-muted">{label}</dt><dd className="num text-base font-bold text-fg">{fin.isLoading && label !== 'Debitor borcu' ? '…' : money(v)}</dd></div>
-                      ))}
-                    </dl>
+                    <dl className="flex items-baseline justify-between gap-4 border-t border-line pt-5"><dt className="type-p-body text-fg-2">Debitor borcu</dt><dd className="num text-base font-bold text-fg">{money(owed)}</dd></dl>
                   </div>
                 )}
               </Section>
@@ -266,7 +261,7 @@ export function DashboardPage() {
                 </ol>
               )}
             </Section>
-            <Section title="Yaxınlaşan səfərlər" description="Doluluq: rezerv olunmuş yer / ümumi yer" action={can('services.view') ? <Link to="/services" className="type-p-body inline-flex items-center gap-1 font-semibold text-primary hover:underline">Xidmətlər<ArrowRight size={14} aria-hidden="true" /></Link> : undefined}>
+            <Section title="Yaxınlaşan səfərlər" description="Təsdiqlənmiş yerlərin ümumi yerlərə nisbəti" action={can('services.view') ? <Link to="/services" className="type-p-body inline-flex items-center gap-1 font-semibold text-primary hover:underline">Xidmətlər<ArrowRight size={14} aria-hidden="true" /></Link> : undefined}>
               {!d ? <Skeleton className="h-52 w-full" /> : d.upcoming.length === 0 ? <EmptyState compact kind="empty" title="Səfər yoxdur" description="Yeni tarix əlavə etdikdə burada görünəcək." /> : (
                 <ul className="flex flex-1 flex-col justify-between divide-y divide-line">
                   {d.upcoming.slice(0, 5).map((u, i) => (

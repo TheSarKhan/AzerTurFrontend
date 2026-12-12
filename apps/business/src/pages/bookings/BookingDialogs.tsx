@@ -47,7 +47,7 @@ export function ActionDialog({ booking, action, onClose, onDone }: { booking: Bo
   const meta = bookingActionLabels[action]!;
   const [reason, setReason] = useState('');
   const { m, error, run } = useSubmit(() => api.post<BookingDetail>(`${B}/bookings/${booking.id}/actions`, { action, reason: reason.trim() || null }), (b) => { onDone(b, doneMessage[action] ?? 'Hazırdır'); onClose(); });
-  const holdNote = action === 'CONFIRM' && booking.holdExpiresAt ? 'Təsdiqdən sonra yer rezervi daimi olur.' : undefined;
+  const holdNote = action === 'CONFIRM' && booking.holdExpiresAt ? 'Təsdiqdən sonra yer müştəriyə ayrılır.' : undefined;
   return (
     <FormDialog title={meta.confirmTitle} description={holdNote ?? (booking.serviceTitle + ', ' + booking.customerName)} onClose={onClose} formId="booking-action" onSubmit={(e) => run(e, !meta.needsReason || reason.trim().length > 0)} loading={m.isPending} submitLabel={meta.label} destructive={meta.destructive} error={error}>
       {meta.needsReason && <Field label="Səbəb" required helper="Müştəriyə bildiriş göndərilə bilər"><Textarea rows={3} maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} autoFocus /></Field>}
@@ -208,8 +208,10 @@ export function EditBookingDialog({ booking, onClose, onDone }: { booking: Booki
     <FormDialog title="Rezervasiyanı redaktə et" onClose={onClose} formId="booking-edit" onSubmit={(e) => run(e, f.contactName.trim().length > 0 && !emailIssue(f.contactEmail))} loading={m.isPending} submitLabel="Saxla" error={error} size="lg">
       <div className="grid gap-4 sm:grid-cols-3">
         <Field label="Əlaqə şəxsi" error={errors.contactName} required><Input value={f.contactName} onChange={(e) => setF({ ...f, contactName: e.target.value })} /></Field>
-        <Field label="Telefon" error={errors.contactPhone}><Input type="tel" value={f.contactPhone} onChange={(e) => setF({ ...f, contactPhone: e.target.value })} /></Field>
-        <EmailField value={f.contactEmail} onChange={(v) => setF({ ...f, contactEmail: v })} error={errors.contactEmail} />
+        {can('customers.contact') && <>
+          <Field label="Telefon" error={errors.contactPhone}><Input type="tel" value={f.contactPhone} onChange={(e) => setF({ ...f, contactPhone: e.target.value })} /></Field>
+          <EmailField value={f.contactEmail} onChange={(v) => setF({ ...f, contactEmail: v })} error={errors.contactEmail} />
+        </>}
       </div>
       {canAssign && (
         <Field label="Məsul əməkdaş"><Select value={f.assignedMemberId} onChange={(e) => setF({ ...f, assignedMemberId: e.target.value })}><option value="">Təyin edilməyib</option>{members.data?.items.map((x) => <option key={x.id} value={x.id}>{x.fullName}</option>)}</Select></Field>

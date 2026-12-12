@@ -121,8 +121,10 @@ function Detail({ c }: { c: CustomerOverview }) {
           <Card>
             <div className="mb-4 flex items-center gap-3"><span className="flex size-10 items-center justify-center rounded-control bg-[#FFEDD5] text-[#C2410C]" aria-hidden="true"><UserRound size={20} /></span><h2 className="type-p-card text-fg">Əlaqə məlumatları</h2></div>
             <ul className="flex flex-col gap-3 text-sm">
+              {!can('customers.contact') ? <li className="text-fg-2">Telefon və e-poçt sizin rol üçün gizlidir</li> : <>
               <li>{c.phone ? <a href={`tel:${c.phone}`} className="num inline-flex items-center gap-2.5 text-fg hover:text-primary"><Phone size={16} className="text-muted" aria-hidden="true" />{c.phone}</a> : <span className="inline-flex items-center gap-2.5 text-fg-2"><Phone size={16} className="text-muted" aria-hidden="true" />Telefon göstərilməyib</span>}</li>
               <li>{c.email ? <a href={`mailto:${c.email}`} className="inline-flex items-center gap-2.5 break-all text-fg hover:text-primary"><Mail size={16} className="shrink-0 text-muted" aria-hidden="true" />{c.email}</a> : <span className="inline-flex items-center gap-2.5 text-fg-2"><Mail size={16} className="text-muted" aria-hidden="true" />E-poçt göstərilməyib</span>}</li>
+              </>}
               <li className="inline-flex items-center gap-2.5 text-fg-2"><Cake size={16} className="text-muted" aria-hidden="true" />{c.birthDate ? formatDate(c.birthDate) : 'Doğum tarixi göstərilməyib'}</li>
             </ul>
             <dl className="mt-4 grid gap-2 border-t border-line pt-4 text-sm">
