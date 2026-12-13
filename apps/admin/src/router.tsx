@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router';
 import { RedirectIfAuthed, RequireAuth, RequirePermission } from './auth/guards';
 import { AdminShell } from './layout/AdminShell';
+import { AcceptInvitePage, ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from './pages/AuthPages';
 import { LoginPage } from './pages/LoginPage';
 import { Root } from './Root';
 
@@ -8,7 +9,11 @@ export const router = createBrowserRouter([
   {
     element: <Root />,
     children: [
-      { element: <RedirectIfAuthed />, children: [{ path: '/login', element: <LoginPage /> }] },
+      { element: <RedirectIfAuthed />, children: [{ path: '/login', element: <LoginPage /> }, { path: '/forgot-password', element: <ForgotPasswordPage /> }] },
+      // links from e-mails work whether or not someone is signed in on this device
+      { path: '/auth/reset-password', element: <ResetPasswordPage /> },
+      { path: '/auth/accept-invite', element: <AcceptInvitePage /> },
+      { path: '/auth/verify-email', element: <VerifyEmailPage /> },
       {
         element: <RequireAuth />,
         children: [
@@ -31,6 +36,7 @@ export const router = createBrowserRouter([
                 ],
               },
               { element: <RequirePermission permission="platform.customers.view" />, children: [{ path: 'customers', lazy: () => import('./pages/customers/CustomersPage').then((m) => ({ Component: m.CustomersPage })) }] },
+              { element: <RequirePermission permission="platform.users.view" />, children: [{ path: 'users', lazy: () => import('./pages/users/UsersPage').then((m) => ({ Component: m.UsersPage })) }] },
               { element: <RequirePermission permission="platform.bookings.view" />, children: [{ path: 'bookings', lazy: () => import('./pages/bookings/BookingsPage').then((m) => ({ Component: m.BookingsPage })) }] },
               {
                 element: <RequirePermission permission="platform.requests.view" />,

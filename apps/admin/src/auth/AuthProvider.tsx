@@ -10,6 +10,7 @@ interface AuthState {
   status: Status;
   me: Me | null;
   login: (r: LoginRequest) => Promise<void>;
+  acceptInvite: (token: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   reload: () => Promise<void>;
   can: (permission: string) => boolean;
@@ -71,6 +72,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       status,
       me,
       login: async (r) => apply(await api.post<AuthResponse>(`${A}/auth/login`, r)),
+      acceptInvite: async (token, password) => apply(await api.post<AuthResponse>(`${A}/auth/accept-invite`, { token, password })),
       logout: async () => {
         try {
           if (tokenStore.get()) await revokeSession(async () => {

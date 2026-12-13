@@ -24,6 +24,7 @@ export const router = createBrowserRouter([
       { path: 'offers/:token', ...page(() => import('./pages/Requests'), 'OfferPage') },
       { path: 'forgot-password', ...page(() => import('./pages/Password'), 'ForgotPasswordPage') },
       { path: 'auth/reset-password', ...page(() => import('./pages/Password'), 'ResetPasswordPage') },
+      { path: 'auth/verify-email', ...page(() => import('./pages/Password'), 'VerifyEmailPage') },
       { path: 'account', ...page(() => import('./pages/Account'), 'AccountPage') },
       { path: 'account/bookings/:id', ...page(() => import('./pages/Requests'), 'AccountBookingPage') },
       { path: 'account/requests/:id', lazy: () => import('./pages/Requests').then((m) => ({ Component: () => <m.RequestOffersPage account /> })) },

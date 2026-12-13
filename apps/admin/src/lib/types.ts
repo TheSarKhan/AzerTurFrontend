@@ -296,3 +296,20 @@ export interface CategoryItem { id: string; code: string; slug: string; nameAz: 
 export interface CountryItem { id: string; code: string; slug: string; nameAz: string; nameEn: string; nameRu: string; active: boolean }
 export interface CityItem { id: string; countryId: string; slug: string; nameAz: string; nameEn: string; nameRu: string; latitude: number | null; longitude: number | null; popular: boolean; active: boolean }
 export interface LanguageItem { code: string; name: string; active: boolean; isDefault: boolean }
+
+export interface AccountRow {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string | null;
+  type: 'CUSTOMER' | 'BUSINESS' | 'ADMIN';
+  status: 'ACTIVE' | 'DISABLED' | 'PENDING_VERIFICATION';
+  emailVerified: boolean;
+  hasPassword: boolean;
+  locked: boolean;
+  companyName: string | null;
+  companyId: string | null;
+  roleName: string | null;
+  createdAt: string;
+  lastLoginAt: string | null;
+}

@@ -1,8 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
-import { Card, DataTable, PageHeader, Pagination, SearchInput, Select, Toolbar, formatDate, formatNumber, useDebounced, type Column, type SortState } from '@aztrip/ui';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Button, Card, DataTable, PageHeader, Pagination, SearchInput, Select, Toolbar, formatDate, formatNumber, useDebounced, type Column, type SortState } from '@aztrip/ui';
 import type { Page } from '@aztrip/api';
+import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
+import { useAuth } from '../../auth/AuthProvider';
+import { CreateCompanyDialog } from './CreateCompanyDialog';
 import { StatusPill } from '../../components/StatusPill';
 import { ExportButton } from '../../components/ExportButton';
 import { api, A } from '../../lib/api';
@@ -11,6 +14,9 @@ import type { AdminCompanyRow } from '../../lib/types';
 
 export function CompaniesPage() {
   const nav = useNavigate();
+  const { can } = useAuth();
+  const qc = useQueryClient();
+  const [creating, setCreating] = useState(false);
   const [params, setParams] = useSearchParams();
   const status = params.get('status') ?? '';
   const [q, setQ] = useState('');
@@ -46,7 +52,7 @@ export function CompaniesPage() {
   return (
     <>
       <PageHeader title="Şirkətlər" description="Qeydiyyatdan keçən şirkətlər və onların yoxlanması." breadcrumbs={[{ label: 'İdarə paneli', to: '/' }, { label: 'Şirkətlər' }]}
-        actions={<ExportButton name="companies" filters={{ q: dq, status }} />} />
+        actions={<><ExportButton name="companies" filters={{ q: dq, status }} />{can('platform.companies.review') && <Button iconStart={<Plus size={16} />} onClick={() => setCreating(true)}>Şirkət əlavə et</Button>}</>} />
       <Card padded={false} className="overflow-hidden">
         <div className="p-4 md:p-6">
           <Toolbar>
@@ -72,6 +78,7 @@ export function CompaniesPage() {
           {data && <Pagination page={data.page} totalPages={data.totalPages} total={data.totalElements} size={data.size} onPageChange={setPage} />}
         </div>
       </Card>
+      {creating && <CreateCompanyDialog onClose={() => setCreating(false)} onDone={(id) => { setCreating(false); void qc.invalidateQueries({ queryKey: ['companies'] }); nav(`/companies/${id}`); }} />}
     </>
   );
 }

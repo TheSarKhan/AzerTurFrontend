@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppShell, Button, EmptyState, IconButton, Logo, Menu, Popover, Spinner, formatDateTime } from '@aztrip/ui';
 import type { Notification, Page } from '@aztrip/api';
-import { Bell, Building2, CalendarCheck, FileSpreadsheet, FileText, HelpCircle, Megaphone, ScrollText, Settings, ShieldCheck, SlidersHorizontal, Database, HandCoins, Percent, Wallet, ChevronDown, LayoutDashboard, LifeBuoy, LogOut, MapPinned, MessageSquareQuote, UserRound, Users } from 'lucide-react';
+import { Bell, Building2, CalendarCheck, FileSpreadsheet, FileText, HelpCircle, Megaphone, ScrollText, Settings, ShieldCheck, SlidersHorizontal, Database, HandCoins, Percent, Wallet, ChevronDown, LayoutDashboard, LifeBuoy, LogOut, MapPinned, MessageSquareQuote, UserCog, UserRound, Users } from 'lucide-react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { api, A } from '../lib/api';
@@ -23,6 +23,7 @@ const NAV: NavDef[] = [
   { to: '/moderation', label: 'Moderasiya', icon: <MapPinned />, permission: 'platform.listings.view' },
   { to: '/bookings', label: 'Rezervasiyalar', icon: <CalendarCheck />, permission: 'platform.bookings.view' },
   { to: '/customers', label: 'Müştərilər', icon: <Users />, permission: 'platform.customers.view' },
+  { to: '/users', label: 'İstifadəçilər', icon: <UserCog />, permission: 'platform.users.view' },
   { to: '/requests', label: 'Səyahət sorğuları', icon: <MessageSquareQuote />, permission: 'platform.requests.view' },
   {
     to: '/finance', label: 'Maliyyə', icon: <Wallet />, permission: 'platform.commission.view',

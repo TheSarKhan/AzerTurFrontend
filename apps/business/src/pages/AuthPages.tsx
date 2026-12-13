@@ -148,7 +148,7 @@ export function ForgotPasswordPage() {
   return (
     <AuthLayout title="Parolun bərpası" description="E-poçtunuza parolu yeniləmək üçün keçid göndərəcəyik." footer={<Link to="/login" className="font-semibold text-primary hover:underline">Girişə qayıt</Link>}>
       {sent ? (
-        <Alert tone="success" title="Məktub göndərildi">Bu ünvanla hesab varsa, bir neçə dəqiqəyə keçid gələcək. Keçid 2 saat etibarlıdır.</Alert>
+        <Alert tone="success" title="Məktub göndərildi">Bu ünvanla hesab varsa, bir neçə dəqiqəyə keçid gələcək. Keçid 15 dəqiqə etibarlıdır.</Alert>
       ) : (
         <form onSubmit={submit} noValidate>
           <FormStack>

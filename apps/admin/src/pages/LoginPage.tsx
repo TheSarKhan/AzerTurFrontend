@@ -1,7 +1,7 @@
 import { Alert, Button, Field, FormStack, Input, Logo, PasswordInput } from '@aztrip/ui';
 import { errorMessage, isApiError } from '@aztrip/api';
 import { useState, type FormEvent } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 
 export function LoginPage() {
@@ -47,6 +47,7 @@ export function LoginPage() {
             <Button type="submit" size="lg" loading={busy} fullWidth>Daxil ol</Button>
           </FormStack>
         </form>
+        <p className="type-p-body mt-6"><Link to="/forgot-password" className="font-semibold text-primary hover:underline">Parolu unutmusunuz?</Link></p>
       </div>
     </div>
   );

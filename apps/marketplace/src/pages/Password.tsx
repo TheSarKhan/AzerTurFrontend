@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { EMAIL_HINT, emailIssue, errorMessage } from '@aztrip/api';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Crumb, useTitle } from '../components/ui';
 import { api, AUTH } from '../lib/api';
@@ -81,6 +81,30 @@ export function ResetPasswordPage() {
             <button className="primary" disabled={save.isPending}>{save.isPending ? 'Saxlanılır...' : 'Parolu yenilə'}</button>
           </form>
         )}
+      </div>
+    </main>
+  );
+}
+
+export function VerifyEmailPage() {
+  useTitle('E-poçtun təsdiqi');
+  const [sp] = useSearchParams();
+  const token = sp.get('token') ?? '';
+  const [state, setState] = useState<'working' | 'ok' | 'failed'>(token ? 'working' : 'failed');
+  useEffect(() => {
+    if (token) api.post(`${AUTH}/verify-email`, { token }).then(() => setState('ok'), () => setState('failed'));
+  }, [token]);
+  return (
+    <main className="shell page-content">
+      <Crumb items={[['Hesabım', '/account'], ['E-poçtun təsdiqi']]} />
+      <div className="auth-card">
+        <h1>E-poçtun təsdiqi</h1>
+        <p role="status">
+          {state === 'working' && 'Yoxlanılır...'}
+          {state === 'ok' && 'E-poçt ünvanınız təsdiqləndi.'}
+          {state === 'failed' && 'Keçid etibarsızdır: müddəti bitib və ya artıq istifadə olunub.'}
+        </p>
+        <p className="auth-switch"><Link to="/account" style={{ color: '#c2410c', fontWeight: 700 }}>Hesabıma keç</Link></p>
       </div>
     </main>
   );
