@@ -30,6 +30,22 @@ html:has(.auth-dialog[open]){overflow:hidden}
 .auth-dialog form .auth-submit{width:100%;margin-top:16px}
 .auth-text{border:0;background:none;padding:0;color:#c2410c;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .auth-forgot{display:block;margin-top:14px;text-align:center;font-size:13px;font-weight:700;color:#c2410c}
+.auth-dialog form label .auth-error{margin:0;font-weight:400}
+.auth-dialog form label+label{margin-top:12px}
+.auth-resend{display:block;margin-top:8px;text-align:left}
+.auth-toggle{margin:16px 0 0;font-size:13px;color:#4b5563;text-align:center}
+.auth-toggle .auth-resend{display:inline;margin:0}
+.auth-resent{margin:8px 0 0;font-size:13px;color:#166534}
+.confirm-email{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:46vh;text-align:center;color:#c2410c}
+.confirm-email svg{flex-shrink:0}
+.confirm-email h1,.confirm-email h2{margin:0 0 6px;color:#18212f}
+.confirm-email p{margin:0 0 10px;color:#4b5563;max-width:460px;overflow-wrap:anywhere}
+.confirm-actions{display:flex;gap:18px;justify-content:center;align-items:center;flex-wrap:wrap}
+.confirm-actions .auth-resend{margin:0}
+.confirm-card{flex-direction:row;align-items:flex-start;justify-content:flex-start;min-height:0;text-align:left;margin-bottom:16px;padding:18px 20px;border:1px solid #fed7aa;border-radius:12px;background:#fff7ed}
+.confirm-card h2{font-size:17px}
+.confirm-card p{max-width:none}
+.confirm-card .confirm-actions{justify-content:flex-start}
 .auth-terms{margin:16px 0 0;font-size:12px;line-height:1.6;color:#6b7280;text-align:center}
 .auth-terms a{color:#4b5563;text-decoration:underline}
 .auth-gate{display:flex;flex-direction:column;align-items:center;text-align:center;min-height:46vh;justify-content:center}

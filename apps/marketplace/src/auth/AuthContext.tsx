@@ -82,7 +82,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         window.location.assign(`${BUSINESS_URL}/auth/handoff#code=${encodeURIComponent(r.handoff ?? '')}`);
         return true;
       },
-      register: async (input) => apply(await api.post<AuthResponse>(`${AUTH}/register`, input)),
+      // nobody is signed in by it: the account opens once the address is confirmed
+      register: async (input) => {
+        await api.post(`${AUTH}/register`, input);
+      },
       loginWithGoogle: async (credential) => apply(await api.post<AuthResponse>(`${AUTH}/google`, { credential })),
       logout: async () => {
         // throws when the server cannot be reached: the session stays and the caller says so

@@ -2,7 +2,9 @@ import { useMutation } from '@tanstack/react-query';
 import { EMAIL_HINT, emailIssue, errorMessage } from '@aztrip/api';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
+import { useAuth } from '../auth/AuthContext';
 import { Crumb, useTitle } from '../components/ui';
+import { openAuth } from '../lib/authDialog';
 import { api, AUTH } from '../lib/api';
 import { fieldErrors } from '../lib/form';
 
@@ -91,9 +93,15 @@ export function VerifyEmailPage() {
   const [sp] = useSearchParams();
   const token = sp.get('token') ?? '';
   const [state, setState] = useState<'working' | 'ok' | 'failed'>(token ? 'working' : 'failed');
+  const { status, reload } = useAuth();
   useEffect(() => {
     if (token) api.post(`${AUTH}/verify-email`, { token }).then(() => setState('ok'), () => setState('failed'));
   }, [token]);
+  // somebody already signed in sees the change at once
+  useEffect(() => {
+    if (state === 'ok' && status === 'authenticated') void reload();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, status]);
   return (
     <main className="shell page-content">
       <Crumb items={[['Hesabım', '/account'], ['E-poçtun təsdiqi']]} />
@@ -104,7 +112,11 @@ export function VerifyEmailPage() {
           {state === 'ok' && 'E-poçt ünvanınız təsdiqləndi.'}
           {state === 'failed' && 'Keçid etibarsızdır: müddəti bitib və ya artıq istifadə olunub.'}
         </p>
-        <p className="auth-switch"><Link to="/account" style={{ color: '#c2410c', fontWeight: 700 }}>Hesabıma keç</Link></p>
+        <p className="auth-switch">
+          {status === 'anonymous' && state === 'ok'
+            ? <button type="button" className="primary" onClick={() => openAuth({ mode: 'login' })}>Daxil ol</button>
+            : <Link to="/account" style={{ color: '#c2410c', fontWeight: 700 }}>Hesabıma keç</Link>}
+        </p>
       </div>
     </main>
   );

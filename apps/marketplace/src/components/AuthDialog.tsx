@@ -3,13 +3,13 @@ import { Logo } from '@aztrip/brand';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
-import { api, AUTH } from '../lib/api';
 import { closeAuth, openAuth, useAuthRequest, type AuthRequest } from '../lib/authDialog';
 import { fieldErrors } from '../lib/form';
+import { ResendLetter } from './ConfirmEmail';
 import { GoogleButton } from './GoogleButton';
 import '../styles/auth-dialog.css';
 
-/** One window for sign-in and registration, for customers and companies alike: the e-mail decides what we ask next. */
+/** One window for sign-in and registration, for customers and companies alike. It never says whether an address is taken. */
 export function AuthDialog() {
   const request = useAuthRequest();
   const { status } = useAuth();
@@ -20,18 +20,20 @@ export function AuthDialog() {
   return <Window request={request} />;
 }
 
-type Step = 'email' | 'password' | 'code' | 'create' | 'google';
+type Step = 'login' | 'register' | 'code' | 'sent';
 
 function Window({ request }: { request: AuthRequest }) {
   const { signIn, register, loginWithGoogle } = useAuth();
   const nav = useNavigate();
   const ref = useRef<HTMLDialogElement>(null);
-  const [step, setStep] = useState<Step>('email');
+  const [step, setStep] = useState<Step>(request.mode === 'register' ? 'register' : 'login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const [show, setShow] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<{ email?: string | null; password?: string | null; code?: string | null; form?: string | null }>({});
+  // a refused sign-in may be an account still waiting for its confirmation letter
+  const [refused, setRefused] = useState(false);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -45,7 +47,8 @@ function Window({ request }: { request: AuthRequest }) {
     setPassword('');
     setCode('');
     setShow(false);
-    setError(null);
+    setErrors({});
+    setRefused(false);
   };
   const done = () => {
     closeAuth();
@@ -53,53 +56,58 @@ function Window({ request }: { request: AuthRequest }) {
   };
 
   async function google(credential: string) {
-    setError(null);
+    setErrors({});
     try {
       await loginWithGoogle(credential);
       done();
     } catch (err) {
-      setError(errorMessage(err));
+      setErrors({ form: errorMessage(err) });
     }
   }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     const address = email.trim();
-    const issue =
-      step === 'email'
-        ? !address ? 'E-poçtunu yaz' : emailIssue(address) ? EMAIL_HINT : null
-        : step === 'code' ? (/^\d{6}$/.test(code.trim()) ? null : '6 rəqəmli kodu yaz')
-        : !password ? 'Parolu yaz'
-          : step === 'create' && (password.length < 8 || !/\p{L}/u.test(password) || !/\d/.test(password)) ? 'Ən azı 8 simvol, həm hərf, həm rəqəm olmalıdır'
-            : null;
-    setError(issue);
-    if (issue) return;
+    const local: typeof errors = {};
+    if (step === 'code') {
+      if (!/^\d{6}$/.test(code.trim())) local.code = '6 rəqəmli kodu yaz';
+    } else {
+      if (!address) local.email = 'E-poçtunu yaz';
+      else if (emailIssue(address)) local.email = EMAIL_HINT;
+      if (!password) local.password = 'Parolu yaz';
+      else if (step === 'register' && (password.length < 8 || !/\p{L}/u.test(password) || !/\d/.test(password))) local.password = 'Ən azı 8 simvol, həm hərf, həm rəqəm olmalıdır';
+    }
+    setErrors(local);
+    setRefused(false);
+    if (Object.keys(local).length) return;
     setBusy(true);
     let leaving = false;
     try {
-      if (step === 'email') {
-        const found = await api.post<{ exists: boolean; hasPassword: boolean }>(`${AUTH}/check-email`, { email: address });
-        go(!found.exists ? 'create' : found.hasPassword ? 'password' : 'google');
-      } else if (step === 'password' || step === 'code') {
+      if (step === 'register') {
+        await register({ email: address, password });
+        go('sent');
+      } else {
         leaving = await signIn(address, password, step === 'code' ? code.trim() : undefined);
         if (!leaving) done();
-      } else {
-        await register({ email: address, password });
-        done();
       }
     } catch (err) {
-      if (isApiError(err) && err.code === 'EMAIL_TAKEN') go('password');
-      else if (isApiError(err) && err.code === 'MFA_REQUIRED') {
+      if (isApiError(err) && err.code === 'MFA_REQUIRED') {
         setStep('code');
-        setError(null);
-      } else if (step === 'password' && isApiError(err) && err.code === 'INVALID_CREDENTIALS') setError('Parol düzgün deyil');
-      else setError(Object.values(fieldErrors(err))[0] ?? errorMessage(err));
+        setErrors({});
+      } else if (isApiError(err) && err.code === 'INVALID_CREDENTIALS') {
+        setRefused(true);
+        setErrors({ form: 'E-poçt və ya parol yanlışdır. Yeni qeydiyyatdan keçmisənsə, əvvəlcə e-poçtunu təsdiqlə.' });
+      } else {
+        const fields = fieldErrors(err);
+        setErrors(fields.email || fields.password ? fields : { form: Object.values(fields)[0] ?? errorMessage(err) });
+      }
     } finally {
       if (!leaving) setBusy(false);
     }
   }
 
-  const title = { email: request.mode === 'register' ? 'Qeydiyyatdan keç' : 'Giriş və ya qeydiyyat', password: 'Parolunu yaz', code: 'Doğrulama kodu', create: 'Parol yarat', google: 'Google ilə daxil ol' }[step];
+  const title = { login: 'Daxil ol', register: 'Qeydiyyatdan keç', code: 'Doğrulama kodu', sent: 'E-poçtunu yoxla' }[step];
+  const problem = (text?: string | null) => text && <span className="auth-error" role="alert">{text}</span>;
 
   return (
     <dialog
@@ -124,59 +132,56 @@ function Window({ request }: { request: AuthRequest }) {
         <div className="auth-dialog-body">
           <div className="auth-logo"><Logo height={30} /></div>
           <h2 id="auth-dialog-title">{title}</h2>
-          {step === 'email' ? (
-            <p className="auth-lead">{request.reason ?? 'E-poçtunu yaz, davam edək.'}</p>
-          ) : (
-            <p className="auth-lead">
-              {step === 'create' ? 'Yeni hesab: ' : ''}
-              <strong>{email.trim()}</strong>{' '}
-              <button type="button" className="auth-text" onClick={() => go('email')}>Dəyiş</button>
-            </p>
-          )}
-
-          {step === 'google' ? (
+          {step === 'sent' ? (
             <>
-              <p className="auth-lead">Bu hesab Google ilə yaradılıb, parolu yoxdur.</p>
-              <GoogleButton onCredential={google} />
-              {error && <p className="auth-error" role="alert">{error}</p>}
-              <Link className="auth-forgot" to="/forgot-password" onClick={closeAuth}>Parol təyin et</Link>
+              <p className="auth-lead"><strong>{email.trim()}</strong> ünvanına məktub göndərdik. İçindəki keçidə toxunub hesabını təsdiqlə, sonra daxil ol.</p>
+              <p className="auth-lead">Bu e-poçtla əvvəldən hesabın varsa, məktubda necə daxil olacağını yazdıq.</p>
+              <button type="button" className="auth-submit" onClick={() => go('login')}>Daxil ol</button>
+              <div className="auth-toggle"><ResendLetter email={email.trim()} label="Məktub gəlmədi? Yenidən göndər" /></div>
             </>
           ) : (
-            <form onSubmit={submit} noValidate>
-              {step === 'email' ? (
-                <label key="email">
-                  E-poçt
-                  <input type="email" name="email" autoComplete="email" placeholder="ad@mail.com" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!error} autoFocus />
-                </label>
-              ) : step === 'code' ? (
-                <label key="code">
-                  Doğrulama tətbiqindəki 6 rəqəmli kod
-                  <input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} aria-invalid={!!error} autoFocus />
-                </label>
-              ) : (
-                <>
-                  {/* lets password managers pair the password with the address */}
-                  <input type="email" autoComplete="username" value={email.trim()} readOnly hidden />
-                  <label key={step}>
-                    Parol
-                    <span className="auth-password">
-                      <input type={show ? 'text' : 'password'} name="password" autoComplete={step === 'create' ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={!!error} autoFocus />
-                      <button type="button" className="auth-text" onClick={() => setShow(!show)}>{show ? 'Gizlət' : 'Göstər'}</button>
-                    </span>
+            <>
+              <p className="auth-lead">{step === 'code' ? <strong>{email.trim()}</strong> : request.reason ?? (step === 'register' ? 'E-poçt və parol kifayətdir.' : 'E-poçt və parolunu yaz.')}</p>
+              <form onSubmit={submit} noValidate>
+                {step === 'code' ? (
+                  <label key="code">
+                    Doğrulama tətbiqindəki 6 rəqəmli kod
+                    <input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} value={code} onChange={(e) => setCode(e.target.value)} aria-invalid={!!errors.code} autoFocus />
+                    {problem(errors.code)}
                   </label>
-                  {step === 'create' && !error && <p className="auth-hint">Ən azı 8 simvol, hərf və rəqəm.</p>}
-                </>
-              )}
-              {error && <p className="auth-error" role="alert">{error}</p>}
-              <button className="auth-submit" disabled={busy}>{busy ? 'Gözlə...' : step === 'email' ? 'Davam et' : step === 'create' ? 'Hesab yarat' : 'Daxil ol'}</button>
-            </form>
+                ) : (
+                  <>
+                    <label>
+                      E-poçt
+                      <input type="email" name="email" autoComplete="username" placeholder="ad@mail.com" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!errors.email} autoFocus />
+                      {problem(errors.email)}
+                    </label>
+                    <label key={step}>
+                      Parol
+                      <span className="auth-password">
+                        <input type={show ? 'text' : 'password'} name="password" autoComplete={step === 'register' ? 'new-password' : 'current-password'} value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={!!errors.password} />
+                        <button type="button" className="auth-text" onClick={() => setShow(!show)}>{show ? 'Gizlət' : 'Göstər'}</button>
+                      </span>
+                      {problem(errors.password)}
+                    </label>
+                    {step === 'register' && !errors.password && <p className="auth-hint">Ən azı 8 simvol, hərf və rəqəm.</p>}
+                  </>
+                )}
+                {errors.form && <p className="auth-error" role="alert">{errors.form}</p>}
+                {refused && <ResendLetter email={email.trim()} company label="Təsdiq məktubunu yenidən göndər" />}
+                <button className="auth-submit" disabled={busy}>{busy ? 'Gözlə...' : step === 'register' ? 'Hesab yarat' : 'Daxil ol'}</button>
+              </form>
+              {step === 'login' && <Link className="auth-forgot" to="/forgot-password" onClick={closeAuth}>Şifrəni unutdum</Link>}
+              {step !== 'code' && <GoogleButton onCredential={google} />}
+              <p className="auth-toggle">
+                {step === 'register' ? 'Artıq hesabın var?' : step === 'login' ? 'Hesabın yoxdur?' : ''}{' '}
+                <button type="button" className="auth-text" onClick={() => go(step === 'login' ? 'register' : 'login')}>{step === 'login' ? 'Qeydiyyatdan keç' : step === 'register' ? 'Daxil ol' : 'Geri qayıt'}</button>
+              </p>
+              <p className="auth-terms">
+                Davam etməklə <Link to="/legal/terms" onClick={closeAuth}>İstifadə şərtləri</Link> və <Link to="/legal/privacy" onClick={closeAuth}>Məxfilik siyasəti</Link> ilə razılaşırsan.
+              </p>
+            </>
           )}
-
-          {step === 'email' && <GoogleButton onCredential={google} />}
-          {step === 'password' && <Link className="auth-forgot" to="/forgot-password" onClick={closeAuth}>Şifrəni unutdum</Link>}
-          <p className="auth-terms">
-            Davam etməklə <Link to="/legal/terms" onClick={closeAuth}>İstifadə şərtləri</Link> və <Link to="/legal/privacy" onClick={closeAuth}>Məxfilik siyasəti</Link> ilə razılaşırsan.
-          </p>
         </div>
       </div>
     </dialog>

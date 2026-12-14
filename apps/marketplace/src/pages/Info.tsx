@@ -209,7 +209,7 @@ export function PartnersPage() {
         <div className="join-done" role="status">
           
           <h1>Müraciətiniz göndərildi</h1>
-          <p>Komandamız müraciəti yoxlayacaq. Təsdiqləndikdən sonra {f.email.trim()} və seçdiyiniz parolla şirkət panelinə daxil ola bilərsiniz.</p>
+          <p>{f.email.trim()} ünvanına məktub göndərdik, içindəki keçidlə e-poçtunuzu təsdiqləyin. Komandamız müraciəti yoxlayacaq, sonra seçdiyiniz parolla şirkət panelinə daxil ola bilərsiniz. Bu e-poçtla əvvəldən hesab varsa, məktubda bunu yazdıq.</p>
           <button type="button" className="join-submit" onClick={() => openAuth({ switching: true })}>Şirkət girişi</button>
         </div>
       ) : (

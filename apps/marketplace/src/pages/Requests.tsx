@@ -6,6 +6,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { SignInGate } from '../components/AuthDialog';
+import { ConfirmEmail } from '../components/ConfirmEmail';
 import { Crumb, Dialog, Empty, ErrorBox, Notice, Skeleton, useTitle } from '../components/ui';
 import { API_BASE, api, ME, P } from '../lib/api';
 import { fieldErrors, phoneIssue } from '../lib/form';
@@ -17,10 +18,11 @@ import type { RequesterView, TrackingView, TravelRequestCreated } from '../lib/t
 
 // ------------------------------------------------------------------ travel request form
 export function TravelRequestPage() {
-  const { status } = useAuth();
+  const { status, me } = useAuth();
   // requests need an account, like bookings
   if (status === 'anonymous') return <SignInGate title="Səyahət sorğusu" text="Sorğu göndərmək üçün daxil ol və ya hesab yarat." />;
   if (status === 'loading') return <main className="shell page-content"><Skeleton style={{ height: 320 }} /></main>;
+  if (me && !me.user.emailVerified) return <main className="shell page-content"><ConfirmEmail /></main>;
   return <TravelRequestForm />;
 }
 

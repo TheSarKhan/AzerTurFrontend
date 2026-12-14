@@ -5,6 +5,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { SignInGate } from '../components/AuthDialog';
+import { ConfirmEmail } from '../components/ConfirmEmail';
 import { Stars } from '../components/HotelInfo';
 import { RoomList } from '../components/RoomList';
 import { PriceBreakdown, SelectionFields } from '../components/SelectionPanel';
@@ -193,11 +194,12 @@ function Flow({ tour }: { tour: TourDetailData }) {
 export function BookingPage() {
   const { slug = '' } = useParams();
   useTitle('Rezervasiya sorğusu');
-  const { status } = useAuth();
+  const { status, me } = useAuth();
   const tour = useQuery({ queryKey: ['tour', slug], queryFn: () => api.get<TourDetailData>(`${P}/tours/${slug}`) });
   // no guest checkout: sign in first, the tour and the choices (kept in the session) stay as they are
   if (status === 'anonymous') return <SignInGate title="Rezervasiya sorğusu" text="Rezervasiya üçün daxil ol və ya hesab yarat. Seçimlərin saxlanılıb." />;
   if (status === 'loading') return <main className="shell page-content flow-page"><Skeleton style={{ height: 320 }} /></main>;
+  if (me && !me.user.emailVerified) return <main className="shell page-content"><ConfirmEmail /></main>;
   if (tour.isLoading) return <main className="shell page-content flow-page"><Skeleton style={{ height: 320 }} /></main>;
   if (isApiError(tour.error) && tour.error.status === 404) return <main className="shell page-content"><Empty image="error-404" title="Tur tapılmadı" copy="Rezervasiya üçün turlardan birini seçin." to="/tours" action="Turlara bax" /></main>;
   if (tour.isError || !tour.data) return <main className="shell page-content"><ErrorBox message={errorMessage(tour.error)} onRetry={() => void tour.refetch()} /></main>;

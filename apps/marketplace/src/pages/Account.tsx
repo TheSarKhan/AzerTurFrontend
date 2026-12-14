@@ -6,6 +6,7 @@ import { useState, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { SignInGate } from '../components/AuthDialog';
+import { ConfirmEmail } from '../components/ConfirmEmail';
 import { Notifications, useUnread } from '../components/AccountNotifications';
 import { AccountProfile, Avatar } from '../components/AccountProfile';
 import { MyRequests } from '../components/AccountRequests';
@@ -97,6 +98,7 @@ function Signed() {
       </aside>
 
       <div className="me-main">
+        {me && !me.user.emailVerified && <ConfirmEmail card />}
         {view === 'bookings' && (
           <>
             {!name && (
