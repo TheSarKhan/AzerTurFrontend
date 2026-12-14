@@ -6,6 +6,7 @@ import { clearFavorites, syncFavoritesAfterLogin } from '../lib/favorites';
 import type { AuthResponse, Me } from '../lib/types';
 
 type Status = 'loading' | 'anonymous' | 'authenticated';
+type SignIn = { session: AuthResponse | null; handoff: string | null };
 interface AuthState {
   status: Status;
   me: Me | null;
@@ -13,7 +14,8 @@ interface AuthState {
   /** The sign-in window. Resolves true for a company account, when the browser is leaving for the company panel. */
   signIn: (email: string, password: string, mfaCode?: string) => Promise<boolean>;
   register: (input: { email: string; password: string }) => Promise<void>;
-  loginWithGoogle: (credential: string) => Promise<void>;
+  /** Resolves true for a company account, when the browser is leaving for the company panel. */
+  loginWithGoogle: (credential: string) => Promise<boolean>;
   logout: () => Promise<void>;
   reload: () => Promise<void>;
 }
@@ -31,6 +33,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus('authenticated');
     void syncFavoritesAfterLogin();
   }, []);
+  /** One address is one account: it is either a customer's session here or a way into the company panel. */
+  const enter = useCallback((r: SignIn) => {
+    if (r.session) {
+      apply(r.session);
+      return false;
+    }
+    // the code works once and goes in the fragment, which is never sent to a server or written to its logs
+    window.location.assign(`${BUSINESS_URL}/auth/handoff#code=${encodeURIComponent(r.handoff ?? '')}`);
+    return true;
+  }, [apply]);
   const clear = useCallback(() => {
     tokenStore.set(null);
     setMe(null);
@@ -72,21 +84,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       status,
       me,
       login: async (email, password) => apply(await api.post<AuthResponse>(`${AUTH}/login`, { email, password })),
-      signIn: async (email, password, mfaCode) => {
-        const r = await api.post<{ session: AuthResponse | null; handoff: string | null }>(`${AUTH}/login/any`, { email, password, mfaCode });
-        if (r.session) {
-          apply(r.session);
-          return false;
-        }
-        // the code works once and goes in the fragment, which is never sent to a server or written to its logs
-        window.location.assign(`${BUSINESS_URL}/auth/handoff#code=${encodeURIComponent(r.handoff ?? '')}`);
-        return true;
-      },
+      signIn: async (email, password, mfaCode) => enter(await api.post<SignIn>(`${AUTH}/login/any`, { email, password, mfaCode })),
       // nobody is signed in by it: the account opens once the address is confirmed
       register: async (input) => {
         await api.post(`${AUTH}/register`, input);
       },
-      loginWithGoogle: async (credential) => apply(await api.post<AuthResponse>(`${AUTH}/google`, { credential })),
+      loginWithGoogle: async (credential) => enter(await api.post<SignIn>(`${AUTH}/google`, { credential })),
       logout: async () => {
         // throws when the server cannot be reached: the session stays and the caller says so
         if (tokenStore.get()) await revokeSession(async () => {
@@ -97,7 +100,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       },
       reload: async () => setMe(await api.get<Me>(`${AUTH}/me`)),
     }),
-    [status, me, apply, clear],
+    [status, me, apply, enter, clear],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

@@ -58,8 +58,7 @@ function Window({ request }: { request: AuthRequest }) {
   async function google(credential: string) {
     setErrors({});
     try {
-      await loginWithGoogle(credential);
-      done();
+      if (!(await loginWithGoogle(credential))) done();
     } catch (err) {
       setErrors({ form: errorMessage(err) });
     }
