@@ -167,7 +167,7 @@ function Hub({ initial }: { initial: TourEditor }) {
   // ---- readiness ----
   const today = new Date().toISOString().slice(0, 10);
   const upcoming = tour.departures.filter((d) => d.status === 'OPEN' && d.departureDate >= today).sort((a, b) => a.departureDate.localeCompare(b.departureDate));
-  const departureOk = upcoming.some((d) => d.capacity > 0 && d.prices.some((p) => p.roomOptionId === null));
+  const departureOk = upcoming.some((d) => d.available > 0 && d.prices.some((p) => p.roomOptionId === null && p.passengerType === (base.priceMode === 'PER_PACKAGE' ? 'PACKAGE' : 'ADULT')));
   const descOk = (base.description ?? '').length >= 50;
   const placeOk = Boolean(base.countryId && base.cityId && base.durationDays);
   const basicOk = Boolean(base.title.trim() && base.categoryId) && placeOk;

@@ -105,13 +105,14 @@ export function StepOffer({ base, setBase }: StepProps) {
 export function StepPricing({ base, setBase, tour, onTour, locked }: StepProps & { tour: TourEditor; onTour: (t: TourEditor) => void; locked: boolean }) {
   const currencies = useCurrencies();
   const [rooms, setRooms] = useState(false);
+  const pricingChanged = base.currency !== tour.base.currency || base.priceMode !== tour.base.priceMode;
   const set = <K extends keyof TourBase>(k: K, v: TourBase[K]) => setBase({ ...base, [k]: v });
   return (
     <>
       <Lead title="Qiymət və tarixlər" hint="Valyutanı seçin və yola düşmə tarixlərini qiymət və yer sayı ilə əlavə edin." />
       <div className="mb-5 grid items-end gap-x-5 gap-y-4 md:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
         <Field label="Valyuta" required><Select value={base.currency} onChange={(e) => set('currency', e.target.value)}>{(currencies.data ?? []).map((c) => <option key={c.code} value={c.code}>{c.code}</option>)}</Select></Field>
-        <Field label="Qiymət növü"><Select value={base.priceMode ?? 'PER_PERSON'} onChange={(e) => set('priceMode', e.target.value as TourBase['priceMode'])}><option value="PER_PERSON">Nəfər başına</option><option value="PER_PACKAGE">Paket</option></Select></Field>
+        <Field label="Qiymət növü" helper={tour.departures.length ? 'Dəyişmək üçün əvvəlcə tarixləri silin.' : undefined}><Select value={base.priceMode ?? 'PER_PERSON'} disabled={tour.departures.length > 0} onChange={(e) => set('priceMode', e.target.value as TourBase['priceMode'])}><option value="PER_PERSON">Nəfər başına</option><option value="PER_PACKAGE">Paket</option></Select></Field>
         <Field label="Endirim" helper={tour.minPrice !== null && base.discountPercent ? `Ən aşağı qiymət: ${formatMoney(tour.minPrice, base.currency)}` : undefined}><Input type="number" min={0} max={99} value={base.discountPercent ?? 0} onChange={(e) => set('discountPercent', num(e.target.value) ?? 0)} suffix="%" /></Field>
         <Button variant="secondary" iconStart={<BedDouble size={18} />} onClick={() => setRooms(true)} disabled={locked}>Otaq növləri ({tour.rooms.length})</Button>
       </div>
@@ -121,7 +122,8 @@ export function StepPricing({ base, setBase, tour, onTour, locked }: StepProps &
           <Field label="Körpə qiyməti (0–1 yaş)" helper="Seçilən variantın böyük qiymətinin faizi. Boşdursa pulsuz."><Input type="number" min={0} max={100} value={base.infantPercent ?? ''} onChange={(e) => set('infantPercent', num(e.target.value))} suffix="%" /></Field>
         </div>
       )}
-      <DepartureList tour={tour} onChange={onTour} locked={locked} />
+      {pricingChanged && <p role="status" className="type-p-body mb-4 rounded-control bg-[#DBEAFE]/60 px-3 py-2.5 text-[#1E40AF]">Tarix əlavə etməzdən və ya dəyişməzdən əvvəl valyuta və qiymət növünü saxlayın.</p>}
+      <DepartureList tour={tour} onChange={onTour} locked={locked || pricingChanged} />
       {rooms && <RoomsDialog tour={tour} open onClose={() => setRooms(false)} onSaved={onTour} />}
     </>
   );

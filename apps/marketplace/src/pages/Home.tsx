@@ -21,6 +21,7 @@ export function HomePage() {
   const nav = useNavigate();
   const [query, setQuery] = useState('');
   const [date, setDate] = useState('');
+  const [until, setUntil] = useState('');
   const [travelers, setTravelers] = useState('2');
   const home = useQuery({ queryKey: ['home'], queryFn: () => api.get<HomeData>(`${P}/home`) });
   const covers = useCityCovers().data;
@@ -32,6 +33,7 @@ export function HomePage() {
     const p = new URLSearchParams();
     if (query.trim()) p.set('q', query.trim());
     if (date) p.set('date', date);
+    if (until) p.set('until', until);
     p.set('travelers', travelers);
     nav(`/tours?${p.toString()}`);
   }
@@ -61,8 +63,16 @@ export function HomePage() {
               <div className="search-field">
                 <CalendarDays size={21} />
                 <span>
-                  <strong>Tarix</strong>
-                  <DateField label="Səyahət tarixi" button={false} placeholder="Tarixi seç" min={dayFromToday()} value={date} onChange={setDate} />
+                  <strong>Gediş tarixi</strong>
+                  <DateField label="Gediş tarixi" button={false} placeholder="Tarixi seç" min={dayFromToday()} value={date}
+                    onChange={(next) => { setDate(next); if (next && until && until < next) setUntil(''); }} />
+                </span>
+              </div>
+              <div className="search-field">
+                <CalendarDays size={21} />
+                <span>
+                  <strong>Qayıdış tarixi</strong>
+                  <DateField label="Qayıdış tarixi" button={false} placeholder="Tarixi seç" min={date || dayFromToday()} value={until} onChange={setUntil} />
                 </span>
               </div>
               <label className="search-field">

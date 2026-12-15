@@ -13,11 +13,11 @@ import type { Page, TourCardData } from '../lib/types';
 const SORTS: [string, string][] = [['', 'Tövsiyə edilən'], ['price_asc', 'Qiymət: artan'], ['price_desc', 'Qiymət: azalan'], ['departure', 'Ən yaxın tarix'], ['newest', 'Ən yeni']];
 const PAGE = 12;
 const RULES: Record<string, RegExp> = {
-  min: /^\d{1,9}$/, max: /^\d{1,9}$/, date: /^\d{4}-\d{2}-\d{2}$/, duration: /^[1-9]\d?$/, stars: /^[1-5]$/, travelers: /^[1-9]$/,
+  min: /^\d{1,9}$/, max: /^\d{1,9}$/, date: /^\d{4}-\d{2}-\d{2}$/, until: /^\d{4}-\d{2}-\d{2}$/, duration: /^[1-9]\d?$/, stars: /^[1-5]$/, travelers: /^[1-9]$/,
 };
-const NO_FILTERS = { category: '', min: '', max: '', date: '', duration: '', stars: '', meal: '' };
+const NO_FILTERS = { category: '', min: '', max: '', date: '', until: '', duration: '', stars: '', meal: '' };
 
-interface Draft { category: string; min: string; max: string; date: string; duration: string; stars: string; meal: string; discount: boolean }
+interface Draft { category: string; min: string; max: string; date: string; until: string; duration: string; stars: string; meal: string; discount: boolean }
 
 export function ToursPage() {
   const [sp, setSp] = useSearchParams();
@@ -31,7 +31,7 @@ export function ToursPage() {
   const [text, setText] = useState(g('q'));
   const [filter, setFilter] = useState(false);
   const [view, setView] = useState<'grid' | 'list'>('grid');
-  const draftOf = (): Draft => ({ category: g('category'), min: g('min'), max: g('max'), date: g('date'), duration: g('duration'), stars: g('stars'), meal: g('meal'), discount: g('discount') === '1' });
+  const draftOf = (): Draft => ({ category: g('category'), min: g('min'), max: g('max'), date: g('date'), until: g('until'), duration: g('duration'), stars: g('stars'), meal: g('meal'), discount: g('discount') === '1' });
   const [draft, setDraft] = useState<Draft>(draftOf);
 
   function patch(next: Record<string, string>) {
@@ -55,7 +55,7 @@ export function ToursPage() {
     initialPageParam: 1,
     queryFn: ({ pageParam }) =>
       api.get<Page<TourCardData>>(`${P}/tours`, {
-        q: g('q'), category: g('category'), budgetMin: g('min'), budgetMax: g('max'), dateFrom: g('date'), travelers: g('travelers'),
+        q: g('q'), category: g('category'), budgetMin: g('min'), budgetMax: g('max'), dateFrom: g('date'), dateTo: g('until'), travelers: g('travelers'),
         durationMin: g('duration'), durationMax: g('duration'), minStars: g('stars'), meals: g('meal') ? [g('meal')] : undefined,
         discount: g('discount') === '1' ? true : undefined, sort: g('sort'), page: pageParam, size: PAGE,
       }),
@@ -117,7 +117,7 @@ export function ToursPage() {
         actions={
           <>
             <button className="text-button" onClick={() => { setDraft({ ...NO_FILTERS, discount: false }); patch({ ...NO_FILTERS, discount: '' }); }}>Təmizlə</button>
-            <button className="primary" onClick={() => { patch({ category: draft.category, min: draft.min, max: draft.max, date: draft.date, duration: draft.duration, stars: draft.stars, meal: draft.meal, discount: draft.discount ? '1' : '' }); setFilter(false); }}>
+            <button className="primary" onClick={() => { patch({ category: draft.category, min: draft.min, max: draft.max, date: draft.date, until: draft.until, duration: draft.duration, stars: draft.stars, meal: draft.meal, discount: draft.discount ? '1' : '' }); setFilter(false); }}>
               Nəticələri göstər
             </button>
           </>
@@ -136,7 +136,10 @@ export function ToursPage() {
             <label>Maksimum qiymət (₼)<input type="number" min="0" value={draft.max} onChange={(e) => setDraft({ ...draft, max: e.target.value })} /></label>
           </div>
           <div className="form-columns">
-            <label>Tarixdən başlayaraq<DateField label="Tarixdən başlayaraq" min={dayFromToday()} value={draft.date} onChange={(date) => setDraft((d) => ({ ...d, date }))} /></label>
+            <label>Gediş tarixi<DateField label="Gediş tarixi" min={dayFromToday()} value={draft.date} onChange={(date) => setDraft((d) => ({ ...d, date, until: date && d.until && d.until < date ? '' : d.until }))} /></label>
+            <label>Qayıdış tarixi<DateField label="Qayıdış tarixi" min={draft.date || dayFromToday()} value={draft.until} onChange={(until) => setDraft((d) => ({ ...d, until }))} /></label>
+          </div>
+          <div className="form-columns">
             <label>
               Müddət
               <select value={draft.duration} onChange={(e) => setDraft({ ...draft, duration: e.target.value })}>
@@ -144,8 +147,6 @@ export function ToursPage() {
                 {[1, 2, 3, 4, 5, 7, 8].map((n) => <option key={n} value={n}>{n} gün</option>)}
               </select>
             </label>
-          </div>
-          <div className="form-columns">
             <label>
               Otel ulduzu
               <select value={draft.stars} onChange={(e) => setDraft({ ...draft, stars: e.target.value })}>
@@ -153,14 +154,14 @@ export function ToursPage() {
                 {[3, 4, 5].map((n) => <option key={n} value={n}>{n} ulduz və yuxarı</option>)}
               </select>
             </label>
-            <label>
-              Qidalanma
-              <select value={draft.meal} onChange={(e) => setDraft({ ...draft, meal: e.target.value })}>
-                <option value="">Hamısı</option>
-                {MEAL_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-              </select>
-            </label>
           </div>
+          <label>
+            Qidalanma
+            <select value={draft.meal} onChange={(e) => setDraft({ ...draft, meal: e.target.value })}>
+              <option value="">Hamısı</option>
+              {MEAL_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </select>
+          </label>
           <label className="filter-check">
             <input type="checkbox" checked={draft.discount} onChange={(e) => setDraft({ ...draft, discount: e.target.checked })} /> Yalnız endirimli turlar
           </label>
