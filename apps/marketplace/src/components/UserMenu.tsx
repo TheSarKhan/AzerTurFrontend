@@ -1,11 +1,11 @@
 import { LOGOUT_FAILED } from '@aztrip/api';
-import { LogOut, User, UserRound } from 'lucide-react';
+import { LogOut, UserRound } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthContext';
 import { fileUrl } from '../lib/api';
 
-/** The account button of a signed-in visitor: opens a small panel with the profile and sign-out. */
+/** The account button of a signed-in visitor, an avatar so it never looks like the sign-in icon: opens a small panel with the profile and sign-out. */
 export function UserMenu() {
   const { me, logout } = useAuth();
   const nav = useNavigate();
@@ -37,6 +37,7 @@ export function UserMenu() {
 
   if (!me) return null;
   const photo = fileUrl(me.user.avatarFileId);
+  const initial = (me.user.fullName || me.user.email).trim().charAt(0).toLocaleUpperCase('az');
 
   async function leave() {
     setLeaving(true);
@@ -53,7 +54,7 @@ export function UserMenu() {
   return (
     <div className="user-menu" ref={box}>
       <button ref={button} type="button" className="header-icon" aria-label="Hesab menyusu" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {photo ? <img className="header-avatar" src={photo} alt="" /> : <User size={21} />}
+        {photo ? <img className="header-avatar" src={photo} alt="" /> : <span className="header-avatar" aria-hidden="true">{initial}</span>}
       </button>
       {open && (
         <div className="user-panel">
