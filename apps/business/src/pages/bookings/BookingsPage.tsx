@@ -45,7 +45,16 @@ export function BookingsPage() {
 
   const reset = <T,>(set: (v: T) => void) => (v: T) => { set(v); setPage(1); };
   const columns: Column<BookingRow>[] = [
-    { key: 'code', header: 'Kod', sortKey: 'code', className: 'whitespace-nowrap', cell: (r) => <span className="num font-semibold text-fg">{r.code}</span> },
+    {
+      key: 'code', header: 'Kod', sortKey: 'code', className: 'whitespace-nowrap',
+      // in the first column on purpose: the status column can be off screen on a laptop
+      cell: (r) => (
+        <div className="py-1">
+          <span className="num font-semibold text-fg">{r.code}</span>
+          {r.cancellationRequested && <p className="type-caption font-semibold text-danger">Ləğv sorğusu var</p>}
+        </div>
+      ),
+    },
     {
       key: 'customer', header: 'Müştəri',
       cell: (r) => (
@@ -85,7 +94,6 @@ export function BookingsPage() {
         return (
           <div className="py-1">
             <StatusPill size="sm" tone={bookingStatusTone[r.status]}>{bookingStatusLabels[r.status] ?? r.status}</StatusPill>
-            {r.cancellationRequested && <p className="type-caption mt-1 font-semibold text-danger">Ləğv sorğusu var</p>}
             {hold && <p className={`type-caption mt-1 ${hold.expired ? 'text-danger' : 'text-muted'}`}>Cavab müddəti: {hold.text}</p>}
           </div>
         );
