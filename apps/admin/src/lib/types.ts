@@ -16,8 +16,9 @@ export interface AdminDashboard {
   customers: number;
   openRequests: number;
   openTickets: number;
-  series: { date: string; bookings: number; gmv: Money[] }[];
+  series: { date: string; bookings: number; signups: number; gmv: Money[] }[];
   companiesByStatus: { status: string; count: number }[];
+  customerStats: { added: number; verified: number; google: number; booked: number };
 }
 
 export interface AdminCompanyRow {
