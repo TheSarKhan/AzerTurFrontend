@@ -6,6 +6,15 @@ export function useCategories() {
   return useQuery({ queryKey: ['categories'], queryFn: () => api.get<Category[]>(`${P}/reference/categories`), staleTime: 60 * 60_000 });
 }
 
+/** The countries that have cities, with those cities, in the order set by the platform. */
+export function useLocations() {
+  const countries = useQuery({ queryKey: ['countries'], queryFn: () => api.get<{ id: string; nameAz: string }[]>(`${P}/reference/countries`), staleTime: 60 * 60_000 });
+  const cities = useQuery({ queryKey: ['cities'], queryFn: () => api.get<{ id: string; countryId: string; nameAz: string }[]>(`${P}/reference/cities`), staleTime: 60 * 60_000 });
+  return (countries.data ?? [])
+    .map((c) => ({ id: c.id, name: c.nameAz, cities: (cities.data ?? []).filter((x) => x.countryId === c.id).map((x) => ({ id: x.id, name: x.nameAz })) }))
+    .filter((c) => c.cities.length > 0);
+}
+
 /** Request-based services of the home page and /services/:slug: the artwork name, the API category code and the copy. */
 export const SERVICES: Record<string, { title: string; code: string; copy: string }> = {
   flight: { title: 'Aviabiletlər', code: 'FLIGHT', copy: 'Səyahət tarixlərini və istiqamətini paylaş, uyğun uçuş təklifləri al.' },

@@ -3,6 +3,7 @@ import { ArrowRight, CalendarDays, ChevronDown, ChevronRight, MapPin, Search, Us
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
 import { DateField, dayFromToday } from '../components/DateField';
+import { DestinationSelect } from '../components/DestinationSelect';
 import { Flag } from '../components/Flag';
 import { Empty, Photo } from '../components/ui';
 import { TourGrid, TourGridSkeleton } from '../components/TourCard';
@@ -19,7 +20,7 @@ const FAQ = [
 export function HomePage() {
   useTitle();
   const nav = useNavigate();
-  const [query, setQuery] = useState('');
+  const [place, setPlace] = useState({ city: '', country: '' });
   const [date, setDate] = useState('');
   const [until, setUntil] = useState('');
   const [travelers, setTravelers] = useState('2');
@@ -31,7 +32,8 @@ export function HomePage() {
   function search(e: FormEvent) {
     e.preventDefault();
     const p = new URLSearchParams();
-    if (query.trim()) p.set('q', query.trim());
+    if (place.city) p.set('city', place.city);
+    if (place.country) p.set('country', place.country);
     if (date) p.set('date', date);
     if (until) p.set('until', until);
     p.set('travelers', travelers);
@@ -57,7 +59,7 @@ export function HomePage() {
                 <MapPin size={21} />
                 <span>
                   <strong>Hara getmək istəyirsən?</strong>
-                  <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Ölkə, şəhər və ya tur" />
+                  <DestinationSelect city={place.city} country={place.country} onChange={setPlace} />
                 </span>
               </label>
               <div className="search-field">

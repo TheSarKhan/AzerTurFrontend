@@ -1,4 +1,5 @@
 import { DateField, dayFromToday } from '../components/DateField';
+import { DestinationSelect } from '../components/DestinationSelect';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { LayoutGrid, List, Search, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -12,7 +13,9 @@ import type { Page, TourCardData } from '../lib/types';
 
 const SORTS: [string, string][] = [['', 'Tövsiyə edilən'], ['price_asc', 'Qiymət: artan'], ['price_desc', 'Qiymət: azalan'], ['departure', 'Ən yaxın tarix'], ['newest', 'Ən yeni']];
 const PAGE = 12;
+const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const RULES: Record<string, RegExp> = {
+  city: ID, country: ID,
   min: /^\d{1,9}$/, max: /^\d{1,9}$/, date: /^\d{4}-\d{2}-\d{2}$/, until: /^\d{4}-\d{2}-\d{2}$/, duration: /^[1-9]\d?$/, stars: /^[1-5]$/, travelers: /^[1-9]$/,
 };
 const NO_FILTERS = { category: '', min: '', max: '', date: '', until: '', duration: '', stars: '', meal: '' };
@@ -55,7 +58,7 @@ export function ToursPage() {
     initialPageParam: 1,
     queryFn: ({ pageParam }) =>
       api.get<Page<TourCardData>>(`${P}/tours`, {
-        q: g('q'), category: g('category'), budgetMin: g('min'), budgetMax: g('max'), dateFrom: g('date'), dateTo: g('until'), travelers: g('travelers'),
+        q: g('q'), cityId: g('city'), countryId: g('country'), category: g('category'), budgetMin: g('min'), budgetMax: g('max'), dateFrom: g('date'), dateTo: g('until'), travelers: g('travelers'),
         durationMin: g('duration'), durationMax: g('duration'), minStars: g('stars'), meals: g('meal') ? [g('meal')] : undefined,
         discount: g('discount') === '1' ? true : undefined, sort: g('sort'), page: pageParam, size: PAGE,
       }),
@@ -78,6 +81,7 @@ export function ToursPage() {
           <Search size={19} />
           <input value={text} onChange={(e) => setText(e.target.value)} placeholder="İstiqamət və ya tur axtar" aria-label="İstiqamət və ya tur axtar" />
         </form>
+        <DestinationSelect className="sort where" city={g('city')} country={g('country')} onChange={patch} />
         <button className="outline" onClick={() => { setDraft(draftOf()); setFilter(true); }}>
           <SlidersHorizontal size={18} /> Filtrlər
         </button>
