@@ -317,6 +317,7 @@ function DetailsDialog({ user, onClose, onDone }: { user: Me['user']; onClose: (
           label="Ölkə"
           value={v.country}
           options={places.countries}
+          loading={places.loadingCountries}
           placeholder={places.loadingCountries ? 'Yüklənir...' : 'Ölkəni seç'}
           icon={(name) => <Flag code={places.codeOf(name)} />}
           onPick={(country) => setV({ ...v, country, city: country === v.country ? v.city : '' })}
@@ -325,6 +326,7 @@ function DetailsDialog({ user, onClose, onDone }: { user: Me['user']; onClose: (
           label="Şəhər"
           value={v.city}
           options={places.cities}
+          loading={places.loadingCities}
           disabled={!places.code}
           placeholder={!places.code ? 'Əvvəlcə ölkəni seç' : places.loadingCities ? 'Yüklənir...' : 'Şəhəri seç'}
           onPick={(city) => setV({ ...v, city })}

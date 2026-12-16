@@ -7,8 +7,8 @@ const fold = (text: string) => text.toLocaleLowerCase('az').replace(/ə/g, 'e').
 const SHOWN = 100;
 
 /** A dropdown that is filtered by typing. The list opens upwards because it sits at the bottom of a dialog. */
-export function Picker({ label, value, options, onPick, placeholder, disabled, icon }: {
-  label: string; value: string; options: string[]; onPick: (option: string) => void; placeholder: string; disabled?: boolean; icon?: (option: string) => ReactNode;
+export function Picker({ label, value, options, onPick, placeholder, disabled, loading, icon }: {
+  label: string; value: string; options: string[]; onPick: (option: string) => void; placeholder: string; disabled?: boolean; loading?: boolean; icon?: (option: string) => ReactNode;
 }) {
   const id = useId();
   const list = useRef<HTMLUListElement>(null);
@@ -90,7 +90,7 @@ export function Picker({ label, value, options, onPick, placeholder, disabled, i
                 {option}
               </li>
             ))}
-            {!found.length && <li className="me-none">Tapılmadı</li>}
+            {!found.length && <li className="me-none">{loading ? 'Yüklənir...' : 'Tapılmadı'}</li>}
           </ul>
         )}
       </div>
