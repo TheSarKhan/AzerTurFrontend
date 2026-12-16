@@ -70,8 +70,13 @@ export function CompanyDetailPage() {
   const refresh = () => qc.invalidateQueries({ queryKey: ['companies'] });
 
   const review = useMutation({
-    mutationFn: ({ action, reason }: { action: string; reason: string }) => api.post(`${A}/companies/${id}/review`, { action, reason: reason || null }),
-    onSuccess: () => { setPending(null); void refresh(); toast.show({ tone: 'success', title: 'Status dəyişdi' }); },
+    mutationFn: ({ action, reason }: { action: string; reason: string }) => api.post<AdminCompanyDetail['company']>(`${A}/companies/${id}/review`, { action, reason: reason || null }),
+    onSuccess: (company) => {
+      setPending(null);
+      qc.setQueryData<AdminCompanyDetail>(['companies', 'detail', id], (old) => (old ? { ...old, company } : old));
+      void refresh();
+      toast.show({ tone: 'success', title: 'Status dəyişdi' });
+    },
     onError: (e) => { setPending(null); toast.show({ tone: 'danger', title: 'Əməliyyat alınmadı', description: errorMessage(e) }); },
   });
   const reviewDoc = useMutation({

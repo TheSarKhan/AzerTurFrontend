@@ -17,9 +17,12 @@ export interface Column<T> {
   className?: string;
   /** Hide below the tablet breakpoint to keep phone tables readable. */
   hideOnMobile?: boolean;
+  /** Stays at the right edge when the table scrolls sideways: for the column that holds the row's action. */
+  pinned?: boolean;
 }
 
 const alignClass = { left: 'text-left', right: 'text-right', center: 'text-center' } as const;
+const pinnedClass = 'sticky right-0 border-l border-line bg-inherit';
 
 /** "createdAt,desc" — the same string the API's `sort` parameter takes. */
 export type SortState = string | null;
@@ -106,7 +109,7 @@ export function DataTable<T>({ columns, rows, rowKey, loading, error, onRetry, e
             </td>
           )}
           {columns.map((c) => (
-            <td key={c.key} className={cn('type-p-body px-4 align-middle text-fg', alignClass[c.align ?? 'left'], c.align === 'right' && 'num', c.hideOnMobile && 'max-md:hidden', c.className)}>
+            <td key={c.key} className={cn('type-p-body px-4 align-middle text-fg', alignClass[c.align ?? 'left'], c.align === 'right' && 'num', c.hideOnMobile && 'max-md:hidden', c.pinned && pinnedClass, c.className)}>
               {c.cell(row)}
             </td>
           ))}
@@ -137,7 +140,7 @@ export function DataTable<T>({ columns, rows, rowKey, loading, error, onRetry, e
                   scope="col"
                   aria-sort={c.sortKey ? (dir ?? 'none') : undefined}
                   style={c.width ? { width: c.width } : undefined}
-                  className={cn('px-4 text-xs font-semibold text-fg-2', alignClass[c.align ?? 'left'], c.hideOnMobile && 'max-md:hidden')}
+                  className={cn('px-4 text-xs font-semibold text-fg-2', alignClass[c.align ?? 'left'], c.hideOnMobile && 'max-md:hidden', c.pinned && pinnedClass)}
                 >
                   {c.sortKey && onSortChange ? (
                     <button type="button" onClick={() => onSortChange(nextSort(sort ?? null, c.sortKey!))} className={cn('inline-flex items-center gap-1 rounded-item hover:text-fg', c.align === 'right' && 'flex-row-reverse')}>

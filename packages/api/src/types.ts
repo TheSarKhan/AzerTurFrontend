@@ -387,6 +387,7 @@ export type PaymentStatus = 'UNPAID' | 'PARTIALLY_PAID' | 'PAID' | 'REFUND_PENDI
 
 export interface BookingRow {
   id: string;
+  cancellationRequested: boolean;
   code: string;
   serviceTitle: string;
   customerId: string | null;
@@ -463,6 +464,7 @@ export interface BookingDocument {
 }
 export interface BookingDetail {
   id: string;
+  cancellationRequested: boolean;
   code: string;
   source: string;
   status: BookingStatus;

@@ -158,3 +158,4 @@ a.me-item:hover,button.me-item:hover{background:#f8f9fb}
   .me-tile{flex-wrap:wrap}
   .me-tile strong{overflow-wrap:anywhere}
 }
+.me-password{position:relative;display:block}.me-password input{width:100%;padding-right:84px}.me-password button{position:absolute;right:10px;top:50%;transform:translateY(-50%)}

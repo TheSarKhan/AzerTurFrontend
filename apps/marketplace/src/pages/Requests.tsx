@@ -311,14 +311,18 @@ export function BookingStatus({ b, onCancel }: { b: TrackingView; onCancel?: (re
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const tone = ['CONFIRMED', 'COMPLETED'].includes(b.status) ? 'good' : ['CANCELLED', 'REJECTED', 'EXPIRED'].includes(b.status) ? 'bad' : 'warn';
-  const canCancel = onCancel && !b.cancellationRequested && !['CANCELLED', 'REJECTED', 'EXPIRED', 'COMPLETED'].includes(b.status);
+  // not confirmed yet: the customer withdraws it themselves; once confirmed they can only ask the company
+  const unconfirmed = b.status === 'NEW' || b.status === 'PENDING_CONFIRMATION';
+  const confirmed = b.status === 'CONFIRMED' || b.status === 'IN_PROGRESS';
+  const canCancel = onCancel && (unconfirmed || (confirmed && !b.cancellationRequested));
+  const cancelLabel = unconfirmed ? 'Sorğunu ləğv et' : 'Ləğv sorğusu göndər';
   return (
     <div className="flow-card">
       <p className="flow-kicker">Rezervasiya {b.code}</p>
       <h2 style={{ margin: '4px 0 8px' }}>{b.serviceTitle}</h2>
       <span className={`pill ${tone}`}>{BOOKING_STATUS[b.status] ?? b.status}</span>{' '}
       <span className="pill">{PAYMENT_STATUS[b.paymentStatus] ?? b.paymentStatus}</span>
-      {b.cancellationRequested && <span className="pill warn" style={{ marginLeft: 6 }}>Ləğv sorğusu göndərilib</span>}
+      {b.cancellationRequested && confirmed && <span className="pill warn" style={{ marginLeft: 6 }}>Ləğv sorğusu göndərilib</span>}
       {b.reason && <p className="flow-reason"><strong>Səbəb:</strong> {b.reason}</p>}
       {b.message && <p style={{ marginTop: 10 }}>{b.message}</p>}
       <div className="review-list" style={{ marginTop: 16 }}>
@@ -337,10 +341,10 @@ export function BookingStatus({ b, onCancel }: { b: TrackingView; onCancel?: (re
           </ul>
         </>
       )}
-      {canCancel && <div className="inline-actions"><button className="outline" onClick={() => setDlg(true)}>Ləğv sorğusu göndər</button></div>}
-      <Dialog open={dlg} onClose={() => setDlg(false)} title="Ləğv sorğusu" actions={<><button className="text-button" onClick={() => setDlg(false)}>Geri</button><button className="primary" disabled={busy} onClick={async () => { setBusy(true); setErr(null); try { await onCancel!(reason.trim()); setDlg(false); } catch (e) { setErr(errorMessage(e)); } finally { setBusy(false); } }}>Göndər</button></>}>
+      {canCancel && <div className="inline-actions"><button className="outline" onClick={() => setDlg(true)}>{cancelLabel}</button></div>}
+      <Dialog open={dlg} onClose={() => setDlg(false)} title={unconfirmed ? 'Sorğunu ləğv et' : 'Ləğv sorğusu'} actions={<><button className="text-button" onClick={() => setDlg(false)}>Geri</button><button className="primary" disabled={busy} onClick={async () => { setBusy(true); setErr(null); try { await onCancel!(reason.trim()); setDlg(false); } catch (e) { setErr(errorMessage(e)); } finally { setBusy(false); } }}>{unconfirmed ? 'Ləğv et' : 'Göndər'}</button></>}>
         <div className="filter-body">
-          <p>Ləğv sorğusu şirkətə göndərilir; geri qaytarma şirkətin ləğv şərtlərinə uyğun həll olunur.</p>
+          <p>{unconfirmed ? 'Şirkət hələ təsdiqləməyib, ona görə sorğu dərhal ləğv olunacaq.' : 'Ləğv sorğusu şirkətə göndərilir; geri qaytarma şirkətin ləğv şərtlərinə uyğun həll olunur.'}</p>
           <label>Səbəb (istəyə görə)<textarea rows={3} value={reason} onChange={(e) => setReason(e.target.value)} /></label>
           {err && <p className="flow-error" role="alert">{err}</p>}
         </div>
@@ -365,7 +369,7 @@ function AccountBooking() {
     <main className="shell page-content">
       <Crumb items={[['Hesabım', '/account'], [q.data?.code ?? 'Rezervasiya']]} />
       {q.isError ? <ErrorBox message={errorMessage(q.error)} onRetry={() => void q.refetch()} /> : !q.data ? <Skeleton style={{ height: 240 }} /> : (
-        <BookingStatus b={q.data} onCancel={async (reason) => { await api.post(`${ME}/bookings/${id}/cancel-request`, { reason: reason || undefined }); await qc.invalidateQueries({ queryKey: ['me', 'booking', id] }); }} />
+        <BookingStatus b={q.data} onCancel={async (reason) => { await api.post(`${ME}/bookings/${id}/cancel-request`, { reason: reason || undefined }); await qc.invalidateQueries({ queryKey: ['me'] }); }} />
       )}
       <div className="inline-actions"><Link className="text-button" to="/account">Hesaba qayıt</Link></div>
     </main>

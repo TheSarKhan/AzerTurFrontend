@@ -144,6 +144,7 @@ function OfferForm({ requestId, offer, currency, onCancel, onSaved }: { requestI
     const local: Record<string, string> = {};
     if (!f.title.trim()) local.title = 'Başlıq tələb olunur';
     if (!(Number(f.price) > 0)) local.price = 'Qiyməti yazın';
+    else if (Number(f.price) > 1_000_000) local.price = 'Qiymət 1 000 000-dan çox ola bilməz';
     if (f.nights && !(Number.isInteger(Number(f.nights)) && Number(f.nights) >= 0 && Number(f.nights) <= 90)) local.nights = '0 ilə 90 arasında tam ədəd';
     setErrors(local);
     if (Object.keys(local).length === 0) save.mutate();
@@ -156,7 +157,7 @@ function OfferForm({ requestId, offer, currency, onCancel, onSaved }: { requestI
         {error && <Alert tone="danger">{error}</Alert>}
         <Field label="Başlıq" error={errors.title} required><Input value={f.title} maxLength={200} onChange={set('title')} placeholder="Məsələn, İstanbul, 4 gecə" /></Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Ümumi qiymət" error={errors.price} required><Input type="number" min={0} step="0.01" value={f.price} onChange={set('price')} /></Field>
+          <Field label="Ümumi qiymət" error={errors.price} required><Input type="number" min={0} max={1000000} step="0.01" value={f.price} onChange={set('price')} /></Field>
           <Field label="Valyuta" error={errors.currency}><Select value={f.currency} onChange={set('currency')}><option value="AZN">AZN</option><option value="USD">USD</option><option value="EUR">EUR</option></Select></Field>
           <Field label="Otel" error={errors.hotelName}><Input value={f.hotelName} maxLength={160} onChange={set('hotelName')} /></Field>
           <Field label="Gecə sayı" error={errors.nights}><Input type="number" min={0} max={90} value={f.nights} onChange={set('nights')} /></Field>

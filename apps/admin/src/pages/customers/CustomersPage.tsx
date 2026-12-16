@@ -35,7 +35,7 @@ export function CustomersPage() {
     { key: 'bookings', header: 'Rezervasiya', align: 'right', cell: (r) => formatNumber(r.bookings) },
     { key: 'last', header: 'Son giriş', hideOnMobile: true, className: 'whitespace-nowrap', cell: (r) => <span className="text-fg-2">{r.lastLoginAt ? formatDate(r.lastLoginAt) : '—'}</span> },
     { key: 'created', header: 'Qeydiyyat', hideOnMobile: true, className: 'whitespace-nowrap', cell: (r) => <span className="text-fg-2">{formatDate(r.createdAt)}</span> },
-    ...(manage ? [{ key: 'act', header: '', align: 'right' as const, className: 'whitespace-nowrap', cell: (r: AdminCustomerRow) => <Button size="sm" variant={r.status === 'DISABLED' ? 'secondary' : 'danger'} onClick={() => setTarget(r)}>{r.status === 'DISABLED' ? 'Blokdan çıxar' : 'Blokla'}</Button> }] : []),
+    ...(manage ? [{ key: 'act', header: '', align: 'right' as const, pinned: true, className: 'whitespace-nowrap', cell: (r: AdminCustomerRow) => <Button size="sm" variant={r.status === 'DISABLED' ? 'secondary' : 'danger'} onClick={() => setTarget(r)}>{r.status === 'DISABLED' ? 'Blokdan çıxar' : 'Blokla'}</Button> }] : []),
   ];
   const data = list.data;
   const blocking = target?.status !== 'DISABLED';

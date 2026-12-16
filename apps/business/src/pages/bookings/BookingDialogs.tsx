@@ -49,7 +49,7 @@ export function ActionDialog({ booking, action, onClose, onDone }: { booking: Bo
   const { m, error, run } = useSubmit(() => api.post<BookingDetail>(`${B}/bookings/${booking.id}/actions`, { action, reason: reason.trim() || null }), (b) => { onDone(b, doneMessage[action] ?? 'Hazırdır'); onClose(); });
   const holdNote = action === 'CONFIRM' && booking.holdExpiresAt ? 'Təsdiqdən sonra yer müştəriyə ayrılır.' : undefined;
   return (
-    <FormDialog title={meta.confirmTitle} description={holdNote ?? (booking.serviceTitle + ', ' + booking.customerName)} onClose={onClose} formId="booking-action" onSubmit={(e) => run(e, !meta.needsReason || reason.trim().length > 0)} loading={m.isPending} submitLabel={meta.label} destructive={meta.destructive} error={error}>
+    <FormDialog title={meta.confirmTitle} description={holdNote ?? (booking.serviceTitle + ', ' + booking.contactName)} onClose={onClose} formId="booking-action" onSubmit={(e) => run(e, !meta.needsReason || reason.trim().length > 0)} loading={m.isPending} submitLabel={meta.label} destructive={meta.destructive} error={error}>
       {meta.needsReason && <Field label="Səbəb" required helper="Müştəriyə bildiriş göndərilə bilər"><Textarea rows={3} maxLength={1000} value={reason} onChange={(e) => setReason(e.target.value)} autoFocus /></Field>}
     </FormDialog>
   );

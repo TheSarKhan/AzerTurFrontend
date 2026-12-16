@@ -85,6 +85,7 @@ export function BookingsPage() {
         return (
           <div className="py-1">
             <StatusPill size="sm" tone={bookingStatusTone[r.status]}>{bookingStatusLabels[r.status] ?? r.status}</StatusPill>
+            {r.cancellationRequested && <p className="type-caption mt-1 font-semibold text-danger">Ləğv sorğusu var</p>}
             {hold && <p className={`type-caption mt-1 ${hold.expired ? 'text-danger' : 'text-muted'}`}>Cavab müddəti: {hold.text}</p>}
           </div>
         );

@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, Navigate } from 'react-router';
 import { RedirectIfAuthed, RequireAuth, RequirePermission } from './auth/guards';
 import { AdminShell } from './layout/AdminShell';
 import { AcceptInvitePage, ForgotPasswordPage, ResetPasswordPage, VerifyEmailPage } from './pages/AuthPages';
@@ -55,6 +55,7 @@ export const router = createBrowserRouter([
               {
                 element: <RequirePermission permission="platform.commission.view" />,
                 children: [
+                  { path: 'finance', element: <Navigate to="/finance/commission" replace /> },
                   { path: 'finance/commission', lazy: () => import('./pages/finance/RulesPage').then((m) => ({ Component: m.RulesPage })) },
                   { path: 'finance/records', lazy: () => import('./pages/finance/RecordsPage').then((m) => ({ Component: m.RecordsPage })) },
                   { path: 'finance/settlements', lazy: () => import('./pages/finance/SettlementsPage').then((m) => ({ Component: m.SettlementsPage })) },
@@ -64,6 +65,7 @@ export const router = createBrowserRouter([
               {
                 element: <RequirePermission permission="platform.content.manage" />,
                 children: [
+                  { path: 'content', element: <Navigate to="/content/pages" replace /> },
                   { path: 'content/pages', lazy: () => import('./pages/content/PagesPage').then((m) => ({ Component: m.PagesPage })) },
                   { path: 'content/faq', lazy: () => import('./pages/content/FaqPage').then((m) => ({ Component: m.FaqPage })) },
                 ],
@@ -72,6 +74,7 @@ export const router = createBrowserRouter([
               {
                 element: <RequirePermission permission="platform.config.manage" />,
                 children: [
+                  { path: 'settings', element: <Navigate to="/settings/config" replace /> },
                   { path: 'settings/config', lazy: () => import('./pages/settings/ConfigPage').then((m) => ({ Component: m.ConfigPage })) },
                   { path: 'settings/reference', lazy: () => import('./pages/settings/ReferencePage').then((m) => ({ Component: m.ReferencePage })) },
                 ],

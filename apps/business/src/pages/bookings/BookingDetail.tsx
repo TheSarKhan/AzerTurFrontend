@@ -96,6 +96,7 @@ function Detail({ b }: { b: BookingDetail }) {
       </header>
 
       <div className="mb-6 flex flex-col gap-3 empty:hidden">
+        {b.cancellationRequested && <Alert tone="danger" title="Müştəri ləğv sorğusu göndərib">Ləğv şərtlərinə görə qərar verin. Səbəb aşağıdakı tarixçədədir.</Alert>}
         {hold && <Alert tone={hold.expired ? 'danger' : 'warning'} title={hold.expired ? 'Cavab müddəti bitib' : `Cavab müddəti: ${hold.text}`}>{hold.expired ? 'Sistem sorğunun müddətini avtomatik bitirəcək.' : `Yer hələ ayrılmayıb, təsdiq etdikdə ayrılacaq. ${formatDateTime(b.holdExpiresAt)} tarixinədək cavab verməsəniz, sorğunun müddəti bitəcək.`}</Alert>}
         {(b.status === 'CANCELLED' || b.status === 'REJECTED') && b.cancelReason && <Alert tone="info" title={b.status === 'REJECTED' ? 'Rədd səbəbi' : 'Ləğv səbəbi'}>{b.cancelReason}</Alert>}
         {can('bookings.confirm') && (b.status === 'CONFIRMED' || b.status === 'IN_PROGRESS') && b.outstanding > 0 && <Alert tone="info" title="Tamamlamaq üçün tam ödəniş lazımdır">Qalıq {money(b.outstanding)} qeyd edildikdən sonra "Tamamla" düyməsi görünəcək.</Alert>}

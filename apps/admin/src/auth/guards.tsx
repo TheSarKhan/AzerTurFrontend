@@ -29,6 +29,6 @@ export function RedirectIfAuthed() {
 /** Route-level permission check; the API enforces it too, this only explains it. */
 export function RequirePermission({ permission }: { permission: string }) {
   const { can } = useAuth();
-  if (!can(permission)) return <EmptyState kind="permission" />;
+  if (!can(permission)) return <EmptyState kind="permission" description="Giriş üçün super adminə müraciət edin." />;
   return <Outlet />;
 }

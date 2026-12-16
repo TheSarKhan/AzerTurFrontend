@@ -25,7 +25,8 @@ export function LoginPage() {
       nav(from, { replace: true });
     } catch (err) {
       if (isApiError(err) && err.code === 'MFA_REQUIRED') setNeedMfa(true);
-      else setError(errorMessage(err));
+      // the server's sentence also mentions confirming a new sign-up, which does not exist for the team
+      else setError(isApiError(err) && err.code === 'INVALID_CREDENTIALS' ? 'E-poçt və ya parol yanlışdır' : errorMessage(err));
     } finally {
       setBusy(false);
     }

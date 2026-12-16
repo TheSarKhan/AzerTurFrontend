@@ -14,7 +14,7 @@ import { GoogleButton } from './GoogleButton';
 import { PhotoEditor } from './PhotoEditor';
 import { Picker } from './Picker';
 
-type Editing = 'details' | 'phone' | 'password' | 'devices' | 'unlink' | null;
+type Editing = 'details' | 'phone' | 'password' | 'devices' | 'setPassword' | null;
 const GENDERS = { MALE: 'Kişi', FEMALE: 'Qadın' };
 
 /** The profile page: sign-in settings first, then what the customer tells about themselves. */
@@ -48,12 +48,14 @@ export function AccountProfile() {
               : <button type="button" className="me-button" onClick={() => open('phone')}>Əlavə et</button>}
           </Tile>
           <Tile icon={Lock} label="Parol" value={u.hasPassword ? '********' : 'Google ilə daxil olursan'}>
-            {u.hasPassword && <button type="button" className="me-link" onClick={() => open('password')}>Yenilə</button>}
+            {u.hasPassword
+              ? <button type="button" className="me-link" onClick={() => open('password')}>Yenilə</button>
+              : <button type="button" className="me-button" onClick={() => open('setPassword')}>Parol təyin et</button>}
           </Tile>
           <Tile icon={MonitorSmartphone} label="Cihazlar" value="Bütün cihazlarda hesabdan çıx">
             <button type="button" className="me-link" onClick={() => open('devices')}>Çıxış et</button>
           </Tile>
-          <GoogleTile linked={!!u.googleLinked} onConnected={() => done('Google hesabı bağlandı.')} onUnlink={() => open('unlink')} />
+          <GoogleTile linked={!!u.googleLinked} onConnected={() => done('Google hesabı bağlandı.')} />
         </div>
       </section>
 
@@ -87,7 +89,7 @@ export function AccountProfile() {
       {editing === 'phone' && <PhoneDialog user={u} onClose={close} onDone={() => done('Telefon nömrəsi saxlanıldı.')} />}
       {editing === 'password' && <PasswordDialog email={u.email} onClose={close} onDone={() => done('Parol dəyişdirildi.')} />}
       {editing === 'devices' && <DevicesDialog onClose={close} />}
-      {editing === 'unlink' && <UnlinkDialog hasPassword={!!u.hasPassword} onClose={close} onDone={() => done('Google hesabı ayrıldı.')} />}
+      {editing === 'setPassword' && <SetPasswordDialog email={u.email} onClose={close} onDone={() => done('Parol linki e-poçtuna göndərildi.')} />}
     </>
   );
 }
@@ -104,7 +106,8 @@ function Tile({ icon: Icon, label, value, children }: { icon: LucideIcon; label:
   );
 }
 
-function GoogleTile({ linked, onConnected, onUnlink }: { linked: boolean; onConnected: () => void; onUnlink: () => void }) {
+/** Once connected, a Google account stays connected. */
+function GoogleTile({ linked, onConnected }: { linked: boolean; onConnected: () => void }) {
   const { reload } = useAuth();
   const connect = useMutation({
     mutationFn: (credential: string) => api.post(`${AUTH}/google/link`, { credential }),
@@ -115,9 +118,7 @@ function GoogleTile({ linked, onConnected, onUnlink }: { linked: boolean; onConn
   });
   return (
     <Tile icon={Link2} label="Google hesabı" value={linked ? 'Bağlıdır' : 'Bağlı deyil'}>
-      {linked ? (
-        <button type="button" className="me-link" onClick={onUnlink}>Ayır</button>
-      ) : (
+      {!linked && (
         <div className="me-google">
           {/* Google's own button: it appears only when the server has a client id */}
           <GoogleButton compact onCredential={(credential) => connect.mutate(credential)} />
@@ -128,18 +129,12 @@ function GoogleTile({ linked, onConnected, onUnlink }: { linked: boolean; onConn
   );
 }
 
-function UnlinkDialog({ hasPassword, onClose, onDone }: { hasPassword: boolean; onClose: () => void; onDone: () => void }) {
-  const { reload } = useAuth();
-  const unlink = useMutation({
-    mutationFn: () => api.delete(`${AUTH}/google/link`),
-    onSuccess: async () => {
-      await reload();
-      onDone();
-    },
-  });
+/** An account that came from Google sets its first password through a link in the letter, which proves the address again. */
+function SetPasswordDialog({ email, onClose, onDone }: { email: string; onClose: () => void; onDone: () => void }) {
+  const send = useMutation({ mutationFn: () => api.post(`${AUTH}/forgot-password`, { email }), onSuccess: onDone });
   return (
-    <Dialog title="Google hesabını ayır" action="Ayır" busy={unlink.isPending} error={unlink.error ? errorMessage(unlink.error) : null} onClose={onClose} onSubmit={() => unlink.mutate()}>
-      <p>{hasPassword ? 'Bundan sonra hesaba yalnız e-poçt və parolla daxil olacaqsan.' : 'Əvvəlcə parol təyin edilməlidir, əks halda hesaba daxil ola bilməzsən.'}</p>
+    <Dialog title="Parol təyin et" action="Link göndər" busy={send.isPending} error={send.error ? errorMessage(send.error) : null} onClose={onClose} onSubmit={() => send.mutate()}>
+      <p>{email} ünvanına 15 dəqiqə etibarlı link göndərəcəyik. Parol təyin edəndən sonra həm parolla, həm Google ilə daxil ola bilərsən.</p>
     </Dialog>
   );
 }
@@ -426,12 +421,22 @@ function PasswordDialog({ email, onClose, onDone }: { email: string; onClose: ()
       }}
     >
       <Field label="Cari parol" error={noCurrent ? 'Cari parol tələb olunur' : errors.currentPassword}>
-        <input type="password" value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" />
+        <PasswordInput value={current} onChange={setCurrent} autoComplete="current-password" />
       </Field>
       <Field label="Yeni parol" error={weak ? 'Parol ən azı 8 simvol olmalı, hərf və rəqəm ehtiva etməlidir' : errors.newPassword}>
-        <input type="password" value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" />
+        <PasswordInput value={next} onChange={setNext} autoComplete="new-password" />
       </Field>
     </Dialog>
+  );
+}
+
+function PasswordInput({ value, onChange, autoComplete }: { value: string; onChange: (value: string) => void; autoComplete: string }) {
+  const [show, setShow] = useState(false);
+  return (
+    <span className="me-password">
+      <input type={show ? 'text' : 'password'} value={value} onChange={(e) => onChange(e.target.value)} autoComplete={autoComplete} />
+      <button type="button" className="me-link" aria-pressed={show} onClick={() => setShow(!show)}>{show ? 'Gizlət' : 'Göstər'}</button>
+    </span>
   );
 }
 
