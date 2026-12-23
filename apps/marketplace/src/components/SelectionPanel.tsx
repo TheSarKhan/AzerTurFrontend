@@ -26,7 +26,7 @@ export function SelectionFields({ tour, value, onChange }: { tour: TourDetailDat
   const free = Math.max(0, MAX_PARTY - value.adults - value.children - value.infants);
   return (
     <>
-      <label className="flow-label">
+      {!(tour.departures.length === 1 && tour.departures[0]?.departureDate === null) && <label className="flow-label">
         Gediş tarixi
         <select value={value.departureId} onChange={(e) => onChange({ ...value, departureId: e.target.value })}>
           {tour.departures.map((d) => (
@@ -36,7 +36,7 @@ export function SelectionFields({ tour, value, onChange }: { tour: TourDetailDat
             </option>
           ))}
         </select>
-      </label>
+      </label>}
       {tour.departures.find((d) => d.id === value.departureId)?.departureDate === null && (
         <>
           <label className="flow-label">
