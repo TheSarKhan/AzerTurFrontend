@@ -185,3 +185,12 @@
 .booking-summary>p .room-stars{flex:none}.booking-summary>p .room-stars svg{color:inherit}
 /* five fields do not fit one row next to the sidebar on a narrow laptop or a tablet */
 @media(min-width:768px) and (max-width:1199px){.home-main .search-form{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px}.home-main .search-field{border-right:0;padding:0 12px}.home-main .search-submit{grid-column:1/-1;margin:0}}
+/* QR tickets */
+.ticket-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.ticket-card{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px;border:1px solid #e5e7eb;border-radius:4px 20px 4px 20px;background:#fff;text-align:center;break-inside:avoid}
+.ticket-card strong{font-size:16px}
+.ticket-qr{width:240px;max-width:100%;height:auto;image-rendering:pixelated}.ticket-qr.dim{opacity:.18}
+.ticket-status{font-size:12px;font-weight:700;color:#15803d}.ticket-card.used .ticket-status,.ticket-card.void .ticket-status{color:#b91c1c}
+.ticket-single{max-width:420px;margin:0 auto;display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center}
+.ticket-single h1{font-size:24px}
+@media print{.site-header,.footer,.demo-strip,.no-print,.crumb{display:none!important}.page-content{padding:0}.ticket-card{border:1px solid #999}}

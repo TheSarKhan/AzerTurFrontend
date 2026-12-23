@@ -9,7 +9,7 @@ export interface TourCardData {
 }
 
 export interface DeparturePrice { roomOptionId: string | null; passengerType: string; amount: number }
-export interface Departure { id: string; departureDate: string; returnDate: string | null; available: number; prices: DeparturePrice[] }
+export interface Departure { id: string; departureDate: string | null; returnDate: string | null; available: number; prices: DeparturePrice[] }
 export interface Room { id: string; name: string; capacity: number; description: string | null; stars: number | null; hotelId: string | null }
 export interface Hotel { id: string; name: string; city: string; stars: number | null; address: string | null; latitude: number | null; longitude: number | null; photoFileIds: string[] }
 export interface Media { id: string; fileId: string; alt: string | null; position: number }

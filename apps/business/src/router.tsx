@@ -1,5 +1,5 @@
 import { createBrowserRouter } from 'react-router';
-import { RedirectIfAuthed, RequireAuth, RequirePermission } from './auth/guards';
+import { RedirectIfAuthed, RequireAuth, RequirePermission, ScannerHome } from './auth/guards';
 import { BusinessShell } from './layout/BusinessShell';
 import { AcceptInvitePage, ForgotPasswordPage, HandoffPage, LoginPage, RegisterPage, ResetPasswordPage, VerifyEmailPage } from './pages/AuthPages';
 import { Root } from './Root';
@@ -26,7 +26,8 @@ export const router = createBrowserRouter([
           {
             element: <BusinessShell />,
             children: [
-              { element: <RequirePermission permission="dashboard.view" />, children: [{ index: true, lazy: () => import('./pages/DashboardPage').then((m) => ({ Component: m.DashboardPage })) }] },
+              { element: <ScannerHome />, children: [{ element: <RequirePermission permission="dashboard.view" />, children: [{ index: true, lazy: () => import('./pages/DashboardPage').then((m) => ({ Component: m.DashboardPage })) }] }] },
+              { element: <RequirePermission permission="tickets.scan" />, children: [{ path: 'scan', lazy: () => import('./pages/ScanPage').then((m) => ({ Component: m.ScanPage })) }] },
               { element: <RequirePermission permission="bookings.view" />, children: [{ path: 'bookings', lazy: () => import('./pages/bookings/BookingsPage').then((m) => ({ Component: m.BookingsPage })) }, { path: 'bookings/:id', lazy: () => import('./pages/bookings/BookingDetail').then((m) => ({ Component: m.BookingDetailPage })) }] },
               { element: <RequirePermission permission="customers.view" />, children: [{ path: 'customers', lazy: () => import('./pages/customers/CustomersPage').then((m) => ({ Component: m.CustomersPage })) }, { path: 'customers/:id', lazy: () => import('./pages/customers/CustomerDetail').then((m) => ({ Component: m.CustomerDetailPage })) }] },
               { element: <RequirePermission permission="requests.view" />, children: [{ path: 'requests', lazy: () => import('./pages/requests/RequestsPage').then((m) => ({ Component: m.RequestsPage })) }, { path: 'requests/:id', lazy: () => import('./pages/requests/RequestDetail').then((m) => ({ Component: m.RequestDetailPage })) }] },

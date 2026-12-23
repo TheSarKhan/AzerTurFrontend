@@ -237,7 +237,8 @@ export interface PriceRow {
 }
 export interface DepartureView {
   id: string;
-  departureDate: string;
+  /** null is the tour's standing price list: no fixed date, customers ask for a day themselves. */
+  departureDate: string | null;
   returnDate: string | null;
   capacity: number;
   held: number;
@@ -248,7 +249,8 @@ export interface DepartureView {
   prices: PriceRow[];
 }
 export interface DepartureInput {
-  departureDate: string;
+  /** null is the tour's standing price list: no fixed date, customers ask for a day themselves. */
+  departureDate: string | null;
   returnDate: string | null;
   capacity: number;
   status: 'OPEN' | 'CLOSED';

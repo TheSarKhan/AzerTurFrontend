@@ -50,7 +50,7 @@ function Loaded({ tour }: { tour: TourDetailData }) {
     id: tour.id, slug: tour.slug, title: tour.title, category: tour.category, country: tour.country, city: tour.city, durationDays: tour.durationDays, durationNights: tour.durationNights,
     hotelName: tour.hotelName, hotelStars: tour.hotelStars, mealPlan: tour.mealPlan, companyName: tour.company.name, companySlug: tour.company.slug, companyLogoFileId: tour.company.logoFileId,
     price: tour.price, oldPrice: tour.oldPrice, currency: tour.currency, priceUnit: tour.priceMode === 'PER_PACKAGE' ? 'PACKAGE' : 'PERSON', discountPercent: tour.discountPercent,
-    nextDeparture: tour.departures[0]?.departureDate ?? null, seatsAvailable: tour.seatsAvailable, coverFileId: tour.coverFileId, sponsored: tour.sponsored, transferIncluded: tour.transferIncluded,
+    nextDeparture: tour.departures.find((d) => d.departureDate)?.departureDate ?? null, seatsAvailable: tour.seatsAvailable, coverFileId: tour.coverFileId, sponsored: tour.sponsored, transferIncluded: tour.transferIncluded,
   };
   const saved = fav.has(tour.id);
   const soldOut = !tour.departures.some((d) => d.available > 0);
@@ -97,7 +97,7 @@ function Loaded({ tour }: { tour: TourDetailData }) {
                 items={[
                   [Tag, tour.category],
                   [Clock, duration(tour.durationDays, tour.durationNights)],
-                  [CalendarDays, tour.departures[0] && dateLong(tour.departures[0].departureDate)],
+                  [CalendarDays, tour.departures.find((d) => d.departureDate) ? dateLong(tour.departures.find((d) => d.departureDate)?.departureDate) : tour.departures.length ? 'Tarix razılaşma ilə' : null],
                 ]}
               />
             </div>

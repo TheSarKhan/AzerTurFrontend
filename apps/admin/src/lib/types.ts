@@ -85,7 +85,7 @@ export interface TourPreview {
   itinerary: { dayNumber: number; title: string; description: string | null }[];
   included: string[];
   excluded: string[];
-  departures: { id: string; departureDate: string; returnDate: string | null; available: number }[];
+  departures: { id: string; departureDate: string | null; returnDate: string | null; available: number }[];
   company: { id: string; name: string; slug: string } | null;
 }
 

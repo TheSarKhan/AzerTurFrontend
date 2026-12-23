@@ -3,14 +3,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, P } from './api';
 import type { Quote, TourDetailData } from './types';
 
-export interface Selection { departureId: string; adults: number; children: number; infants: number; roomId: string | null }
+export interface Selection { departureId: string; adults: number; children: number; infants: number; roomId: string | null; /** for a dateless service: the day the visitor would like */ wantedDate?: string | null }
 /** Everybody on one request, infants included. The server enforces the same limit. */
 export const MAX_PARTY = 9;
 
 const key = (slug: string) => `aztrip-selection-${slug}`;
 
 function firstOpen(tour: TourDetailData) {
-  return (tour.departures.find((d) => d.available > 0) ?? tour.departures[0])?.id ?? '';
+  return (tour.departures.find((d) => d.departureDate && d.available > 0) ?? tour.departures[0])?.id ?? '';
 }
 
 /** What one adult (or one package) pays for this room on this date, after the tour's discount. */

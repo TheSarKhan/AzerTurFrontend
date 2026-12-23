@@ -166,8 +166,8 @@ function Hub({ initial }: { initial: TourEditor }) {
 
   // ---- readiness ----
   const today = new Date().toISOString().slice(0, 10);
-  const upcoming = tour.departures.filter((d) => d.status === 'OPEN' && d.departureDate >= today).sort((a, b) => a.departureDate.localeCompare(b.departureDate));
-  const departureOk = upcoming.some((d) => d.available > 0 && d.prices.some((p) => p.roomOptionId === null && p.passengerType === (base.priceMode === 'PER_PACKAGE' ? 'PACKAGE' : 'ADULT')));
+  const upcoming = tour.departures.filter((d) => d.status === 'OPEN' && (d.departureDate === null || d.departureDate >= today)).sort((a, b) => (a.departureDate ?? '').localeCompare(b.departureDate ?? ''));
+  const departureOk = upcoming.some((d) => (d.departureDate === null || d.available > 0) && d.prices.some((p) => p.roomOptionId === null && p.passengerType === (base.priceMode === 'PER_PACKAGE' ? 'PACKAGE' : 'ADULT')));
   const descOk = (base.description ?? '').length >= 50;
   const placeOk = Boolean(base.countryId && base.cityId && base.durationDays);
   const basicOk = Boolean(base.title.trim() && base.categoryId) && placeOk;
@@ -277,7 +277,7 @@ function Hub({ initial }: { initial: TourEditor }) {
               {base.hotelName || base.flightInfo || base.transferIncluded ? <Facts items={[base.hotelName ? `Otel: ${base.hotelName}${base.hotelStars ? `, ${base.hotelStars} ulduz` : ''}` : null, mealName, base.flightInfo ? `Uçuş: ${base.flightInfo.split('\n')[0]}` : null, base.transferIncluded ? 'Transfer daxildir' : null]} /> : <Empty optional />}
             </Row>
             <Row icon={CalendarDays} title="Qiymət və tarixlər" hint="Valyuta, qiymət, endirim və yola düşmə tarixləri." done={departureOk} onEdit={edit('pricing')} readOnly={locked}>
-              {departureOk || tour.departures.length > 0 ? <Facts items={[base.currency, base.priceMode === 'PER_PACKAGE' ? 'Paket' : 'Nəfər başına', `Endirim: ${base.discountPercent ?? 0}%`, next ? `${formatDate(next.departureDate)}${upcoming.length > 1 ? `, +${upcoming.length - 1} tarix` : ''}` : 'Gələcək tarix yoxdur']} /> : <Empty />}
+              {departureOk || tour.departures.length > 0 ? <Facts items={[base.currency, base.priceMode === 'PER_PACKAGE' ? 'Paket' : 'Nəfər başına', `Endirim: ${base.discountPercent ?? 0}%`, next ? `${next.departureDate ? formatDate(next.departureDate) : 'Tarixsiz, müraciətlə'}${upcoming.length > 1 ? `, +${upcoming.length - 1} tarix` : ''}` : 'Gələcək tarix yoxdur']} /> : <Empty />}
             </Row>
             <Row icon={BedDouble} title="Otaq növləri" hint="Otel otaq tipləri, əgər varsa." done={tour.rooms.length > 0} onEdit={edit('rooms')} readOnly={locked}>
               {tour.rooms.length > 0 ? <Facts items={[`${tour.rooms.length} otaq növü`, ...tour.rooms.slice(0, 2).map((r) => r.name)]} /> : <Empty optional />}

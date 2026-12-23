@@ -31,7 +31,7 @@ export function BulkDeparturesDrawer({ tour, onClose, onSaved }: { tour: TourEdi
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const perPackage = tour.base.priceMode === 'PER_PACKAGE';
-  const have = useMemo(() => new Set(tour.departures.map((d) => d.departureDate)), [tour.departures]);
+  const have = useMemo(() => new Set(tour.departures.map((d) => d.departureDate).filter((d): d is string => d !== null)), [tour.departures]);
 
   const pickStart = (v: string | null) => {
     setStart(v);

@@ -36,6 +36,7 @@ function Form({ open, onClose, onCreated, customerId: presetId }: { open: boolea
   const [mode, setMode] = useState<'catalog' | 'custom'>('catalog');
   const [tourId, setTourId] = useState('');
   const [departureId, setDepartureId] = useState('');
+  const [wantedDate, setWantedDate] = useState<string | null>(null);
   const [roomId, setRoomId] = useState('');
   const [pax, setPax] = useState({ adults: '2', children: '0', infants: '0', packages: '1' });
   const [custom, setCustom] = useState({ title: '', date: null as string | null, endDate: null as string | null, currency: 'AZN' });
@@ -55,7 +56,8 @@ function Form({ open, onClose, onCreated, customerId: presetId }: { open: boolea
   const t = tour.data;
   const slug = tours.data?.items.find((x) => x.id === tourId)?.slug;
   const perPackage = t?.base.priceMode === 'PER_PACKAGE';
-  const departures = (t?.departures ?? []).filter((d) => d.status === 'OPEN' && d.departureDate >= today && d.available > 0).sort((a, b) => a.departureDate.localeCompare(b.departureDate));
+  const departures = (t?.departures ?? []).filter((d) => d.status === 'OPEN' && (d.departureDate === null || (d.departureDate >= today && d.available > 0))).sort((a, b) => (a.departureDate ?? '').localeCompare(b.departureDate ?? ''));
+  const standing = departures.find((d) => d.id === departureId)?.departureDate === null;
   const adults = int(pax.adults), children = int(pax.children), infants = int(pax.infants), packages = int(pax.packages, 1);
   const seatCount = perPackage ? 0 : adults + children;
   const quoteReady = mode === 'catalog' && Boolean(slug && departureId) && (perPackage ? packages > 0 : adults + children + infants > 0);
@@ -81,7 +83,7 @@ function Form({ open, onClose, onCreated, customerId: presetId }: { open: boolea
         customerNote: customerNote.trim() || null,
         internalNote: internalNote.trim() || null,
       };
-      if (mode === 'catalog') Object.assign(body, { tourId, departureId, roomOptionId: roomId || null, adults: perPackage ? 0 : adults, children: perPackage ? 0 : children, infants: perPackage ? 0 : infants, packages: perPackage ? packages : null });
+      if (mode === 'catalog') Object.assign(body, { tourId, departureId, serviceDate: standing ? wantedDate : undefined, roomOptionId: roomId || null, adults: perPackage ? 0 : adults, children: perPackage ? 0 : children, infants: perPackage ? 0 : infants, packages: perPackage ? packages : null });
       else Object.assign(body, { serviceTitle: custom.title.trim(), serviceDate: custom.date, serviceEndDate: custom.endDate, currency: custom.currency, items: items.filter((i) => i.description.trim()).map((i) => ({ description: i.description.trim(), quantity: int(i.quantity, 1), unitPrice: num(i.unitPrice) ?? 0 })) });
       return api.post<BookingDetail>(`${B}/bookings`, body);
     },
@@ -185,9 +187,10 @@ function Form({ open, onClose, onCreated, customerId: presetId }: { open: boolea
                     <Field label="Yola düşmə tarixi" error={errors.departureId} required helper={t && departures.length === 0 ? 'Boş yerli açıq tarix yoxdur' : undefined}>
                       <Select value={departureId} disabled={!t} onChange={(e) => setDepartureId(e.target.value)}>
                         <option value="">{t ? 'Seçin' : 'Yüklənir…'}</option>
-                        {departures.map((d) => <option key={d.id} value={d.id}>{formatDate(d.departureDate)}, {d.available} boş yer</option>)}
+                        {departures.map((d) => <option key={d.id} value={d.id}>{d.departureDate ? `${formatDate(d.departureDate)}, ${d.available} boş yer` : 'Tarixsiz (müştərinin istədiyi gün)'}</option>)}
                       </Select>
                     </Field>
+                    {standing && <Field label="İstənilən tarix" helper="Könüllü, sonra razılaşdırıla bilər"><DatePicker value={wantedDate} min={today} onChange={setWantedDate} label="İstənilən tarix" /></Field>}
                     {t && t.rooms.length > 0 && (
                       <Field label="Otaq növü"><Select value={roomId} onChange={(e) => setRoomId(e.target.value)}><option value="">Standart</option>{t.rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</Select></Field>
                     )}

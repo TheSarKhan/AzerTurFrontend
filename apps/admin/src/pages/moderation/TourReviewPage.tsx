@@ -127,7 +127,7 @@ export function TourReviewPage() {
             <div><p className="type-label mb-2 text-fg-2">Daxil deyil</p>{t.excluded.length ? <ul className="list-disc pl-5 type-p-body text-fg">{t.excluded.map((x) => <li key={x}>{x}</li>)}</ul> : <p className="text-muted">Göstərilməyib</p>}</div>
           </div>
           <p className="type-label mb-2 mt-5 text-fg-2">Çıxış tarixləri</p>
-          {t.departures.length === 0 ? <p className="text-muted">Tarix əlavə edilməyib</p> : <ul className="type-p-body text-fg">{t.departures.slice(0, 8).map((d) => <li key={d.id}><Facts items={[[CalendarDays, `${formatDate(d.departureDate)}${d.returnDate ? ` – ${formatDate(d.returnDate)}` : ''}`], [Users, `${d.available} yer`]]} /></li>)}</ul>}
+          {t.departures.length === 0 ? <p className="text-muted">Tarix əlavə edilməyib</p> : <ul className="type-p-body text-fg">{t.departures.slice(0, 8).map((d) => <li key={d.id}><Facts items={d.departureDate ? [[CalendarDays, `${formatDate(d.departureDate)}${d.returnDate ? ` – ${formatDate(d.returnDate)}` : ''}`], [Users, `${d.available} yer`]] : [[CalendarDays, 'Tarixsiz, müştəri istədiyi günü yazır']]} /></li>)}</ul>}
         </Card>
       </div>
 

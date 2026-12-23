@@ -31,12 +31,19 @@ export function SelectionFields({ tour, value, onChange }: { tour: TourDetailDat
         <select value={value.departureId} onChange={(e) => onChange({ ...value, departureId: e.target.value })}>
           {tour.departures.map((d) => (
             <option key={d.id} value={d.id} disabled={d.available <= 0}>
-              {dateLong(d.departureDate)}
+              {d.departureDate ? dateLong(d.departureDate) : 'Tarix razılaşma ilə'}
               {d.available <= 0 ? ' (yer yoxdur)' : d.available <= 5 ? ` (${d.available} yer qalıb)` : ''}
             </option>
           ))}
         </select>
       </label>
+      {tour.departures.find((d) => d.id === value.departureId)?.departureDate === null && (
+        <label className="flow-label">
+          İstədiyin gün (könüllü)
+          <input type="date" min={new Date().toISOString().slice(0, 10)} value={value.wantedDate ?? ''} onChange={(e) => onChange({ ...value, wantedDate: e.target.value || null })} />
+          <small className="help-line">Gün şirkətlə razılaşdırılır. Sorğu göndərin, şirkət sizinlə əlaqə saxlayacaq.</small>
+        </label>
+      )}
       <div className="selection-counts">
         {/* a baby travels on an adult's lap, so there are never more infants than adults */}
         <Count label="Böyük" value={value.adults} min={1} max={value.adults + free} onChange={(adults) => onChange({ ...value, adults, infants: Math.min(value.infants, adults) })} />

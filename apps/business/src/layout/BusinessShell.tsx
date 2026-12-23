@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AppShell, Button, EmptyState, IconButton, Logo, Menu, Popover, Spinner, formatDateTime } from '@aztrip/ui';
 import type { Notification, Page } from '@aztrip/api';
-import { Banknote, BarChart3, Bell, Building2, CalendarCheck, ChevronDown, FileText, LayoutDashboard, LogOut, MapPinned, PieChart, ReceiptText, Send, UserRound, UsersRound, Users, Wallet } from 'lucide-react';
+import { Banknote, BarChart3, Bell, Building2, CalendarCheck, ChevronDown, FileText, LayoutDashboard, LogOut, MapPinned, PieChart, ReceiptText, ScanLine, Send, UserRound, UsersRound, Users, Wallet } from 'lucide-react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { api, B } from '../lib/api';
@@ -20,6 +20,7 @@ interface NavDef {
 const NAV: NavDef[] = [
   { to: '/', label: 'İdarə paneli', icon: <LayoutDashboard />, permission: 'dashboard.view', end: true },
   { to: '/bookings', label: 'Rezervasiyalar', icon: <CalendarCheck />, permission: 'bookings.view' },
+  { to: '/scan', label: 'Bilet skaneri', icon: <ScanLine />, permission: 'tickets.scan' },
   { to: '/customers', label: 'Müştərilər', icon: <Users />, permission: 'customers.view' },
   { to: '/requests', label: 'Sorğular', icon: <Send />, permission: 'requests.view' },
   { to: '/quotations', label: 'Təkliflər', icon: <FileText />, permission: 'quotations.view' },

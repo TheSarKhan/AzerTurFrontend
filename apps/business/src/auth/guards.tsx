@@ -64,3 +64,11 @@ export function RequirePermission({ permission }: { permission: string }) {
   if (!can(permission)) return <EmptyState kind="permission" />;
   return <Outlet />;
 }
+
+/** Door staff have no dashboard, so the home address takes them straight to the scanner. */
+export function ScannerHome() {
+  const { can } = useAuth();
+  const { pathname } = useLocation();
+  if (pathname === '/' && !can('dashboard.view') && can('tickets.scan')) return <Navigate to="/scan" replace />;
+  return <Outlet />;
+}

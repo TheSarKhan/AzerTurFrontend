@@ -28,6 +28,8 @@ export const router = createBrowserRouter([
       { path: 'account', ...page(() => import('./pages/Account'), 'AccountPage') },
       { path: 'account/bookings/:id', ...page(() => import('./pages/Requests'), 'AccountBookingPage') },
       { path: 'account/requests/:id', lazy: () => import('./pages/Requests').then((m) => ({ Component: () => <m.RequestOffersPage account /> })) },
+      { path: 'tickets/:key', ...page(() => import('./pages/Tickets'), 'TicketSetPage') },
+      { path: 't/:code', ...page(() => import('./pages/Tickets'), 'TicketPage') },
       { path: 'partners', ...page(() => import('./pages/Info'), 'PartnersPage') },
       { path: 'about', ...page(() => import('./pages/Info'), 'AboutPage') },
       { path: 'contact', ...page(() => import('./pages/Info'), 'ContactPage') },

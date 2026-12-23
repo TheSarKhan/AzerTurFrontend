@@ -10,6 +10,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import { api, B } from '../../lib/api';
 import { saveBlob, holdLeft } from '../../lib/download';
 import { bookingActionLabels, bookingDocKinds, bookingStatusLabels, bookingStatusTone, methodLabel, paymentStatusLabels, sourceLabel } from '../../lib/labels';
+import { TicketsCard } from './TicketsCard';
 import { ActionDialog, CompleteRefundDialog, DocumentDialog, EditBookingDialog, PaymentDialog, RefundDialog, TravelersDialog, VoidDialog } from './BookingDialogs';
 
 type Dlg = { t: 'action'; action: string } | { t: 'payment' } | { t: 'void'; id: string } | { t: 'refund' } | { t: 'refundDone'; id: string } | { t: 'travelers' } | { t: 'doc' } | { t: 'edit' };
@@ -215,6 +216,8 @@ function Detail({ b }: { b: BookingDetail }) {
               {b.confirmedAt && <div className="flex justify-between gap-4"><dt className="text-fg-2">Təsdiq tarixi</dt><dd className="text-fg">{formatDate(b.confirmedAt)}</dd></div>}
             </dl>
           </Section>
+
+          {can('tickets.view') && <TicketsCard bookingId={b.id} status={b.status} hasEmail={!!b.contactEmail} />}
 
           {(b.customerNote || b.internalNote) && (
             <Card>
