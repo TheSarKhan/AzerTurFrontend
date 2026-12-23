@@ -328,5 +328,21 @@
    "license": "CC BY 3.0",
    "source": "https://commons.wikimedia.org/wiki/File:Naama_Bay_Beach_R01.jpg"
   }
+ ],
+ "mingecevir": [
+  {
+   "file": "mingecevir-1.jpg",
+   "title": "File:Mingachevir reservoir.jpg",
+   "author": "Emil Savalanli",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Mingachevir_reservoir.jpg"
+  },
+  {
+   "file": "mingecevir-2.jpg",
+   "title": "File:Mingachevir State Drama Theater 01.jpg",
+   "author": "Rüfət Həsənli",
+   "license": "CC BY 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Mingachevir_State_Drama_Theater_01.jpg"
+  }
  ]
 }
