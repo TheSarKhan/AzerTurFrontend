@@ -136,7 +136,7 @@ export function LegalPage() {
   );
 }
 
-const PLACES: Record<string, string> = { mingecevir: 'Mingəçevir', qebele: 'Qəbələ', quba: 'Quba və Şahdağ', xinaliq: 'Xınalıq', seki: 'Şəki', lenkeran: 'Lənkəran və Hirkan', naxcivan: 'Naxçıvan', istanbul: 'İstanbul', antalya: 'Antalya', dubay: 'Dubay', tbilisi: 'Tbilisi və Batumi', sharm: 'Şarm əl-Şeyx' };
+const PLACES: Record<string, string> = { mingecevir: 'Mingəçevir', qobustan: 'Qobustan', sabran: 'Əmbil gölü, Şabran', xizi: 'Xızı, Altıağac', qebele: 'Qəbələ', quba: 'Quba və Şahdağ', xinaliq: 'Xınalıq', seki: 'Şəki', lenkeran: 'Lənkəran və Hirkan', naxcivan: 'Naxçıvan', istanbul: 'İstanbul', antalya: 'Antalya', dubay: 'Dubay', tbilisi: 'Tbilisi və Batumi', sharm: 'Şarm əl-Şeyx' };
 
 /** Photos from Wikimedia Commons require the author and the licence to be named; this page does that for every photo on the site. */
 export function PhotoCreditsPage() {

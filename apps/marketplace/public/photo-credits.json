@@ -344,5 +344,74 @@
    "license": "CC BY 4.0",
    "source": "https://commons.wikimedia.org/wiki/File:Mingachevir_State_Drama_Theater_01.jpg"
   }
+ ],
+ "qobustan": [
+  {
+   "file": "qobustan-1.jpg",
+   "title": "File:Gobustan mud volcano.jpg",
+   "author": "Matheus Hobold Sovernigo",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Gobustan_mud_volcano.jpg"
+  },
+  {
+   "file": "qobustan-2.jpg",
+   "title": "File:Gobustan mud volcanoes 03.jpg",
+   "author": "Bernard Gagnon",
+   "license": "CC BY 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Gobustan_mud_volcanoes_03.jpg"
+  },
+  {
+   "file": "qobustan-3.jpg",
+   "title": "File:Gobustan mud volcanoes 01.jpg",
+   "author": "Bernard Gagnon",
+   "license": "CC BY 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Gobustan_mud_volcanoes_01.jpg"
+  }
+ ],
+ "sabran": [
+  {
+   "file": "sabran-1.jpg",
+   "title": "File:Anbil lake, Shabran, Azerbaijan 01.jpg",
+   "author": "Nottenera",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Anbil_lake,_Shabran,_Azerbaijan_01.jpg"
+  },
+  {
+   "file": "sabran-2.jpg",
+   "title": "File:Anbil lake, Shabran, Azerbaijan 02.jpg",
+   "author": "Nottenera",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Anbil_lake,_Shabran,_Azerbaijan_02.jpg"
+  },
+  {
+   "file": "sabran-3.jpg",
+   "title": "File:Əmbil gölü 2.jpg",
+   "author": "Həlimə",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:%C6%8Fmbil_g%C3%B6l%C3%BC_2.jpg"
+  }
+ ],
+ "xizi": [
+  {
+   "file": "xizi-1.jpg",
+   "title": "File:View from AltyAgach 1.jpg",
+   "author": "AlexFirstov",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:View_from_AltyAgach_1.jpg"
+  },
+  {
+   "file": "xizi-2.jpg",
+   "title": "File:View from AltyAgach 2.jpg",
+   "author": "AlexFirstov",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:View_from_AltyAgach_2.jpg"
+  },
+  {
+   "file": "xizi-3.jpg",
+   "title": "File:Altyaghach National Park 3.jpg",
+   "author": "Interfase",
+   "license": "CC BY-SA 4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Altyaghach_National_Park_3.jpg"
+  }
  ]
 }
