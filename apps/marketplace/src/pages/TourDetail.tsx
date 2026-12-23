@@ -43,6 +43,8 @@ function Loaded({ tour }: { tour: TourDetailData }) {
   const { status } = useAuth();
   const [sel, setSel] = useSelection(tour);
   const { quote, loading, error } = useQuote(tour, sel);
+  const standing = tour.departures.find((d) => d.id === sel.departureId)?.departureDate === null;
+  const needDates = standing && !(sel.wantedDate && sel.wantedEndDate);
   const [gallery, setGallery] = useState(false);
   const fav = useFavorites();
   const similar = useQuery({ queryKey: ['similar', tour.slug], queryFn: () => api.get<TourCardData[]>(`${P}/tours/${tour.slug}/similar`) });
@@ -202,7 +204,7 @@ function Loaded({ tour }: { tour: TourDetailData }) {
               <SelectionFields tour={tour} value={sel} onChange={setSel} />
               <PriceBreakdown quote={quote} loading={loading} error={error} />
               {isApiError(error) && error.status === 409 ? null : (
-                <button className="primary full" onClick={go} disabled={!sel.departureId || Boolean(error)}>
+                <button className="primary full" onClick={go} disabled={!sel.departureId || Boolean(error) || needDates}>
                   Rezervasiya sorğusu
                 </button>
               )}
@@ -221,7 +223,7 @@ function Loaded({ tour }: { tour: TourDetailData }) {
             <span>Ümumi qiymət</span>
             <strong>{total || money(tour.price, tour.currency)}</strong>
           </div>
-          <button className="primary" onClick={go} disabled={!sel.departureId || Boolean(error)}>
+          <button className="primary" onClick={go} disabled={!sel.departureId || Boolean(error) || needDates}>
             Sorğu yarat
           </button>
         </div>

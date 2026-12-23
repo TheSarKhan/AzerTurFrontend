@@ -47,7 +47,7 @@ function Flow({ tour }: { tour: TourDetailData }) {
         packages: tour.priceMode === 'PER_PACKAGE' ? 1 : undefined,
         contact: { name: name.trim(), phone: phone.trim(), email: email.trim() || undefined },
         travelers: Array.from({ length: count }, (_, i) => ({ fullName: (people[i] ?? '').trim() || (i === 0 ? name.trim() : `${i + 1}. səyahətçi`), passengerType: i < sel.adults ? 'ADULT' : i < sel.adults + sel.children ? 'CHILD' : 'INFANT', lead: i === 0 })),
-        note: note.trim() || undefined, acceptTerms: consent, preferredDate: departure?.departureDate === null ? sel.wantedDate ?? undefined : undefined,
+        note: note.trim() || undefined, acceptTerms: consent, preferredDate: departure?.departureDate === null ? sel.wantedDate ?? undefined : undefined, preferredEndDate: departure?.departureDate === null ? sel.wantedEndDate ?? undefined : undefined,
       }),
     onSuccess: (c) => {
       try {
@@ -155,7 +155,8 @@ function Flow({ tour }: { tour: TourDetailData }) {
               <h2>Sorğunu yoxla</h2>
               <p>Məlumatları yoxladıqdan sonra sorğunu göndərin.</p>
               <div className="review-list">
-                <div><span>{departure?.departureDate === null ? 'İstədiyin gün' : 'Gediş tarixi'}</span><strong>{departure?.departureDate ? dateLong(departure.departureDate) : sel.wantedDate ? dateLong(sel.wantedDate) : 'Şirkətlə razılaşdırılacaq'}</strong></div>
+                <div><span>Gediş tarixi</span><strong>{departure?.departureDate ? dateLong(departure.departureDate) : sel.wantedDate ? dateLong(sel.wantedDate) : 'Şirkətlə razılaşdırılacaq'}</strong></div>
+                {departure?.departureDate === null && sel.wantedEndDate && <div><span>Qayıdış tarixi</span><strong>{dateLong(sel.wantedEndDate)}</strong></div>}
                 <div><span>Səyahətçilər</span><strong>{paxText(sel.adults, sel.children, sel.infants)}</strong></div>
                 {room && <div><span>{room.stars ? 'Otel' : 'Otaq'}</span><strong>{room.name}</strong></div>}
                 <div><span>Əlaqə</span><strong>{name}<br />{phone}{email ? <><br />{email}</> : null}</strong></div>
@@ -181,7 +182,7 @@ function Flow({ tour }: { tour: TourDetailData }) {
           {photo && <img className="summary-photo" src={fileUrl(photo) ?? ''} alt="" />}
           <h2>{tour.title}</h2>
           <p><MapPin size={16} />{tour.city ? `${tour.city}, ${tour.country}` : tour.country}</p>
-          <p><CalendarDays size={16} />{departure?.departureDate ? dateLong(departure.departureDate) : sel.wantedDate ? dateLong(sel.wantedDate) : 'Tarix razılaşma ilə'}</p>
+          <p><CalendarDays size={16} />{departure?.departureDate ? dateLong(departure.departureDate) : sel.wantedDate ? dateLong(sel.wantedDate) + (sel.wantedEndDate ? ' – ' + dateLong(sel.wantedEndDate) : '') : 'Tarix razılaşma ilə'}</p>
           <p><Users size={16} />{paxText(sel.adults, sel.children, sel.infants)}</p>
           {room && <p><BedDouble size={16} />{room.name}{room.stars ? <Stars count={room.stars} /> : null}</p>}
           <PriceBreakdown quote={quote} loading={loading} error={quoteError} />

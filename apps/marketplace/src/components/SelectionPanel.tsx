@@ -38,11 +38,18 @@ export function SelectionFields({ tour, value, onChange }: { tour: TourDetailDat
         </select>
       </label>
       {tour.departures.find((d) => d.id === value.departureId)?.departureDate === null && (
-        <label className="flow-label">
-          İstədiyin gün (könüllü)
-          <input type="date" min={new Date().toISOString().slice(0, 10)} value={value.wantedDate ?? ''} onChange={(e) => onChange({ ...value, wantedDate: e.target.value || null })} />
-          <small className="help-line">Gün şirkətlə razılaşdırılır. Sorğu göndərin, şirkət sizinlə əlaqə saxlayacaq.</small>
-        </label>
+        <>
+          <label className="flow-label">
+            Gediş tarixi
+            <input type="date" required min={new Date().toISOString().slice(0, 10)} value={value.wantedDate ?? ''}
+              onChange={(e) => onChange({ ...value, wantedDate: e.target.value || null, wantedEndDate: value.wantedEndDate && e.target.value && value.wantedEndDate < e.target.value ? e.target.value : value.wantedEndDate })} />
+          </label>
+          <label className="flow-label">
+            Qayıdış tarixi
+            <input type="date" required min={value.wantedDate || new Date().toISOString().slice(0, 10)} value={value.wantedEndDate ?? ''} onChange={(e) => onChange({ ...value, wantedEndDate: e.target.value || null })} />
+            <small className="help-line">Sorğu göndərin, şirkət tarixləri təsdiqləmək üçün sizinlə əlaqə saxlayacaq.</small>
+          </label>
+        </>
       )}
       <div className="selection-counts">
         {/* a baby travels on an adult's lap, so there are never more infants than adults */}

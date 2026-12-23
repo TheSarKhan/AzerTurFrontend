@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { api, P } from './api';
 import type { Quote, TourDetailData } from './types';
 
-export interface Selection { departureId: string; adults: number; children: number; infants: number; roomId: string | null; /** for a dateless service: the day the visitor would like */ wantedDate?: string | null }
+export interface Selection { departureId: string; adults: number; children: number; infants: number; roomId: string | null; /** for a dateless service: the day the visitor would like */ wantedDate?: string | null; /** for a dateless service: the day the visitor would like to return */ wantedEndDate?: string | null }
 /** Everybody on one request, infants included. The server enforces the same limit. */
 export const MAX_PARTY = 9;
 
